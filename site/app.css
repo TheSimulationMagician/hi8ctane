@@ -2583,3 +2583,6 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 @media (min-width: 640px) {
   .oc-b { height: 150px; } .oc-t { width: 96px; font-size: 13px; } .oc-n { font-size: 20px; } .oc-m { font-size: 13.5px; }
 }
+/* the classic spot sheet (round 2): what riders at the spot say, in a small dark box under the hero */
+.c2.c2mini { padding: 2px 16px 14px; }
+.c2mini .c2live { margin-top: 10px; padding-top: 0; border-top: 0; }

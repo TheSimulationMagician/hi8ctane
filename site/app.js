@@ -1710,7 +1710,7 @@
   var OC_CAL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/></svg>';
   var OC_STAR = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2 6.1 20.5l1.4-6.6-5-4.5 6.6-.7z"/></svg>';
   // CONDITIONS opens the spot's open card (C2) on that day; the button joins, starts or opens your crew.
-  function adCard(a, i, act) {
+  function adCardSimple(a, i, act) {
     var c = a.c, w = a.w, k = a.sport, slug = c ? c.spot : w.spot.slug, spot = HI8.spot(slug), sp = fxSpot(slug);
     a.spotObj = spot;
     var from = c ? Number(hm(c.start).slice(0, 2)) : w.from, to = c ? (c.end ? Number(hm(c.end).slice(0, 2)) : from + 3) : w.to;
@@ -1748,6 +1748,55 @@
         (a.date === S.today ? adLive(slug, k) : '') + (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') +
         '<button class="ad-cx" data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + a.date + '">CONDITIONS, HOUR BY HOUR →</button></div></article>';
   }
+  // 2.34 → card-first B: one calm card. Sport colour on top (spot, verdict, the day's line), three numbers, who, one button.
+  // CONDITIONS opens the spot's open card (C2) on that day; the button joins, starts or opens your crew.
+  function adCardB(a, i, act) {
+    var c = a.c, w = a.w, k = a.sport, slug = c ? c.spot : w.spot.slug, spot = HI8.spot(slug), sp = fxSpot(slug);
+    a.spotObj = spot;
+    var from = c ? Number(hm(c.start).slice(0, 2)) : w.from, to = c ? (c.end ? Number(hm(c.end).slice(0, 2)) : from + 3) : w.to;
+    var f = c ? crewFx(c) : sp ? FX.span(sp, a.date, from, to, k, spot, fxo(k)) : null;
+    var hub = c ? hubOf(c) : (home() || (spot ? nearestHub(spot) : null)), min = hub && spot ? HI8.driveMin(hub, spot) : null;
+    var st = function (big, u, lab) { return '<span class="ad-st"><b>' + esc(big) + (u ? '<small>' + esc(u) + '</small>' : '') + '</b><i>' + esc(lab) + '</i></span>'; };
+    var stats = f ? (windy(k) ? st(f.w, 'KT', 'WIND') + st(f.g, 'KT', 'GUSTS') : st(String(f.ground || f.label || '').toUpperCase(), '', k === 'mx' ? 'TRACK' : 'GROUND') + st(f.temp, '°C', 'TEMP'))
+      : st('—', '', 'FORECAST SOON');
+    stats += min ? st(min, 'MIN', 'DRIVE') : '';
+    var t, sub, btn, attrs, free = c ? c.max - c.going : 0, drive = '';
+    if (c) {
+      var cost = hub && spot ? tripCost(hub, spot) : null, seat = cost && c.seats_free > 0 ? seatMath(cost, 4) : null;
+      sub = c.going + ' going' + (c.min && !c.min_met ? ' · goes ahead with ' + (c.min - c.going) + ' more' : free > 0 && free <= 3 ? ' · ' + free + ' left' : '') + (seat ? ' · seat ' + money(seat.pay) : '');
+      drive = c.drivers ? (c.seats_free > 0 ? c.seats_free + ' seat' + (c.seats_free > 1 ? 's' : '') + ' free' : 'car full') : 'no driver yet';
+      attrs = 'data-act="' + (a.mine ? 'crew' : act) + '" data-code="' + esc(c.code) + '"';
+      if (a.mine) { t = "You're in"; btn = 'OPEN MY CREW'; }
+      else if (a.rank >= 2) { var u = suit(c); t = u.t; sub = u.s || sub; btn = 'SEE WHY'; attrs = 'data-act="crew" data-code="' + esc(c.code) + '"'; }
+      else if (free <= 0) { t = 'Full'; btn = 'SEE THE CREW'; attrs = 'data-act="crew" data-code="' + esc(c.code) + '"'; }
+      else { t = (c.host ? c.host + '\'s crew' : 'A crew') + ' · ' + c.going + ' going'; sub = (c.min && !c.min_met ? 'goes ahead with ' + (c.min - c.going) + ' more' : free <= 3 ? free + ' place' + (free > 1 ? 's' : '') + ' left' : 'room for ' + free) + ' · ' + drive; btn = c.min && !c.min_met ? 'MAKE IT GO' : 'I\'M IN'; }
+    } else {
+      var lk = lookingOn(a.date, k);
+      t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' up for a ride ' + dayRel(a.date).toLowerCase() : 'start it: riders who watch this spot hear first'; btn = 'START A CREW';
+      attrs = 'data-act="startwin" data-sport="' + k + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '" data-spot="' + esc(slug) + '"';
+    }
+    var name = (c ? c.spot_name : spot ? spot.name : slug).toUpperCase(), lab = f ? f.label : null;
+    var pill = lab ? '<span class="pill p-' + FX.tone(f.score) + '">' + esc(lab) + '</span>' : '';
+    var warn = f && windy(k) && f.shore === 'onshore' ? 'Onshore' + (f.g - f.w >= 8 ? ', gusts to ' + f.g + ' kt' : '') + ': choppy' : f && /gusty/.test((f.why || []).join(' ')) ? 'Gusty: ' + f.w + ' kt, gusts ' + f.g : '';
+    return '<article class="ad k2' + (a.mine ? ' mine' : '') + (a.rank >= 2 ? ' off' : '') + '" data-date="' + a.date + '" aria-label="' + esc(SPORT[k].name + ', ' + name + ', ' + dayRel(a.date)) + '">' +
+      (a.mine ? '<div class="k2on" aria-hidden="true"></div>' : '') +
+      '<div class="k2t a-' + k + '"><div class="k2m">' + tile(k, 20) + '<span>' + esc(SPORT[k].name.toUpperCase()) + ' · ' + esc(dayRel(a.date)) + ' ' + pad(from) + '–' + pad(to) + '</span>' + pill + '</div>' +
+        '<h3 class="k2n">' + esc(name) + '</h3><div class="k2s">' + esc(adLine(k, f, spot)) + '</div>' + adChart(sp, a, from, to) + '</div>' + (a.date === S.today ? adLive(slug, k) : '') +
+      '<div class="ad-sts">' + stats + '</div>' +
+      '<div class="k2c">' + (c ? faces(c) : '') + '<p><b>' + esc(t) + '</b>' + esc(sub) + '</p></div>' + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') +
+      '<div class="ad-f"><button class="ad-go" ' + attrs + '>' + esc(btn) + '</button>' +
+      '<button class="ad-cx" data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + a.date + '">CONDITIONS, HOUR BY HOUR →</button></div></article>';
+  }
+  // LOOKS (28 Nov): the site and the app run round 2 (the calm B card, the classic spot sheet). Iterations being
+  // tested stay in the code behind ?look=…, never shown unless asked for: 'simple' (round 5, the card per sport),
+  // 'tech' (round 3, the C2 open card). ?look=off goes back. Remembered on this device only.
+  var LOOKS = ['simple', 'tech'];
+  function siteLook() {
+    var q = new URLSearchParams(location.search).get('look');
+    if (q) { try { if (LOOKS.indexOf(q) >= 0) localStorage.setItem('hi8.look', q); else localStorage.removeItem('hi8.look'); } catch (e) {} }
+    try { var v = localStorage.getItem('hi8.look'); return LOOKS.indexOf(v) >= 0 ? v : null; } catch (e) { return null; }
+  }
+  function adCard(a, i, act) { return siteLook() === 'simple' ? adCardSimple(a, i, act) : adCardB(a, i, act); }
   // the last card: nothing fits
   function adEnd() {
     return '<article class="ad end"><div class="ad-e"><span class="ad-d">YOUR CALL</span><span class="ad-n">NOTHING FITS?</span><b>SAY WHEN YOU\'RE FREE.</b><span>When a crew fits, you hear it first. Or start your own: pick a window, a spot, share it.</span></div>' +
@@ -2525,7 +2574,11 @@
       '<div class="favrow"><button class="favbtn" data-act="fav" data-spot="' + esc(spot.slug) + '" aria-pressed="' + fav + '">' + (fav ? '★ YOUR SPOT' : '☆ SAVE AS YOUR SPOT') + '</button>' +
       (function () { var a = signedIn() ? myAlert(sport) : null, inA = a && a.spots.indexOf(spot.slug) >= 0;
         return '<button class="favbtn" data-act="alerts" data-sport="' + esc(sport) + '"' + (inA ? '' : ' data-spot="' + esc(spot.slug) + '"') + ' aria-pressed="' + !!inA + '">' + (inA ? '🔔 IN YOUR ALERT · EDIT' : '🔔 ALERT ME HERE') + '</button>'; })() + '</div></div>';
-    var body = c2Head(spot, sport, sp, date, dates) +
+    var body = (siteLook() === 'tech' ? c2Head(spot, sport, sp, date, dates) :
+      '<div class="hero"><div class="k">' + esc((spot.sports || []).filter(function (k) { return LIVE_SPORTS.indexOf(k) >= 0; }).map(function (k) { return SPORT[k].name.toUpperCase(); }).join(' · ')) + '</div><h2>' + esc(spot.name) + '</h2>' +
+      (spot.note ? '<div class="when2" style="font-weight:400">' + esc(spot.note) + '</div>' : '') +
+      (watchN(spot.slug) || (sport === 'kite' && !spot.lake && spot.good_from != null) ? '<div class="when2" style="color:var(--mint);margin-top:6px">' + [sport === 'kite' && !spot.lake && spot.good_from != null ? 'WORKS IN ' + FX.compass(spot.good_from) + ' TO ' + FX.compass(spot.good_to) : sport === 'kite' && spot.lake ? 'ANY WIND DIRECTION' : '', watchN(spot.slug) ? watchN(spot.slug) + ' RIDERS WATCH THIS SPOT' : ''].filter(Boolean).join(' · ') + '</div>' : '') + '</div>' +
+      (date === S.today && S.v30 ? '<div class="c2 c2mini a-' + esc(sport) + '">' + c2Live(spot, sport) + '</div>' : '') + tabs) +
       (crews.length ? '<div class="sec"><h2>CREWS HERE <small>' + crews.length + ' COMING UP</small></h2><div class="crews">' + crews.map(crewCard).join('') + '</div></div>' : '') + call + table +
       (reps.length ? '<div class="box"><h3>REPORTS · LAST HOURS</h3><div class="reports">' + reps.map(function (r) { return '<div class="rep"><span class="tag ' + (r.verdict === 'on' ? 'epic' : r.verdict === 'meh' ? 'ok' : 'no') + '">' + r.verdict.toUpperCase() + '</span><span>' + (r.kite ? 'on a ' + r.kite + ' m' : '') + (r.ground ? esc(r.ground) : '') + '</span><small>' + esc(ago(r.at)) + '</small></div>'; }).join('') + '</div></div>' : '') +
       (S.plans || []).filter(function (p) { return p.spot === spot.slug; }).map(function (p) { return '<div class="f"><button class="opt wide" data-act="plan" data-plan="' + esc(p.slug) + '"><span>PLAN: ' + esc(p.title.toUpperCase()) + '<small>' + esc(p.blurb.split('. ')[0]) + '.</small></span><span class="tag good">' + (p.interested ? p.interested + ' IN' : 'SEE IT') + '</span></button></div>'; }).join('') +
