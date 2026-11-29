@@ -2586,3 +2586,4 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 /* the classic spot sheet (round 2): what riders at the spot say, in a small dark box under the hero */
 .c2.c2mini { padding: 2px 16px 14px; }
 .c2mini .c2live { margin-top: 10px; padding-top: 0; border-top: 0; }
+.nocrew .linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-decoration-color: var(--pink); text-underline-offset: 3px; cursor: pointer; }

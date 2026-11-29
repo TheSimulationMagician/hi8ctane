@@ -1547,9 +1547,15 @@
     return '<span class="hblive"><i aria-hidden="true"></i>LIVE FROM ' + c.length + ' SPOT' + (c.length === 1 ? '' : 'S') + ' · LAST REPORT ' + esc(agoMin(last).toUpperCase()) + '</span>';
   }
   function homeCrews() {
-    var list = adventures().filter(function (a) { return a.sport === S.sport && (!S.homeDay || a.date === S.homeDay); });  // the home follows the sport and the day picked at the top
-    return '<div class="hbest"><div class="hb-h"><b>THE BEST WAYS TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK') + '</b><span>' + (home() ? 'FROM ' + esc(home().name.toUpperCase()) + ' · ' : '') + 'BEST FIRST</span>' + homeLive() + '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button></div>' + homeDays() +
-      (list.length ? adRail(list.slice(0, 8), 'going', 'homerail') : '<div class="nocrew">Nothing good ' + (S.homeDay ? esc(dayRel(S.homeDay).toLowerCase()) : 'this week') + ' yet. Say when you\'re free and you hear it first.</div>') + '</div>';
+    var all = adventures(), list = all.filter(function (a) { return a.sport === S.sport && (!S.homeDay || a.date === S.homeDay); });  // the home follows the sport and the day picked at the top
+    var quiet = list.length && list.every(function (a) { return a.quiet; });
+    // nothing at all for this sport: say so, and point at the sports that do have a go this week
+    var others = LIVE_SPORTS.filter(function (k) { return k !== S.sport && all.some(function (a) { return a.sport === k && !a.quiet && a.rank < 2; }); });
+    var none = '<div class="nocrew"><b>No ' + esc(SPORT[S.sport].name.toLowerCase()) + ' window ' + (S.homeDay ? esc(dayRel(S.homeDay).toLowerCase()) : 'this week') + ' by the forecast.</b>' +
+      (others.length ? 'There is a go for ' + others.map(function (k) { return '<button class="linkbtn" data-act="sport" data-sport="' + k + '">' + esc(SPORT[k].name) + '</button>'; }).join(' and ') + '. ' : '') +
+      'Say when you\'re free and you hear it first.</div>';
+    return '<div class="hbest"><div class="hb-h"><b>' + (quiet ? 'NO GO ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK') + ' · THE CLOSEST IT GETS' : 'THE BEST WAYS TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK')) + '</b><span>' + (home() ? 'FROM ' + esc(home().name.toUpperCase()) + ' · ' : '') + 'BEST FIRST</span>' + homeLive() + '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button></div>' + homeDays() +
+      (list.length ? adRail(list.slice(0, 8), 'going', 'homerail') : none) + '</div>';
   }
   function drawSessions() {
     var el = $('#sessions'); if (!el) return;
@@ -1660,6 +1666,10 @@
     if (FX.data[S.city]) LIVE_SPORTS.forEach(function (k) {
       FX.bestDays(S.city, spotsFor(S.city, k), k, fxo(k), 7).filter(function (d) { return !d.none && d.score >= 6 && !clash(k, d.spot.slug, d.date, d.from) && !(d.date === S.today && (S.nowH + 1.5) > d.to); }).slice(0, 5)
         .forEach(function (w) { out.push({ w: w, sport: k, date: w.date, rank: 0 }); });
+      // a quiet week (no window good enough): the closest it gets, up to 3, shown as not a go, so the riders see why
+      if (!out.some(function (a) { return a.sport === k && a.w; }))
+        FX.bestDays(S.city, spotsFor(S.city, k), k, fxo(k), 7).filter(function (d) { return !d.none && !clash(k, d.spot.slug, d.date, d.from) && !(d.date === S.today && (S.nowH + 1.5) > d.to); })
+          .sort(function (x, y) { return y.score - x.score; }).slice(0, 3).forEach(function (w) { out.push({ w: w, sport: k, date: w.date, rank: 2, quiet: true }); });
     });
     return out.sort(function (a, b) {
       return (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || (a.rank >= 2) - (b.rank >= 2) || a.date.localeCompare(b.date) ||
@@ -1728,8 +1738,11 @@
       else { t = (c.host ? c.host + '\'s crew' : 'A crew') + ' · ' + c.going + ' going'; sub = (c.min && !c.min_met ? 'goes ahead with ' + (c.min - c.going) + ' more' : free <= 3 ? free + ' place' + (free > 1 ? 's' : '') + ' left' : 'room for ' + free) + ' · ' + drive; btn = c.min && !c.min_met ? 'MAKE IT GO' : 'I\'M IN'; }
     } else {
       var lk = lookingOn(a.date, k);
+      if (a.quiet) { t = 'Not a go'; sub = 'the closest it gets this week'; btn = 'SEE WHY'; attrs = 'data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + w.date + '"'; }
+      else {
       t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' up for a ride ' + dayRel(a.date).toLowerCase() : 'start it: riders who watch this spot hear first'; btn = 'START A CREW';
       attrs = 'data-act="startwin" data-sport="' + k + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '" data-spot="' + esc(slug) + '"';
+      }
     }
     var name = (c ? c.spot_name : spot ? spot.name : slug).toUpperCase();
     // the number that decides the day (pink): the wind for kite, the ground for MTB and MX
@@ -1772,8 +1785,11 @@
       else { t = (c.host ? c.host + '\'s crew' : 'A crew') + ' · ' + c.going + ' going'; sub = (c.min && !c.min_met ? 'goes ahead with ' + (c.min - c.going) + ' more' : free <= 3 ? free + ' place' + (free > 1 ? 's' : '') + ' left' : 'room for ' + free) + ' · ' + drive; btn = c.min && !c.min_met ? 'MAKE IT GO' : 'I\'M IN'; }
     } else {
       var lk = lookingOn(a.date, k);
+      if (a.quiet) { t = 'Not a go'; sub = 'the closest it gets this week'; btn = 'SEE WHY'; attrs = 'data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + w.date + '"'; }
+      else {
       t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' up for a ride ' + dayRel(a.date).toLowerCase() : 'start it: riders who watch this spot hear first'; btn = 'START A CREW';
       attrs = 'data-act="startwin" data-sport="' + k + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '" data-spot="' + esc(slug) + '"';
+      }
     }
     var name = (c ? c.spot_name : spot ? spot.name : slug).toUpperCase(), lab = f ? f.label : null;
     var pill = lab ? '<span class="pill p-' + FX.tone(f.score) + '">' + esc(lab) + '</span>' : '';
