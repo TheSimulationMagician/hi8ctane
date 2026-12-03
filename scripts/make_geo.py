@@ -20,6 +20,11 @@ REGIONS = {
     ('Utrecht', 52.0907, 5.1214, 2), ('Leiden', 52.1601, 4.4970, 3), ('Alkmaar', 52.6324, 4.7534, 3), ('Almere', 52.3508, 5.2647, 3),
     ('Lelystad', 52.5185, 5.4714, 3), ('Zaandam', 52.4389, 4.8258, 4), ('IJmuiden', 52.4583, 4.6194, 4), ('Den Helder', 52.9563, 4.7601, 3),
     ('Hoorn', 52.6424, 5.0597, 4), ('Amersfoort', 52.1561, 5.3878, 3)]),
+  # the Strait of Gibraltar: Tarifa's spots from Los Lances to El Palmar, Gibraltar, and Morocco across the water
+  'tarifa': dict(bbox=(-6.6, 35.6, -5.0, 36.75), towns=[
+    ('Tarifa', 36.0136, -5.6045, 1), ('Algeciras', 36.1408, -5.4562, 2), ('Cádiz', 36.5271, -6.2886, 2), ('Gibraltar', 36.1408, -5.3536, 2),
+    ('Tanger', 35.7595, -5.8340, 2), ('Barbate', 36.1916, -5.9219, 3), ('Vejer', 36.2522, -5.9666, 3), ('Zahara', 36.1350, -5.8460, 4),
+    ('Facinas', 36.1435, -5.7010, 4), ('Bolonia', 36.0870, -5.7740, 4), ('Conil', 36.2770, -6.0880, 3), ('Chiclana', 36.4190, -6.1490, 3)]),
 }
 def clip_poly(pts, b):
     W, S, E, N = b

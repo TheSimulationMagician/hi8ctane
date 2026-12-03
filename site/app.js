@@ -220,7 +220,7 @@
       '<div class="mapnote" id="mapnote"></div><div class="mapdays" id="mapdays" role="group" aria-label="Day on the map"></div>' +
       '<div class="mapbtns"><button class="mbtn" data-act="zoom" data-d="0.6" aria-label="Zoom in">+</button><button class="mbtn" data-act="zoom" data-d="-0.6" aria-label="Zoom out">−</button>' +
       '<button class="mbtn txt" id="layerBtn" data-act="layer" aria-pressed="false">RAIN</button></div>' +
-      '<div class="legend" aria-hidden="true">0 <i id="legendBar"></i> 40 KT</div>' +
+      (MAP_LOOK === 'wind' ? '<div class="legend" aria-hidden="true">0 <i id="legendBar"></i> 40 KT</div>' : '<div class="legend lg2" aria-hidden="true"><b>➤</b> where the wind blows <i></i> riders going</div>') +
       '<div class="timebar"><button class="play" id="play" data-act="play" aria-label="Play the next hours">▶</button>' +
       '<div class="tl"><div class="hours" id="hours" role="group" aria-label="Hour on the map"></div></div>' +
       '<div class="when" id="when"></div></div><div class="mapcard" id="mapcard" hidden></div></section>' +
@@ -228,8 +228,8 @@
       '<section class="blk nextw" id="next" hidden></section>' +
       '<div class="band" id="band"><section class="hero ht" id="hero"><canvas class="herofx" id="heroFx" aria-hidden="true"></canvas>' +
       '<div class="kick"><span class="blink pdot"></span><span id="heroKick">LIVE CREWS · KITE · MTB · MX</span></div>' +
-      '<h1 class="hl">THE FORECAST SAYS GO.<br><span>WE GET YOU THERE.</span></h1>' +
-      '<p class="lede0">Good sessions near you, a crew at your level and a seat in the car. Tap <b>I\'M GOING</b>. No app to install.</p>' +
+      '<h1 class="hl">NEVER RIDE ALONE.<br><span>MEET YOUR CREW.</span></h1>' +
+      '<p class="lede0">Hi8ctane is the social app for action sports. Meet riders near you, join a session at your level and share the ride there. Free.</p>' +
       '<div class="herowind wait" id="heroWind" aria-hidden="true"><b>··</b> KT<span>CHECKING THE FORECAST</span></div><div class="herostat" id="heroStat"></div><div class="looking" id="looking" hidden></div>' +
       '<div class="herocta"><button class="big join" id="heroGo" data-act="goingbest">I\'M GOING</button></div>' +
       '<button class="heromini" id="heroMini" data-act="tomap" aria-label="Open the live map" hidden></button></section><div class="bandmap" id="bandmap"></div></div>' +
@@ -256,7 +256,7 @@
       '<div class="dock one"><button class="big join" data-act="goingbest" id="dockGo">I\'M GOING</button></div>' +
       '<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>';
     var stops = [0, 5, 9, 13, 16, 19, 24, 28, 33, 38];
-    $('#legendBar').style.background = 'linear-gradient(90deg,' + stops.map(function (k) { return window.HI8_WIND_COLOR(k) + ' ' + Math.round(k / 40 * 100) + '%'; }).join(',') + ')';
+    if ($('#legendBar')) $('#legendBar').style.background = 'linear-gradient(90deg,' + stops.map(function (k) { return window.HI8_WIND_COLOR(k) + ' ' + Math.round(k / 40 * 100) + '%'; }).join(',') + ')';
     placeMap();
   }
   // phones: the map sits in the page, under the crews; wide screens: it fills the left
@@ -430,10 +430,15 @@
 
   // ---------------------------------------------------------------- the map
   var map = null;
+  // 2.35: the October map (light water, sport tiles, the region on a pink sticker). ?map=wind brings back the wind colours.
+  var MAP_LOOK = P.get('map') === 'wind' ? 'wind' : 'classic';
+  var MAP_REGION = { amsterdam: 'Noord-Holland', tarifa: 'Tarifa', barcelona: 'Catalunya' };
   function initMap() {
-    var geo = (window.HI8_GEO || {})[S.city];
+    var geo = (window.HI8_GEO || {})[S.city], icons = {};
+    LIVE_SPORTS.concat(SOON).forEach(function (k) { if (SPORT[k]) icons[k] = tile(k, 48); });
     if (map) { map.destroy(); map = null; }
-    map = window.HI8Map($('#map'), { geo: geo, coop: true, onSpot: pickSpot, onEmpty: function () { if (S.mapSel) { S.mapSel = null; drawMapCard(); drawMapSpots(); } }, still: P.get('still') === '1' });
+    var mw = $('.mapwrap'); if (mw) mw.classList.toggle('classic', MAP_LOOK !== 'wind');
+    map = window.HI8Map($('#map'), { geo: geo, coop: true, look: MAP_LOOK, icons: icons, region: MAP_LOOK !== 'wind' ? (MAP_REGION[S.city] || cityObj(S.city).name) : null, onSpot: pickSpot, onEmpty: function () { if (S.mapSel) { S.mapSel = null; drawMapCard(); drawMapSpots(); } }, still: P.get('still') === '1' });
     $('#map')._map = map; // for tests and the console: where a spot is on the map
     fitMap();
   }
@@ -465,10 +470,12 @@
       var here = live ? (live.crews || []).filter(function (c) { return c.spot === s.slug; }).reduce(function (n, c) { return n + (c.here || 0); }, 0) : 0;
       var o = { slug: s.slug, name: s.name, lat: s.lat, lon: s.lon, crews: mine.length, sel: s.slug === S.mapSel, here: here, live: mine.some(function (c) { return c.live; }), fav: favs.indexOf(s.slug) >= 0,
         going: mine.reduce(function (n, c) { return n + (c.going || 0); }, 0), seats: mine.reduce(function (n, c) { return n + (c.seats_free || 0); }, 0) };
-      if (!r || !rt) { o.tone = 'none'; o.big = null; o.small = FX.error ? 'NO FORECAST' : ''; return o; }
+      o.sport = S.sport; o.closed = !!(s.closed || (mine[0] && mine[0].closed));
+      if (!r || !rt) { o.tone = 'none'; o.big = null; o.small = FX.error ? 'NO FORECAST' : ''; o.chip = FX.error ? 'NO FORECAST' : 'FORECAST SOON'; return o; }
       o.tone = rt.dark ? 'dark' : FX.tone(rt.s);
-      if (S.sport === 'kite') { o.big = Math.round(r.w); o.small = rt.dark ? 'DARK' : FX.compass(r.dir) + ' · ' + rt.label; }
-      else { o.big = rt.dark ? '–' : Math.round(rt.s); o.small = rt.dark ? 'DARK' : (rt.ground || '').toUpperCase() + ' · ' + Math.round(r.temp) + '°C'; }
+      if (S.sport === 'kite') { o.big = Math.round(r.w); o.small = rt.dark ? 'DARK' : FX.compass(r.dir) + ' · ' + rt.label; o.chip = rt.dark ? 'DARK' : Math.round(r.w) + 'KTS G' + Math.round(r.g || r.w); o.dir = rt.dark ? null : r.dir; }
+      else { o.big = rt.dark ? '–' : Math.round(rt.s); o.small = rt.dark ? 'DARK' : (rt.ground || '').toUpperCase() + ' · ' + Math.round(r.temp) + '°C'; o.chip = rt.dark ? 'DARK' : (rt.ground || rt.label || '').toUpperCase() + ' ' + Math.round(r.temp) + '°'; }
+      if (o.closed) { o.chip = 'CLOSED'; o.dir = null; }
       return o;
     }));
     map.setGrid(FX.gridData[S.city] || null);
@@ -1223,7 +1230,7 @@
     var hm0 = home(); $('#ctxFrom').innerHTML = hm0 ? 'FROM <b>' + esc(hm0.name) + '</b> ▾' : '<b>WHERE FROM?</b> ▸';
     $('#ctxFrom').setAttribute('aria-label', hm0 ? 'Starting from ' + hm0.name + ': change' : 'Set where you start from');
     var anyCrew = upcoming(null, 14).length > 0;
-    if (!myNext()) $('#heroKick').textContent = (anyCrew ? 'LIVE CREWS · ' : 'BE THE FIRST CREW · ') + live.map(function (k) { return (SPORT[k] || { name: k }).name.toUpperCase(); }).join(' · ') + ' · ' + regionName().toUpperCase();
+    if (!myNext()) $('#heroKick').textContent = (anyCrew ? 'THE SOCIAL APP FOR ACTION SPORTS · ' : 'BE THE FIRST CREW · ') + live.map(function (k) { return (SPORT[k] || { name: k }).name.toUpperCase(); }).join(' · ') + ' · ' + regionName().toUpperCase();
     var all = upcoming(null, 7), riders = all.reduce(function (n, x) { return n + (x.going || 0); }, 0);
     $('#heroStat').innerHTML = all.length >= 5 ? '<b>' + all.length + '</b> CREW' + (all.length > 1 ? 'S' : '') + ' THIS WEEK · <b>' + riders + '</b> RIDER' + (riders === 1 ? '' : 'S') + ' GOING' : 'FREE · NO APP · FOUNDING PLATES OPEN';
   }
