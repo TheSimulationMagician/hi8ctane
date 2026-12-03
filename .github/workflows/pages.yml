@@ -3,14 +3,15 @@
 # It runs when anything in site/ or this file changes on main, and from the Actions tab ("Run workflow").
 # 2.36: the test site. Whatever is on the `preview` branch is published at hi8ctane.com/preview/ (not indexed by
 #   search engines), next to the live site, so a change can be tried in a real browser before it goes live.
-#   Pushing to `preview` redeploys; the live site always comes from main.
+#   After pushing to `preview`, run this workflow on main (Actions tab, or the API) to redeploy; Pages only
+#   deploys from main, and the live site always comes from main.
 # One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 
 name: Deploy the live site to GitHub Pages
 
 on:
   push:
-    branches: [main, preview]
+    branches: [main]
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
