@@ -2612,3 +2612,8 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .mapwrap.classic .legend { bottom: auto; top: 112px; right: 10px; }
 .mapwrap.classic .map-region { bottom: 96px; }
 @media (max-width: 700px) { .mapwrap.classic .legend { display: none; } .map-region { font-size: 21px; } }
+
+/* the closing box under the map: blue */
+.mapend { background: #1A4FA0; border-top-color: #111; }
+.mapend span { color: #fff; text-shadow: 3px 3px 0 #111; }
+.mapend .sygo { border-color: #111; box-shadow: 3px 3px 0 #111; }
