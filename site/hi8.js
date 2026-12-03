@@ -326,7 +326,7 @@
   }
   // the sharpest model for each city: KNMI HARMONIE-AROME 2 km (the Netherlands, first 2.5 days, then ECMWF),
   // Météo-France AROME (Barcelona), DWD ICON-D2 (Berlin); best_match fills anything the sharp model doesn't give
-  var CITY_MODEL = { amsterdam: 'knmi_seamless', barcelona: 'meteofrance_seamless', berlin: 'icon_seamless' };
+  var CITY_MODEL = { amsterdam: 'knmi_seamless', barcelona: 'meteofrance_seamless', berlin: 'icon_seamless', tarifa: 'ecmwf_ifs' };
   HI8.CITY_MODEL = CITY_MODEL;
   function pickModel(j, m) {
     if (!m || !j) return j;
