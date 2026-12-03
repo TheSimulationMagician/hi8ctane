@@ -57,7 +57,7 @@ with sync_playwright() as p:
     ctxNL = br.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Europe/Madrid'); NL = ctxNL.new_page(); NL.goto(BASE + '/'); NL.wait_for_timeout(1500)
     check('NETHERLANDS' in NL.locator('.tbcity').inner_text().upper(), 'a first visit opens on the Netherlands, wherever the phone is (2.17)'); ctxNL.close()
     check('CATALONIA' in A.locator('.tbcity').inner_text().upper() and 'PILOT' in A.locator('.tbcity').inner_text(), '?city=barcelona opens the Barcelona pilot (Catalonia)')
-    check(A.locator('.ransom span').count() == 8 and 'THE FORECAST SAYS GO.' in txt(A, '.hero .hl') and A.locator('#verdict').count() == 0, "the ransom-note logo and the 2.14 hero: the forecast says go")
+    check(A.locator('.ransom span').count() == 8 and 'NEVER RIDE ALONE.' in txt(A, '.hero .hl') and A.locator('#verdict').count() == 0, "the ransom-note logo and the 2.14 hero: the forecast says go")
     A.locator('.mapsec').scroll_into_view_if_needed(); A.wait_for_timeout(1200)
     check(320 <= A.locator('.mapsec .mapwrap').bounding_box()['height'] <= 525, 'on a phone the live map closes the page, tall')
     # 2.25: the map is three stacked canvases (base, wind flow, markers): count the colours of all of them
@@ -65,11 +65,15 @@ with sync_playwright() as p:
     # 13:00 on a pinned clock: it tests that the map is drawn, not what time it is
     ctxM = br.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Europe/Amsterdam'); MP = ctxM.new_page()
     MP.clock.set_fixed_time(datetime.datetime.now(ZoneInfo('Europe/Amsterdam')).replace(hour=13, minute=0, second=0, microsecond=0))
+    count = """(() => { const seen = new Set(); document.querySelectorAll('#map canvas').forEach(c => { const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                        for (let i = 0; i < x.length; i += 4 * 997) if (x[i + 3]) seen.add(x[i] >> 4 << 8 | x[i + 1] >> 4 << 4 | x[i + 2] >> 4); }); return seen.size; })()"""
     MP.goto(BASE + '/?city=barcelona'); MP.wait_for_timeout(3500); MP.locator('.mapsec').scroll_into_view_if_needed(); MP.wait_for_timeout(1500)
-    px = MP.evaluate("""(() => { const seen = new Set(); document.querySelectorAll('#map canvas').forEach(c => { const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-                        for (let i = 0; i < x.length; i += 4 * 997) if (x[i + 3]) seen.add(x[i] >> 4 << 8 | x[i + 1] >> 4 << 4 | x[i + 2] >> 4); }); return seen.size; })()""")
+    px = MP.evaluate(count)
+    check(px > 6 and MP.locator('.mapwrap.classic .map-region').inner_text() == 'Catalunya', f'2.35: the October map is drawn (water, land, coast, spot tiles: {px} colours) with the region sticker')
+    MP.goto(BASE + '/?city=barcelona&map=wind'); MP.wait_for_timeout(3500); MP.locator('.mapsec').scroll_into_view_if_needed(); MP.wait_for_timeout(1500)
+    px = MP.evaluate(count)
     ctxM.close()
-    check(px > 25, f'the map is drawn: wind colours, coast, spots ({px} colours)')
+    check(px > 25, f'?map=wind: the wind-colour map is still there ({px} colours)')
     check('THE WEEK AHEAD' in txt(A, '#week') and A.locator('#week .wc').count() == 21 and 'AROME' in txt(A, '#week'), 'the week ahead: kite, MTB and MX x 7 days, and where it comes from')
     check('THE BEST WINDOW' in txt(A, '#best') and ('MODELS' in txt(A, '#best') or 'NO GOOD' in txt(A, '#best')), 'the best window, with the numbers and the models')
     # card-first B: the cards come first; the board of every spot is folded under EVERY SPOT, EVERY DAY
