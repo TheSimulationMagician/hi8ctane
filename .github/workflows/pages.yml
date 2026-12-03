@@ -1,13 +1,16 @@
 # Publishes the live site (site/: the 2.7 website and app screens plus the schools partner page) to GitHub Pages.
 #   index.html opens the web page (or the phone site on phones); support.js runs the screens exactly as designed.
 # It runs when anything in site/ or this file changes on main, and from the Actions tab ("Run workflow").
+# 2.36: the test site. Whatever is on the `preview` branch is published at hi8ctane.com/preview/ (not indexed by
+#   search engines), next to the live site, so a change can be tried in a real browser before it goes live.
+#   Pushing to `preview` redeploys; the live site always comes from main.
 # One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 
 name: Deploy the live site to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, preview]
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
@@ -29,8 +32,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the repo
+      - name: Check out the repo (the live site is always main)
         uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add the test site from the preview branch at /preview/
+        run: |
+          if git ls-remote --exit-code --heads origin preview >/dev/null; then
+            git fetch -q origin preview
+            mkdir -p site/preview
+            git archive origin/preview site | tar -x -C /tmp
+            cp -R /tmp/site/. site/preview/
+            rm -rf site/preview/preview site/preview/CNAME site/preview/deck
+            find site/preview -name '*.html' -print0 | xargs -0 sed -i 's#<head>#<head><meta name="robots" content="noindex,nofollow">#'
+            echo "test site: $(git rev-parse --short origin/preview)"
+          else
+            echo "no preview branch: live site only"
+          fi
 
       - name: Set up Pages
         uses: actions/configure-pages@v5
