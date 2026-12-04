@@ -2611,6 +2611,8 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .mapwrap.classic .when small, .mapwrap.classic .when button { color: #C2004F; }
 .mapwrap.classic .legend { bottom: auto; top: 112px; right: 10px; }
 .mapwrap.classic .map-region { bottom: 96px; }
+/* 2.35.4 · the region sticker sits in the inland corner, off the coast where the spots are */
+.mapwrap.classic .map-region { left: auto; right: 16px; transform: rotate(3deg); }
 @media (max-width: 700px) { .mapwrap.classic .legend { display: none; } .map-region { font-size: 21px; } }
 
 /* the closing box under the map: blue */

@@ -124,6 +124,17 @@
         : '<rect width="48" height="48" fill="' + c + '"/><g transform="translate(7 7) scale(1.4167)"') +
       ' fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</g></svg>';
   }
+  // 2.35.4 · the map's sport tile wears the hero's halftone: the sport colour as a gradient with white dots (kite = the hero's blue)
+  var HT = { kite: ['#4592AA', '#2F758B', '#1C4C63'] };
+  function shade(hex, f) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, m = function (v) { return Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); }; return '#' + ((1 << 24) + (m(r) << 16) + (m(g) << 8) + m(b)).toString(16).slice(1); }
+  function mapTile(k) {
+    var c = SCOL[k] || SCOL.other, g = HT[k] || [shade(c, 0.22), c, shade(c, -0.35)], ic = ICON[k] || ICON.other;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48"><defs>' +
+      '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset=".48" stop-color="' + g[1] + '"/><stop offset="1" stop-color="' + g[2] + '"/></linearGradient>' +
+      '<pattern id="d" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="#fff" fill-opacity=".2"/></pattern></defs>' +
+      '<rect width="48" height="48" fill="url(#g)"/><rect width="48" height="48" fill="url(#d)"/>' +
+      '<g transform="translate(7 7) scale(1.4167)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</g></svg>';
+  }
   // the ransom-note wordmark: one cut-out letter each
   function logo() {
     return '<span class="ransom" role="img" aria-label="Hi8ctane">' + [['H', 'r1'], ['I', 'r2'], ['8', 'r3'], ['c', 'r4'], ['T', 'r5'], ['A', 'r6'], ['N', 'r7'], ['E', 'r8']].map(function (x) {
@@ -435,7 +446,7 @@
   var MAP_REGION = { amsterdam: 'Noord-Holland', tarifa: 'Tarifa', barcelona: 'Catalunya' };
   function initMap() {
     var geo = (window.HI8_GEO || {})[S.city], icons = {};
-    LIVE_SPORTS.concat(SOON).forEach(function (k) { if (SPORT[k]) icons[k] = tile(k, 48); });
+    LIVE_SPORTS.concat(SOON).forEach(function (k) { if (SPORT[k]) icons[k] = mapTile(k); });
     if (map) { map.destroy(); map = null; }
     var mw = $('.mapwrap'); if (mw) mw.classList.toggle('classic', MAP_LOOK !== 'wind');
     map = window.HI8Map($('#map'), { geo: geo, coop: true, look: MAP_LOOK, icons: icons, region: MAP_LOOK !== 'wind' ? (MAP_REGION[S.city] || cityObj(S.city).name) : null, onSpot: pickSpot, onEmpty: function () { if (S.mapSel) { S.mapSel = null; drawMapCard(); drawMapSpots(); } }, still: P.get('still') === '1' });

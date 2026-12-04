@@ -328,11 +328,10 @@
       }
       if (s.fav) { ctx.save(); ctx.shadowColor = '#C8FF3D'; ctx.shadowBlur = 12; ctx.strokeStyle = '#C8FF3D'; ctx.lineWidth = 3; ctx.strokeRect(x - h - 9, y - h - 9, h * 2 + 18, h * 2 + 18); ctx.restore(); }
       if (s.crews) { ctx.strokeStyle = '#FF2D78'; ctx.lineWidth = 3; ctx.strokeRect(x - h - 6, y - h - 6, h * 2 + 12, h * 2 + 12); }
-      ctx.globalAlpha = off ? 0.55 : 1;
+      ctx.globalAlpha = 1; // 2.35.4: tiles keep their colours day and night; the chip's verdict square says when it's off
       ctx.fillStyle = '#111111'; ctx.fillRect(x - h + 4, y - h + 4, h * 2, h * 2);
       var im = icons[s.sport];
       if (im && im.complete && im.naturalWidth) ctx.drawImage(im, x - h, y - h, h * 2, h * 2); else { ctx.fillStyle = '#2A6F86'; ctx.fillRect(x - h, y - h, h * 2, h * 2); }
-      if (off) { ctx.fillStyle = 'rgba(231,226,212,0.55)'; ctx.fillRect(x - h, y - h, h * 2, h * 2); }
       ctx.strokeStyle = s.sel ? '#FF2D78' : '#111111'; ctx.lineWidth = s.sel ? 3.5 : 2.5; ctx.strokeRect(x - h, y - h, h * 2, h * 2);
       ctx.globalAlpha = 1;
       var more = (s._more || []).length;
