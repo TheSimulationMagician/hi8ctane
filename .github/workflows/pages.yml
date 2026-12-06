@@ -16,6 +16,7 @@ on:
       - "site/**"
       - ".github/workflows/pages.yml"
       - "scripts/build.sh"
+      - "scripts/csp.mjs"
   workflow_dispatch:
 
 # Read the repo, publish to Pages, and prove to Pages that this run is allowed to deploy.
@@ -67,6 +68,11 @@ jobs:
       # 2.27: the live site gets shrunk copies of the code (the repo keeps the readable files): about 18% less to download.
       - name: Shrink the code
         run: sh scripts/build.sh site
+
+      # 2.37: GitHub Pages can't send security headers, so every page gets its Content-Security-Policy as a <meta>
+      # (scripts only from hi8ctane.com, data only to Supabase and Open-Meteo) and a guard against being framed.
+      - name: Add the security policy to every page
+        run: node scripts/csp.mjs site
 
       - name: Upload the live site
         uses: actions/upload-pages-artifact@v4

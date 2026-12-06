@@ -23,7 +23,7 @@
     crew_full: 'This crew is full.', level: 'This crew is for independent riders: you launch, ride upwind and get back in on your own.', crew_off: 'This crew was called off.', crew_past: 'This crew already happened.',
     car_full: 'That car is full: pick "any car" or own way.', bad_email: "That email doesn't look right.", name_required: "Add a rider name: it's what the crew sees.",
     bad_time: 'Check the times.', bad_day: 'Pick a day in the next two weeks.', not_captain: 'Only approved captains start crews right now.', captains_only: 'Crews with rookies are run by approved captains.',
-    slow_down: 'Too many tries from here. Wait a few minutes.', not_today: 'That works on the day of the crew.', unknown_key: 'Sign up again on this phone.', not_in_crew: 'Join the crew first.',
+    slow_down: 'Too many tries from here. Wait a few minutes.', not_today: 'That works on the day of the crew.', unknown_key: 'Sign in again on this phone.', bad_code: "That code didn't work. Make a new one on your other phone: it lasts 10 minutes.", not_in_crew: 'Join the crew first.',
     bad_link: 'Paste a Revolut, PayPal, Tikkie, bunq, Wise, Monzo, Rabobank or ING link.', bad_bizum: 'Bizum needs a Spanish mobile number, like 612 345 678.', bad_cost: 'Between €0 and €500.',
     offline_build: 'Crews need the live site.', no_crew: "This crew link doesn't exist.", sport_soon: 'That sport is coming soon.',
     no_plan: "That plan isn't on any more.", bad_people: 'Between 1 and 12 people.',
@@ -1720,6 +1720,12 @@
   var OC_CAL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/></svg>';
   var OC_STAR = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2 6.1 20.5l1.4-6.6-5-4.5 6.6-.7z"/></svg>';
   // CONDITIONS opens the spot's open card (C2) on that day; the button joins, starts or opens your crew.
+  // EMPTY SPOTS: a good window with no crew yet. Besides START A CREW, one tap says "I'm in if it goes": you're on the
+  // list for that day (open to new crews), the count shows on the card, and whoever starts it there pings you first.
+  function ifGoes(k, day) {
+    var mine = myAsks(k).some(function (x) { return x.day === day; });
+    return '<button class="ad-if" data-act="ifgoes" data-sport="' + k + '" data-date="' + day + '" aria-pressed="' + mine + '">' + (mine ? '✓ YOU\'RE IN IF IT GOES' : 'I\'M IN IF IT GOES') + '</button>';
+  }
   function adCardSimple(a, i, act) {
     var c = a.c, w = a.w, k = a.sport, slug = c ? c.spot : w.spot.slug, spot = HI8.spot(slug), sp = fxSpot(slug);
     a.spotObj = spot;
@@ -1740,7 +1746,7 @@
       var lk = lookingOn(a.date, k);
       if (a.quiet) { t = 'Not a go'; sub = 'the closest it gets this week'; btn = 'SEE WHY'; attrs = 'data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + w.date + '"'; }
       else {
-      t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' up for a ride ' + dayRel(a.date).toLowerCase() : 'start it: riders who watch this spot hear first'; btn = 'START A CREW';
+      t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' in if it goes ' + dayRel(a.date).toLowerCase() + ': start it and they hear first' : 'start it, or say you\'re in if someone else does'; btn = 'START A CREW';
       attrs = 'data-act="startwin" data-sport="' + k + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '" data-spot="' + esc(slug) + '"';
       }
     }
@@ -1757,7 +1763,7 @@
       '<div class="oc-r"><div class="oc-m"><span class="oc-d">' + OC_CAL + esc(day) + '</span><span class="oc-p">' + esc(key) + '</span><span>' + (c ? c.going + ' GOING' : 'NO CREW YET') + '</span></div>' +
         '<button class="ad-go" ' + attrs + '>' + esc(btn) + '</button></div>' +
       '<div class="oc-x">' + (meta ? '<div class="oc-meta">' + esc(meta) + '</div>' : '') +
-        '<div class="k2c">' + (c ? faces(c) : '') + '<p><b>' + esc(t) + '</b>' + esc(sub) + '</p></div>' + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') +
+        '<div class="k2c">' + (c ? faces(c) : '') + '<p><b>' + esc(t) + '</b>' + esc(sub) + '</p></div>' + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + (!c && !a.quiet ? ifGoes(k, a.date) : '') +
         (a.date === S.today ? adLive(slug, k) : '') + (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') +
         '<button class="ad-cx" data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + a.date + '">CONDITIONS, HOUR BY HOUR →</button></div></article>';
   }
@@ -1787,7 +1793,7 @@
       var lk = lookingOn(a.date, k);
       if (a.quiet) { t = 'Not a go'; sub = 'the closest it gets this week'; btn = 'SEE WHY'; attrs = 'data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + w.date + '"'; }
       else {
-      t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' up for a ride ' + dayRel(a.date).toLowerCase() : 'start it: riders who watch this spot hear first'; btn = 'START A CREW';
+      t = 'No crew yet'; sub = lk ? lk.n + ' rider' + (lk.n > 1 ? 's are' : ' is') + ' in if it goes ' + dayRel(a.date).toLowerCase() + ': start it and they hear first' : 'start it, or say you\'re in if someone else does'; btn = 'START A CREW';
       attrs = 'data-act="startwin" data-sport="' + k + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '" data-spot="' + esc(slug) + '"';
       }
     }
@@ -1799,7 +1805,7 @@
       '<div class="k2t a-' + k + '"><div class="k2m">' + tile(k, 20) + '<span>' + esc(SPORT[k].name.toUpperCase()) + ' · ' + esc(dayRel(a.date)) + ' ' + pad(from) + '–' + pad(to) + '</span>' + pill + '</div>' +
         '<h3 class="k2n">' + esc(name) + '</h3><div class="k2s">' + esc(adLine(k, f, spot)) + '</div>' + adChart(sp, a, from, to) + '</div>' + (a.date === S.today ? adLive(slug, k) : '') +
       '<div class="ad-sts">' + stats + '</div>' +
-      '<div class="k2c">' + (c ? faces(c) : '') + '<p><b>' + esc(t) + '</b>' + esc(sub) + '</p></div>' + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') +
+      '<div class="k2c">' + (c ? faces(c) : '') + '<p><b>' + esc(t) + '</b>' + esc(sub) + '</p></div>' + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + (!c && !a.quiet ? ifGoes(k, a.date) : '') + (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') +
       '<div class="ad-f"><button class="ad-go" ' + attrs + '>' + esc(btn) + '</button>' +
       '<button class="ad-cx" data-act="spotat" data-spot="' + esc(slug) + '" data-date="' + a.date + '">CONDITIONS, HOUR BY HOUR →</button></div></article>';
   }
@@ -2724,7 +2730,7 @@
     var m = HI8.mine || {}, pl = myPlate();
     if (!signedIn()) {
       return shell('ME', '<div class="sec"><h2>NO PLATE YET</h2><p class="lede">Your founding plate comes with your first crew. Join one or start one: no separate sign-up.</p>' +
-        '<div style="display:grid;gap:8px"><button class="big join" data-act="join">JOIN A CREW</button><button class="big start" data-act="start">START A CREW</button></div>' + alertBox() + '</div>' + kgBox(), '');
+        '<div style="display:grid;gap:8px"><button class="big join" data-act="join">JOIN A CREW</button><button class="big start" data-act="start">START A CREW</button></div>' + alertBox() + '</div>' + claimBox() + kgBox(), '');
     }
     var crews = (m.crews || []), up = crews.filter(function (c) { return c.day >= S.today && c.status === 'on'; }).reverse(), past = crews.filter(function (c) { return !(c.day >= S.today && c.status === 'on'); });
     var al = m.alerts || [];
@@ -2739,7 +2745,7 @@
       ((S.plans || []).some(function (p) { return p.mine; }) ? '<div class="box"><h3>MY PLANS</h3><div class="row">' + S.plans.filter(function (p) { return p.mine; }).map(function (p) { return '<button class="opt" data-act="plan" data-plan="' + esc(p.slug) + '">' + esc(p.title.toUpperCase()) + '<small>' + (p.mine.day ? esc(dayRel(p.mine.day)) : 'any day') + ' · ' + p.mine.people + ' of you</small></button>'; }).join('') + '</div></div>' : '') +
       '<div class="sec"><h2>MY CREWS <small>' + up.length + ' COMING UP</small></h2>' + (up.length ? '<div class="crews">' + up.map(crewCard).join('') + '</div>' : '<p class="lede">None coming up.</p>') +
       (past.length ? '<h2 style="margin-top:18px;font-size:20px">BEFORE</h2><div class="crews">' + past.slice(0, 8).map(crewCard).join('') + '</div>' : '') + '</div>' +
-      '<div class="f"><p class="hint">Switching phones? Sign up with the same email there: your plate comes with you. To delete everything, email <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a>.</p>' +
+      pairBox() + '<div class="f"><p class="hint">Switching phones? Make a code above, or sign in with the same email there: your plate comes with you. To delete everything, email <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a>.</p>' +
       '<button class="opt" data-act="signout">' + (S.confirmOut ? 'TAP AGAIN: FORGET ME ON THIS PHONE' : 'NOT YOU? FORGET ME ON THIS PHONE') + '</button></div>';
     return shell('ME', body, '');
   }
@@ -2918,6 +2924,25 @@
   }
   var SHARE_I = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A6CFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="the Share icon"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg>';
   var ADD_I = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" aria-label="the Add icon"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  // ---- 0032: one code to sign in on another phone, or in Hi8ctane on the home screen (on iPhone it keeps its own
+  // storage, so the rider would otherwise have to sign in again by email there); sign out my other phones
+  function pairBox(inPush) {
+    if (!HI8.live || !signedIn()) return '';
+    var p = S.pair && S.pair.until > Date.now() ? S.pair : null;
+    return '<div class="box pair"><h3>' + (inPush ? 'STAY SIGNED IN ON THE HOME SCREEN' : 'ANOTHER PHONE, OR THE HOME SCREEN') + '</h3>' +
+      (p ? '<div class="paircode" aria-label="Your code: ' + esc(p.code.split('').join(' ')) + '">' + esc(p.code.slice(0, 3)) + '<i>-</i>' + esc(p.code.slice(3)) + '</div>' +
+        '<p class="hint">Type it in Hi8ctane on the other phone' + (inPush ? ', or in the home-screen app' : '') + ' within 10 minutes. It works once.</p>'
+        : '<p class="hint">' + (inPush ? 'The home-screen app starts signed out. Make a code here first and type it there: no email needed.' : 'Get a code here and type it on the other phone: you\'re signed in there, no email needed.') + '</p>' +
+          '<button class="big ghost" data-act="pairmake"' + (S.pairBusy ? ' disabled' : '') + '>' + (S.pairBusy ? '<span class="spin"></span>' : 'MAKE A CODE') + '</button>') +
+      (inPush ? '' : '<button class="opt" data-act="signoutothers" style="margin-top:10px">' + (S.confirmOthers ? 'TAP AGAIN: SIGN OUT EVERY OTHER PHONE' : 'SIGN OUT MY OTHER PHONES') + '</button>') + '</div>';
+  }
+  function claimBox() {
+    if (!HI8.live || signedIn()) return '';
+    return '<div class="box pair"><h3>SIGNED IN ON ANOTHER PHONE?</h3><p class="hint">On that phone: ME › MAKE A CODE. Type it here.</p>' +
+      '<div class="pairin"><input id="pairCode" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="7" placeholder="ABC-123" aria-label="The 6-letter code">' +
+      '<button class="big start" data-act="pairclaim"' + (S.pairBusy ? ' disabled' : '') + '>' + (S.pairBusy ? '<span class="spin"></span>' : 'SIGN IN') + '</button></div>' +
+      (S.pairErr ? '<p class="err" role="alert">' + esc(S.pairErr) + '</p>' : '') + '</div>';
+  }
   function steps(list) { return '<ol class="psteps">' + list.map(function (x, i) { return '<li><b>' + (i + 1) + '</b><span>' + x + '</span></li>'; }).join('') + '</ol>'; }
   function sheetPush() {
     var st = pushState(), body, foot = '';
@@ -2929,10 +2954,10 @@
       how = '<p class="hint" style="margin:0 0 10px">It\'s set. Send yourself a test to see how an alert looks.</p><div style="display:grid;gap:8px"><button class="big ghost" data-act="pushtest">SEND ME A TEST</button><button class="opt" data-act="pushoff">TURN PUSH OFF ON THIS PHONE</button></div>';
     } else if (st === 'off') {
       how = steps(['Tap <b>TURN ON PUSH</b> below.', 'Your ' + (isIOS() ? 'iPhone' : isAndroid() ? 'phone' : 'browser') + ' asks if hi8ctane.com may send notifications: tap <b>Allow</b>.', 'Done. Send yourself a test to see one.']) +
-        (signedIn() ? '' : '<p class="hint">First set an alert: it asks your email, so we know whose phone this is.</p>');
+        (signedIn() ? '' : (standalone() ? claimBox() : '') + '<p class="hint">' + (standalone() ? 'No code? ' : 'First ') + 'set an alert: it asks your email, so we know whose phone this is.</p>');
       foot = signedIn() ? '<button class="big start" data-act="pushon"' + (PUSH.busy ? ' disabled' : '') + '>' + (PUSH.busy ? '<span class="spin"></span>' : 'TURN ON PUSH') + '</button>' : '<button class="big start" data-act="alerts">SET AN ALERT FIRST</button>';
     } else if (st === 'ios') {
-      how = steps(['In <b>Safari</b>, tap <b>Share</b> ' + SHARE_I + '. Don\'t see it? Tap <b>⋯</b> next to the address first.', 'Scroll down, tap <b>Add to Home Screen</b> ' + ADD_I + ', then <b>Add</b>.', 'Open <b>Hi8ctane</b> from your home screen, set your alert there (just your email) and tap <b>TURN ON PUSH</b>. Then tap <b>Allow</b>.']) +
+      how = steps(['In <b>Safari</b>, tap <b>Share</b> ' + SHARE_I + '. Don\'t see it? Tap <b>⋯</b> next to the address first.', 'Scroll down, tap <b>Add to Home Screen</b> ' + ADD_I + ', then <b>Add</b>.', (signedIn() && HI8.live ? 'Open <b>Hi8ctane</b> from your home screen, type the code below to stay signed in, and tap <b>TURN ON PUSH</b>. Then tap <b>Allow</b>.' : 'Open <b>Hi8ctane</b> from your home screen, set your alert there (just your email) and tap <b>TURN ON PUSH</b>. Then tap <b>Allow</b>.')]) + pairBox(true) +
         '<p class="hint">Why: on iPhone, only sites on your home screen may send notifications (iOS 16.4 or newer: Settings › General › About › iOS Version). It opens full screen, like an app. Your alerts by email keep working meanwhile.</p>';
       foot = '<button class="big ghost" data-act="copy" data-text="https://hi8ctane.com/">COPY THE LINK FOR SAFARI</button>';
     } else if (st === 'inapp') {
@@ -3450,6 +3475,18 @@
       case 'lkhub': S.lk.hub = d.v; renderSheet(); break;
       case 'lklevel': S.lk.level = d.v; renderSheet(); break;
       case 'lksave': lookSave(); break;
+      case 'ifgoes': {
+        var isp = d.sport, iday = d.date;
+        if (!signedIn()) { S.lk = null; newLook(isp); S.lk.days = [iday]; S.lk.open = true; go('#looking'); break; }
+        var ihad = myAsks(isp).some(function (x) { return x.day === iday; });
+        newLook(isp); var lf = S.lk; S.lk = null;
+        var idays = ihad ? lf.days.filter(function (x) { return x !== iday; }) : lf.days.concat([iday]);
+        HI8.withKey('hi8_ask', Object.assign({ p_city: S.city, p_sport: isp, p_days: idays, p_seat: !!lf.seat, p_hub: lf.seat ? lf.hub : null, p_level: lf.level }, S.v30 ? { p_open: true } : {}), { noQueue: true }).then(function (r) {
+          S.myAsks = r || []; loadAsks(isp); drawSessions(); if (!ihad) track('looking');
+          toast(ihad ? 'Off the list for ' + title(dayRel(iday)) + '.' : "You're in if it goes " + title(dayRel(iday)) + '. Whoever starts it there pings you first, or start it yourself.', 4500);
+        }, function (e) { toast(errText(e)); });
+        break;
+      }
       case 'askdriver': {
         var cc = S.crew && S.crew.code === d.code ? S.crew.data : S.next && S.next.code === d.code ? S.next.data : null, hb = cc ? hubOf(cc) : null;
         var msg = (d.who === 'me' ? 'I still need a lift' : d.who + ' still needs a lift') + (hb ? ' from ' + title(hb.name) : '') + (cc && cc.meet_time ? ' at ' + hm(cc.meet_time) : '') + '. Can anyone drive, or has a seat?';
@@ -3686,6 +3723,30 @@
           toast(on ? 'Done: you get an email when someone posts a ' + SPORT[sp].name + ' crew.' : 'Stopped.'); drawCrews(); if (S.view) renderSheet();
         }).catch(noop); break;
       }
+      case 'pairmake':
+        if (S.pairBusy) break; S.pairBusy = true; renderSheet();
+        HI8.withKey('hi8_pair_make', {}, { noQueue: true }).then(function (r) {
+          S.pairBusy = false; S.pair = { code: r.code, until: Date.now() + (r.minutes || 10) * 6e4 }; renderSheet();
+          setTimeout(function () { if (S.pair && S.pair.until <= Date.now() + 1000) { S.pair = null; if (S.view) renderSheet(); } }, (r.minutes || 10) * 6e4);
+        }, function (e) { S.pairBusy = false; renderSheet(); toast(errText(e)); });
+        break;
+      case 'pairclaim': {
+        var pc = (($('#pairCode') || {}).value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        if (pc.length !== 6) { S.pairErr = 'Six letters and numbers, like ABC-123.'; renderSheet(); break; }
+        if (S.pairBusy) break; S.pairBusy = true; S.pairErr = null; renderSheet();
+        HI8.rpc('hi8_pair_claim', { p_code: pc, p_city: S.city }).then(function (r) {
+          S.pairBusy = false;
+          if (!r || r.error || !r.key) { S.pairErr = (r && r.hint) || ERR.bad_code; renderSheet(); return; }
+          HI8.saveMe(r); S.me = HI8.me(); HI8.loadMine(true).then(drawAll, noop); drawAll();
+          toast('Signed in' + (r.plate ? ': founding plate #' + pad3(r.plate) + ' is on this phone too.' : '.'), 4000);
+        }, function (e) { S.pairBusy = false; S.pairErr = errText(e); renderSheet(); });
+        break;
+      }
+      case 'signoutothers':
+        if (!S.confirmOthers) { S.confirmOthers = true; renderSheet(); setTimeout(function () { S.confirmOthers = false; if (S.view === 'me') renderSheet(); }, 4000); break; }
+        S.confirmOthers = false;
+        HI8.withKey('hi8_sign_out_others', {}, { noQueue: true }).then(function (r) { renderSheet(); toast(r && r.signed_out ? 'Signed out on ' + r.signed_out + ' other phone' + (r.signed_out > 1 ? 's' : '') + '. This one stays signed in.' : 'No other phone was signed in.', 4000); }, function (e) { toast(errText(e)); });
+        break;
       case 'signout':
         if (!S.confirmOut) { S.confirmOut = true; renderSheet(); setTimeout(function () { S.confirmOut = false; if (S.view === 'me') renderSheet(); }, 4000); break; }
         S.confirmOut = false; ['me', 'mine', 'rsvp', 'cities', 'cityMine'].forEach(HI8.store.del); HI8.mine = null; closeSheet(); drawAll(); toast('Forgotten on this phone.'); break;

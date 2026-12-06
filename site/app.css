@@ -2587,3 +2587,15 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .c2.c2mini { padding: 2px 16px 14px; }
 .c2mini .c2live { margin-top: 10px; padding-top: 0; border-top: 0; }
 .nocrew .linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; text-decoration-color: var(--pink); text-underline-offset: 3px; cursor: pointer; }
+
+/* 0032: a code to sign in on another phone or the home-screen app */
+.pair .paircode { margin: 4px 0 8px; font: 400 44px/1 var(--big); letter-spacing: 6px; text-align: center; padding: 12px 0; background: var(--lime); border: 3px solid var(--ink); }
+.pair .paircode i { font-style: normal; opacity: .4; margin: 0 2px; }
+.pair .pairin { display: flex; gap: 8px; }
+.pair .pairin input { flex: 1; min-width: 0; height: 52px; padding: 0 12px; border: 3px solid var(--ink); font: 700 22px/1 var(--mono, monospace); letter-spacing: 4px; text-transform: uppercase; }
+.pair .pairin .big { width: auto; padding: 0 18px; }
+
+/* empty spots: "I'm in if it goes" on a good window with no crew yet */
+.ad-if { display: block; width: calc(100% - 24px); margin: 0 12px 10px; min-height: 40px; border: 2.5px dashed var(--ink); background: transparent; font: 700 11px/1 var(--mono); letter-spacing: .4px; color: var(--ink); cursor: pointer; }
+.ad-if[aria-pressed="true"] { border-style: solid; background: var(--lime); }
+.ad-if:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
