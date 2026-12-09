@@ -203,6 +203,25 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.40 · B, the whole Lineup Issue, live
+
+- **The front page is the 2.18 Lineup Issue, section by section, with real data** (`?hero=globe` still shows the globe):
+  - **The cover:** the issue strip, the masthead bar (CREWS · THE WEEK · LIVE MAP · FOR SCHOOLS & SHOPS), crop and registration marks, the hour's sky and the striped sun, IT'S EPIC / FRI 08:00., JOIN THE CREW, FREE, and the palette strip.
+  - **THE LINEUP:** five day tabs and an hour slider you drag above the live map, then the legend.
+  - **The spot card:** the spot you tap on the map (or the best one) at that hour, with its best window, who's going, the spot chat's last word and the buttons.
+  - **The ping card:** what the real wind alert says about the next good session.
+  - **A ticker** of what's really on: crews started, spots that are on, riders' reports.
+- **The session cards are the 2.18 cards**, with the conditions and the best window inside (the day's wind line, the window in lime, gusts, kite size, drive; tap for hour by hour). Who's going shows as the riders' own cartoons (drawn from their selfie) where their card is public, and a drawn rider otherwise, next to your YOU? seat. Each card also shows the spot chat's last message, the seats, and one button.
+- **SPOT CHANNELS** run on the real spot chat (0033):
+  - Every spot's channel and the selected one's feed.
+  - Spot checks (STRONGER / AS FORECAST / LIGHTER) from riders within 2 km of the spot, and I'M HEADING DOWN.
+  - FORECAST SAID against THE BEACH SAYS.
+  - The kite size and the water, waves, rain and sunset.
+- **YOUR CREW, 3 TAPS AWAY** opens the real start flow with your sport, day, car and the best window. WE HANDLE THE AWKWARD STUFF lists only what the app really does.
+- **RIDER CARDS** shows your card and cartoon, and the open cards of riders going this week.
+- **Closing and footer:** SEE YOU OUT THERE, then the footer with the forecast credits.
+- **Hi8 TV:** the first video of the week is up (Episode 01).
+
 ## 2.39 · two front pages to choose from, the cards one step further, Hi8 TV as a blog
 
 - **Two front pages, both on the test site** (`?hero=lineup`, the default, and `?hero=globe`; a small switch sits in the corner of /preview/ only):

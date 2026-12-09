@@ -20,5 +20,6 @@
 window.HI8_TV = {
   every: 'week',
   posts: [
+    { date: '2026-12-07', url: 'https://www.youtube.com/watch?v=bA72DkhCYeU', title: 'Episode 01', slug: 'episode-01', sport: 'other' }
   ]
 };
