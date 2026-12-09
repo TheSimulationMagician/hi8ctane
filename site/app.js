@@ -459,7 +459,7 @@
     document.addEventListener('pointerup', function () { on = LU.scrub = false; });
   })();
   // ---------------------------------------------------------------- 2.40 B · the whole Lineup Issue, live
-  // The 2.18 cover and every section under it, with the app's real data where the design had examples: the spot card
+  // The 2.18 cover (without the design board's palette strip and print marks) and every section under it, with the app's real data where the design had examples: the spot card
   // is the spot you pick on the map at the hour you pick, the ping is the real wind alert, the ticker is what's really
   // on, the cards carry the conditions and the best window, the spot channels are the real spot chat, and the faces are
   // the riders' own cartoons (drawn from their selfie) where they made their card public.
@@ -475,11 +475,8 @@
     return '<nav class="isn" aria-label="On this page"><button data-act="isnav" data-to="sessions">CREWS</button><button data-act="isnav" data-to="week">THE WEEK</button>' +
       '<button data-act="isnav" data-to="bandmap">LIVE MAP</button><a href="schools/">FOR SCHOOLS &amp; SHOPS</a></nav>';
   }
-  var LU_PAL = [['CREAM', '#F3EFE3'], ['DOTTED WATER', '#D3E6EE'], ['STEEL', '#2F758B'], ['TRAIL BLUE', '#2F4FA0'], ['HOT PINK', '#FF2D78'], ['MINT', '#8DF5E8'], ['SUNSET CORAL', '#FF7A59']];
   function issueCover() {
-    var reg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 1v22M1 12h22" stroke="currentColor" stroke-width="1.3"/></svg>';
     return '<div class="band lu" id="band">' + luSkyHtml() +
-      '<div class="lumarks" aria-hidden="true"><i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i><span class="reg t">' + reg + '</span><span class="reg b">' + reg + '</span></div>' +
       '<section class="hero ht" id="hero"><canvas class="herofx" id="heroFx" aria-hidden="true"></canvas>' +
       '<div class="kick"><span class="blink pdot"></span><span id="heroKick">THE LINEUP · EVERY SPOT, EVERY HOUR</span></div>' +
       '<h1 class="hl v19" id="heroHl">EVERY SPOT.<br><span>EVERY HOUR.</span></h1>' +
@@ -495,8 +492,7 @@
         '<div class="lumap" id="lumap"></div>' +
         '<div class="luleg" aria-hidden="true"><span><svg width="13" height="13" viewBox="0 0 24 24"><path d="M12 2 L20 21 L12 16 L4 21 Z" fill="#111"/></svg>where the wind blows</span><span><i></i>riders going</span><span><b></b>the best window</span></div>' +
       '</div></div>' +
-      '<div class="luside"><div class="luspot" id="luCard"></div><button class="luping" id="luPing" data-act="alerts" hidden></button>' +
-        '<div class="lupal" aria-hidden="true"><div>' + LU_PAL.map(function (p) { return '<span style="background:' + p[1] + '"><b>' + p[0] + '</b>' + p[1] + '</span>'; }).join('') + '</div><small>PALETTE · GOLDEN HOUR</small></div></div>' +
+      '<div class="luside"><div class="luspot" id="luCard"></div><button class="luping" id="luPing" data-act="alerts" hidden></button></div>' +
       '</div>';
   }
   function marquee19(items, cls) {
