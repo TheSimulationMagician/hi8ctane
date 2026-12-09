@@ -22,6 +22,11 @@ window.HI8_TV = {
   posts: [
     { date: '2026-12-07', url: 'https://www.youtube.com/watch?v=bA72DkhCYeU', title: 'Road, roof, backcountry: the gaps', slug: 'snowboarding-gaps', sport: 'snow',
       channel: 'Slopechat',
-      story: 'Slopechat goes through the history of extreme snowboarding gaps and sorts them into three kinds: the road gaps, the roof gaps and the backcountry features.\n\nIt follows how the tricks progressed at the legendary spots around the world, what makes each gap so hard to clear, and the legacy those spots left on the sport.' }
+      story: 'Slopechat goes through the history of extreme snowboarding gaps and sorts them into three kinds: the road gaps, the roof gaps and the backcountry features.\n\nIt follows how the tricks progressed at the legendary spots around the world, what makes each gap so hard to clear, and the legacy those spots left on the sport.' },
+    // lined up, one a week: each stays hidden until its Monday. Titles, credits and lines still to come.
+    { date: '2026-12-14', url: 'https://www.youtube.com/watch?v=Qehgf8ZMiDY', title: 'Episode 02', slug: 'episode-02', sport: 'other' },
+    { date: '2026-12-21', url: 'https://www.youtube.com/watch?v=US8bZN87vDg', title: 'Episode 03', slug: 'episode-03', sport: 'other' },
+    { date: '2026-12-28', url: 'https://www.youtube.com/watch?v=hMqESrYPSUY', title: 'Episode 04', slug: 'episode-04', sport: 'other' },
+    { date: '2027-01-04', url: 'https://www.youtube.com/watch?v=B-lIBtzmF3o', title: 'Episode 05', slug: 'episode-05', sport: 'other' }
   ]
 };
