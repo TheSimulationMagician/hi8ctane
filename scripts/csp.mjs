@@ -34,7 +34,7 @@ for (const f of pages(dir)) {
   const inline = [...h.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .filter((m) => !/\ssrc=/i.test(m[1] || '') && !/type=["'](text\/x-dc|application\/(ld\+)?json)["']/i.test(m[1] || ''))
     .map((m) => m[2]);
-  const dc = /support\.js/.test(h), world = /maplibre|world\.js/.test(h), mix = /mixcloud/i.test(h), tv = /src="tv\.js"/.test(h);
+  const dc = /support\.js/.test(h), world = /maplibre|world\.js/.test(h), mix = /mixcloud/i.test(h), tv = /src="tv\.js(\?[^"]*)?"/.test(h);   // the deploy stamps ?v=<version> on scripts
   const csp = [
     "default-src 'self'",
     "script-src 'self' " + [GUARD, ...inline].map(sha).join(' ') + (dc ? " 'unsafe-eval'" : ''),
