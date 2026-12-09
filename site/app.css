@@ -2692,3 +2692,114 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .mapend span { color: #fff; text-shadow: 3px 3px 0 #111; }
 .mapend .sygo { border-color: #111; box-shadow: 3px 3px 0 #111; }
 .mapsec { scroll-margin-top: 120px; }
+
+/* 2.39 · two front pages to test. Both headlines as on the 2.18 covers: Anton with an ink shadow and a pink misprint,
+   the second line on a holographic marker. */
+.hero .hl.v19 { font-size: 46px; line-height: .9; letter-spacing: -.5px; color: var(--cream); text-shadow: 4px 4px 0 var(--ink), -2px -2px 0 rgba(255,45,120,.9); }
+.hl.v19 span { position: relative; z-index: 0; color: var(--cream); white-space: nowrap; }
+.hl.v19 span::before { content: ''; position: absolute; left: -4px; right: -6px; top: 56%; bottom: 6%; z-index: -1; background: linear-gradient(100deg, #FF2D78, #FF8FB6, #8DF5E8, #FFE14D, #C8FF3D, #8DF5E8, #FF2D78); background-size: 300% 100%; animation: holo19 9s linear infinite; }
+@keyframes holo19 { to { background-position: 300% 0; } }
+/* signed in with a crew: YOU'RE GOING. / TODAY · WIJK AAN ZEE (longer, so it wraps, in lime, without the marker) */
+.hero.mine .hl.v19 { font-size: 38px; }
+.hero.mine .hl.v19 span { white-space: normal; color: var(--lime); }
+.hero.mine .hl.v19 span::before { display: none; }
+.hero .lede0 { font-size: 12px; line-height: 1.55; }
+.hero .hl.v19 + .lede0 { margin-top: 16px; text-shadow: 1px 1px 0 rgba(17,17,17,.7); }
+@media (max-width: 360px) { .hero .hl.v19 { font-size: 40px; } }
+@media (min-width: 960px) {
+  .band .hero .hl.v19 { font-size: clamp(58px, 6.2vw, 94px); }
+  .band .hero.mine .hl.v19 { font-size: clamp(46px, 4.6vw, 70px); }
+  .band .hero .lede0 { max-width: 44ch; font-size: 14px; line-height: 1.6; }
+  .band .hero .hl.v19 + .lede0 { margin-top: 22px; }
+}
+
+/* B · the Lineup Issue. The sky is the hour on the map (app.js paints it from that day's sunrise and sunset), the striped
+   sun rises and sets with it, the stars come out after dark. The live map sits in THE LINEUP, a cream frame on the sky. */
+.band.lu { position: relative; overflow: hidden; background-color: #2F6A84; background-size: 7px 7px, 100% 100%; }
+.band.lu .hero.ht { background: none; }
+.band.lu .hero { z-index: 1; border-bottom: 0; }
+.lusky { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.lustars { position: absolute; inset: 0; opacity: var(--stars, 0); background-image: radial-gradient(1.6px 1.6px at 22% 30%, #fff 60%, transparent 100%), radial-gradient(1.2px 1.2px at 71% 64%, #fff 60%, transparent 100%), radial-gradient(2.1px 2.1px at 46% 12%, #fff 60%, transparent 100%), radial-gradient(1.3px 1.3px at 88% 41%, #fff 60%, transparent 100%);
+  background-size: 137px 113px, 89px 157px, 211px 173px, 173px 97px; -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 85%); mask-image: linear-gradient(180deg, #000 40%, transparent 85%); }
+.lusun { position: absolute; width: 170px; height: 170px; right: -92px; top: var(--sun, 30%); transform: translateY(-50%); }
+.lusun::before { content: ''; position: absolute; left: -90%; top: -90%; width: 280%; height: 280%; background: radial-gradient(circle, rgba(var(--glow, 255,244,200), .75) 0%, rgba(var(--glow, 255,244,200), .28) 24%, rgba(var(--glow, 255,244,200), 0) 55%); }
+.lusun svg { position: relative; display: block; width: 100%; height: 100%; }
+.band.lu .bandmap.lineup { position: relative; z-index: 1; height: auto; min-height: 0; padding: 0 12px 24px; border: 0; background: none; overflow: visible; }
+.luf { position: relative; padding: 12px 10px 10px; background: #F3EFE3; color: var(--ink); border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); }
+.luh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.luh h2 { margin: 0; font: 400 25px/1 var(--word); letter-spacing: -.5px; white-space: nowrap; }
+.luh span { display: flex; align-items: center; gap: 6px; font: 700 9.5px/1 var(--mono); letter-spacing: .5px; white-space: nowrap; }
+.luh i { width: 9px; height: 9px; border-radius: 50%; background: var(--pink); animation: blink 1.2s steps(2) infinite; }
+.luf > p { margin: 6px 0 10px; font: 400 12px/1.4 var(--mono); }
+.lumap { border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: var(--deep); }
+.lumap .mapwrap { height: min(62vh, 470px); min-height: 380px; max-height: none; }
+.luburst { display: none; position: absolute; z-index: 4; width: 116px; height: 116px; left: -98px; top: -54px; transform: rotate(-10deg); filter: drop-shadow(4px 4px 0 #111); }
+html[data-hero="lineup"] .mapsec { display: none; }
+#hours { -webkit-user-select: none; user-select: none; }
+/* phones: the spot card opens under the map, as it did in the map section */
+@media (max-width: 959px) {
+  .lumap .mapwrap.carded { height: calc(min(62vh, 470px) + var(--cardh, 0px)); }
+  .lumap .mapwrap.carded #map, .lumap .mapwrap.carded .timebar { bottom: var(--cardh, 0px); }
+  .lumap .mapcard { left: 0; right: 0; bottom: 0; max-width: none; margin: 0; max-height: none; overflow: visible; box-shadow: none; border-width: 3px 0 0; padding: 9px 12px 10px; }
+  .lumap .mapcard .mc-h small { display: inline; margin: 0 0 0 6px; }
+  .lumap .mapcard .mc-w, .lumap .mapcard .mc-c { margin-top: 6px; padding-top: 6px; }
+}
+@media (min-width: 960px) {
+  .band.lu { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  .band.lu .hero { min-height: 0; padding: 56px 36px 56px 48px; }
+  .band.lu .bandmap.lineup { min-height: 0; padding: 40px 44px 44px 20px; border: 0; }
+  .luf { padding: 18px 20px 20px; box-shadow: 12px 12px 0 var(--ink); }
+  .luh h2 { font-size: clamp(34px, 3.2vw, 46px); }
+  .luh span { font-size: 10.5px; }
+  .luf > p { margin: 6px 0 16px; font-size: 13.5px; }
+  .lumap { box-shadow: 8px 8px 0 var(--ink); }
+  .lumap .mapwrap { height: clamp(400px, calc(100vh - 330px), 540px); min-height: 0; }
+  .lusun { width: 290px; height: 290px; right: auto; left: calc(48% - 120px); top: var(--sunp, 30%); }
+  .luburst { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .hl.v19 span::before, .luh i { animation: none; } }
+
+/* the test site's switch between the two front pages */
+.heroab { position: fixed; left: 10px; bottom: 84px; z-index: 55; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--ink); color: var(--cream); box-shadow: 3px 3px 0 var(--pink); font: 700 9.5px/1 var(--mono); letter-spacing: .5px; }
+.heroab span { padding: 0 6px; opacity: .75; }
+.heroab a { padding: 7px 9px; border: 1.5px solid #555; color: var(--cream); text-decoration: none; }
+.heroab a[aria-current] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.heroab a:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+@media (max-width: 959px) { .heroab span { display: none; } }
+@media (min-width: 960px) { .heroab { top: 9px; bottom: auto; left: 50%; transform: translateX(-50%); box-shadow: none; border: 1.5px solid #555; } }
+
+/* 2.39 · the session card, one step further. The same card, tightened: the verdict is a tilted sticker, the spot name
+   gets the masthead's pink misprint, the wind's arrow sits faint behind it, the chart lights the session's hours in
+   lime and marks its strongest hour, the numbers are ruled apart (gusts pink when they run 8 kt over the wind),
+   an empty crew shows its empty seats, the top pick wears a BEST PICK sticker, and the card lifts under a pointer. */
+.ad.k2 { transition: transform .15s ease, box-shadow .15s ease; }
+.k2t { position: relative; overflow: hidden; }
+.k2t > :not(.k2dir) { position: relative; }
+.k2dir { position: absolute; right: 8px; top: 30px; width: 78px; height: 78px; fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.24); stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; }
+.k2t .pill.k2v { padding: 5px 8px 4px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 400 10.5px/1 var(--word); letter-spacing: .6px; transform: rotate(-3deg); }
+.k2n { font-size: 34px; text-shadow: 2px 2px 0 var(--ink), -1.5px -1.5px 0 rgba(255,45,120,.85); }
+.k2ch text { fill: rgba(255,255,255,.6); }
+.k2ch text.in { fill: #fff; }
+.ad.k2 .ad-st + .ad-st { padding-left: 12px; border-left: 1.5px solid var(--sand); }
+.ad.k2 .ad-st b { display: flex; align-items: baseline; }
+.k2a { flex: none; width: 13px; height: 13px; margin-left: 5px; align-self: center; fill: var(--ink); }
+.ad.k2 .ad-st.gst b, .ad.k2 .ad-st.gst b small { color: #E0005E; }
+.k2c .avs span { width: 24px; height: 24px; margin-left: -7px; font-size: 8px; }
+.k2c .avs span:first-child { margin-left: 0; }
+.k2seats { flex: none; display: inline-flex; }
+.k2seats i { width: 22px; height: 22px; margin-left: 4px; border-radius: 50%; border: 1.5px dashed var(--ink); background: #fff; display: inline-flex; align-items: center; justify-content: center; font: 400 13px/1 var(--word); font-style: normal; color: var(--ink); }
+.k2seats i:first-child { margin-left: 0; border-style: solid; background: var(--lime); }
+.ad-if { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.ad-if b { width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--ink); background: #fff; font: 400 12px/1 var(--word); }
+.ad-if[aria-pressed="true"] b { background: var(--ink); color: var(--lime); }
+.k2best { position: absolute; z-index: 3; left: 12px; top: -13px; padding: 5px 9px 4px; background: var(--lime); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 400 10.5px/1 var(--word); letter-spacing: .6px; transform: rotate(-2deg); pointer-events: none; }
+.ad.k2 .ad-go { transition: transform .1s ease, box-shadow .1s ease; }
+.ad.k2 .ad-go:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.ad.k2 .ad-go:focus-visible, .ad.k2 .ad-cx:focus-visible, .ad-if:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+@media (hover: hover) {
+  .ad.k2:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .ad.k2.mine:hover { box-shadow: 7px 7px 0 var(--lime), 7px 7px 0 2.5px var(--ink); }
+  .ad.k2 .ad-go:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .ad-if:hover { background: #F4FFD6; }
+}
+@media (prefers-reduced-motion: reduce) { .ad.k2, .ad.k2 .ad-go { transition: none; } }

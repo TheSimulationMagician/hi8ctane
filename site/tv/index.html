@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hi8 TV · action sports, then go ride</title>
-<meta name="description" content="Hi8 TV: kite, surf, MTB and MX videos we love, with the riders and filmers credited. Watch one, then find a crew and go ride.">
+<meta name="description" content="Hi8 TV: one action-sports video at a time, with a few lines on why. Kite, surf, MTB and MX, every rider and filmer credited. Watch one, then find a crew and go ride.">
 <meta name="theme-color" content="#111111">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hi8ctane">
@@ -29,17 +29,21 @@
 </header>
 
 <main>
+  <p class="demo" id="demo" hidden>EXAMPLE POSTS · how Hi8 TV looks with videos in it. Nothing here is real yet: no videos, no riders.</p>
+  <p class="gone" id="gone" hidden>That video isn't up (yet). Here's what's on.</p>
   <section class="mast" aria-labelledby="tvTitle">
     <div class="mast-k"><span class="rec" aria-hidden="true"></span>HI8 TV · ON AIR</div>
     <h1 id="tvTitle">WATCH ONE.<br><span>THEN GO RIDE.</span></h1>
-    <p class="lede">Kite, surf, MTB and MX videos we love, with every rider and filmer credited. When one gets you going, the crew is one tap away.</p>
+    <p class="lede" id="lede">Action-sports videos we love, with a few lines on why: kite, surf, MTB and MX, with every rider and filmer credited. When one gets you going, the crew is one tap away.</p>
   </section>
 
-  <section class="stage" id="stage" aria-label="Now playing"></section>
+  <div id="home">
+    <section class="stage" id="feature" aria-label="The pick"></section>
+    <div class="arch-h"><h2>THE ARCHIVE</h2><nav class="chans" id="chans" aria-label="Channels"></nav></div>
+    <div id="archive"></div>
+  </div>
 
-  <nav class="chans" id="chans" aria-label="Channels"></nav>
-
-  <section class="grid" id="grid" aria-label="Episodes"></section>
+  <article class="post" id="post" hidden></article>
 
   <section class="ride">
     <div>
@@ -51,7 +55,7 @@
 
   <section class="send">
     <b>GOT A CLIP?</b>
-    <p>Filmed your crew, your spot or your best day? Send the link to <a href="mailto:hi@hi8ctane.com?subject=A%20clip%20for%20Hi8%20TV">hi@hi8ctane.com</a> with who rode and who filmed. If it's yours to share, it might air here.</p>
+    <p>Filmed your crew, your spot or your best day? Send the link to <a href="mailto:hi@hi8ctane.com?subject=A%20clip%20for%20Hi8%20TV">hi@hi8ctane.com</a> with who rode and who filmed. If it's yours to share, it might be a video of the week.</p>
   </section>
 </main>
 
