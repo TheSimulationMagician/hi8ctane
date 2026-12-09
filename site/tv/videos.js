@@ -11,7 +11,7 @@
  *   { date: '2026-12-14',                                   // the day it goes up (YYYY-MM-DD)
  *     url: 'https://www.youtube.com/watch?v=XXXXXXXXXXX',   // YouTube (watch, youtu.be, shorts) or Vimeo
  *     title: 'Levante Season', sport: 'kite',               // kite, wing, surf, mtb, mx, wake, skate, snow, other
- *     rider: 'Rider name', by: 'Filmer name', place: 'Tarifa', mins: '4:12',
+ *     rider: 'Rider name', by: 'Filmer name', place: 'Tarifa', mins: '4:12',   // or channel: 'Who made it' for a video essay
  *     slug: 'levante-season',                                // optional: the link's last part (made from the title if left out)
  *     story: 'Why we picked it, in two or three lines.\n\nA blank line starts a new paragraph.' },
  *
@@ -20,6 +20,8 @@
 window.HI8_TV = {
   every: 'week',
   posts: [
-    { date: '2026-12-07', url: 'https://www.youtube.com/watch?v=bA72DkhCYeU', title: 'Episode 01', slug: 'episode-01', sport: 'other' }
+    { date: '2026-12-07', url: 'https://www.youtube.com/watch?v=bA72DkhCYeU', title: 'Road, roof, backcountry: the gaps', slug: 'snowboarding-gaps', sport: 'snow',
+      channel: 'Slopechat',
+      story: 'Slopechat goes through the history of extreme snowboarding gaps and sorts them into three kinds: the road gaps, the roof gaps and the backcountry features.\n\nIt follows how the tricks progressed at the legendary spots around the world, what makes each gap so hard to clear, and the legacy those spots left on the sport.' }
   ]
 };

@@ -89,7 +89,7 @@
     return '<div class="screen" data-screen="' + esc(v.slug) + '"><button class="play" type="button" data-play="' + esc(v.slug) + '" aria-label="Play ' + esc(v.title) + '">' + thumb(v, true) +
       '<span class="pbtn" aria-hidden="true">▶</span></button>' + stamp(v) + '</div>';
   }
-  function credit(v) { return [v.rider ? 'Riding: ' + v.rider : '', v.by ? 'Filmed by ' + v.by : '', v.place || ''].filter(Boolean).map(esc).join(' · '); }
+  function credit(v) { return [v.rider ? 'Riding: ' + v.rider : '', v.by ? 'Filmed by ' + v.by : '', v.channel ? 'Video by ' + v.channel : '', v.place || ''].filter(Boolean).map(esc).join(' · '); }
   function paras(t) { return String(t || '').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean); }
   function rideLink(v, cls) {
     var sp = APP[v.sport];
