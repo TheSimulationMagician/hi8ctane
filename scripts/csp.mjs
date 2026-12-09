@@ -6,6 +6,8 @@
 //   * no plugins, no <base> tricks, forms post only to the site.
 // The design-runtime pages (support.js) build their screens with new Function, so those pages also allow eval.
 // Hi8 TV (tv/, 2.38) may show YouTube thumbnails and, after a press on play, a YouTube (nocookie) or Vimeo player.
+// youtube.com is allowed too: the nocookie player hands some videos over to it (consent, age checks, owner limits),
+// and a frame the policy refuses shows as "blocked".
 // Framing (clickjacking) can't be blocked by a meta tag, so a tiny inline script hides the page when another site
 // shows it inside a frame.
 // Usage: node scripts/csp.mjs <siteDir> [extra connect source …]   (tests pass their local server)
@@ -41,7 +43,7 @@ for (const f of pages(dir)) {
     "img-src 'self' data: blob: " + supa + (world ? ' https://tiles.openfreemap.org https://s3.amazonaws.com' : '') + (tv ? ' https://i.ytimg.com' : ''),
     "connect-src 'self' " + [supa, ...METEO, ...(world ? ['https://tiles.openfreemap.org', 'https://s3.amazonaws.com'] : []), ...extra].join(' '),
     "worker-src 'self' blob:",
-    'frame-src ' + (mix ? 'https://www.mixcloud.com' : tv ? 'https://www.youtube-nocookie.com https://player.vimeo.com' : "'none'"),
+    'frame-src ' + (mix ? 'https://www.mixcloud.com' : tv ? 'https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com' : "'none'"),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

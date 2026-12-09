@@ -89,6 +89,12 @@
     return '<div class="screen" data-screen="' + esc(v.slug) + '"><button class="play" type="button" data-play="' + esc(v.slug) + '" aria-label="Play ' + esc(v.title) + '">' + thumb(v, true) +
       '<span class="pbtn" aria-hidden="true">▶</span></button>' + stamp(v) + '</div>';
   }
+  // when a player can't play here (the owner turned embedding off, a blocker, a consent wall), the video still opens
+  function watchOut(v) {
+    if (v.kind === 'example') return '';
+    var u = v.kind === 'yt' ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) : 'https://vimeo.com/' + encodeURIComponent(v.id);
+    return '<a class="out" href="' + esc(u) + '" target="_blank" rel="noopener">Won\'t play? Watch it on ' + (v.kind === 'yt' ? 'YouTube' : 'Vimeo') + ' ↗</a>';
+  }
   function credit(v) { return [v.rider ? 'Riding: ' + v.rider : '', v.by ? 'Filmed by ' + v.by : '', v.channel ? 'Video by ' + v.channel : '', v.place || ''].filter(Boolean).map(esc).join(' · '); }
   function paras(t) { return String(t || '').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean); }
   function rideLink(v, cls) {
@@ -126,7 +132,7 @@
     }
     var p = paras(v.story);
     el.innerHTML = screen(v) + '<div class="now"><div class="kick">' + kick(v) + '</div>' + meta(v) +
-      '<h2>' + esc(v.title) + '</h2><p class="cr">' + credit(v) + '</p>' + (p[0] ? '<p class="exc">' + esc(p[0]) + '</p>' : '') +
+      '<h2>' + esc(v.title) + '</h2><p class="cr">' + credit(v) + '</p>' + watchOut(v) + (p[0] ? '<p class="exc">' + esc(p[0]) + '</p>' : '') +
       '<div class="acts"><a class="go" href="' + q(v.slug) + '" data-post="' + esc(v.slug) + '">' + (p.length ? 'READ THE POST' : 'OPEN THE POST') + '</a>' + rideLink(v, 'wh') + '</div>' + share(v) +
       '<p class="nextup"><i aria-hidden="true"></i>' + (next ? 'NEXT VIDEO: <b>' + esc(dayLabel(next.date)) + '</b>' : 'A NEW ONE EVERY ' + (EVERY === 'month' ? 'MONTH' : 'WEEK')) + '</p></div>';
   }
@@ -166,7 +172,7 @@
     $('post').innerHTML = '<a class="back" href="./' + (DEMO ? '?demo=1' : '') + '" data-home="1">← ALL VIDEOS</a>' +
       '<div class="kick">' + kick(v) + '</div><h1 class="ph">' + esc(v.title) + '</h1>' +
       meta(v) +
-      screen(v) + '<p class="cr big">' + credit(v) + '</p>' +
+      screen(v) + '<p class="cr big">' + credit(v) + '</p>' + watchOut(v) +
       '<div class="story">' + paras(v.story).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
       share(v) + '<div class="ridebox"><b>WATCHED IT? GO RIDE.</b><p>Same-day crews for kite, MTB and MX: the forecast for every spot, riders at your level and a seat in the car. Free.</p>' + rideLink(v) + '</div>' +
       (newer || older ? '<nav class="pn" aria-label="More posts">' + (older ? '<a href="' + q(older.slug) + '" data-post="' + esc(older.slug) + '"><small>← OLDER</small>' + esc(older.title) + '</a>' : '<span></span>') +
