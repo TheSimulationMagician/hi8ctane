@@ -4,21 +4,302 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hi8ctane for schools + rental shops</title>
-<meta name="description" content="We send you riders: lessons, rentals and gear. Free to start.">
+<meta name="description" content="We send you riders: lessons, rentals and gear, matched to their weight, level and the wind. Free to list.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hi8ctane">
 <meta property="og:title" content="Hi8ctane for schools + rental shops">
-<meta property="og:description" content="We send you riders: lessons, rentals and gear. Free to start.">
-<meta property="og:url" content="https://hi8ctane.com/schools">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script>
-// hi8ctane.com/schools opens the screen, keeping ?ref= and ?utm_… for the sign-up
-location.replace('/B27-Schools.dc.html' + (location.search ? '?' + location.search.slice(1) : ''));
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=/B27-Schools.dc.html"></noscript>
-<style>body{margin:0;background:#F3EFE3;color:#111111;font:400 15px/1.5 monospace}main{max-width:560px;margin:80px auto;padding:0 24px}a{color:#111111;font-weight:700}</style>
+<meta property="og:description" content="We send you riders: lessons, rentals and gear, matched to their weight, level and the wind. Free to list.">
+<meta property="og:url" content="https://hi8ctane.com/schools/">
+<meta property="og:image" content="https://hi8ctane.com/og.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+/* 2.35.4 · a real page for schools + rental shops (was a 390 px phone screen on every device) */
+@font-face { font-family: 'Anton'; src: url(../fonts/Anton-Regular.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Archivo Black'; src: url(../fonts/ArchivoBlack-Regular.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url(../fonts/SpaceMono-Regular.woff) format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url(../fonts/SpaceMono-Bold.woff) format('woff'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Bowlby One'; src: url(../fonts/BowlbyOne-Regular.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Shrikhand'; src: url(../fonts/Shrikhand-T.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Special Elite'; src: url(../fonts/SpecialElite-c.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Permanent Marker'; src: url(../fonts/PermanentMarker-E.woff) format('woff'); font-display: swap; }
+:root { --ink: #111; --cream: #F3EFE3; --pink: #FF2D78; --lime: #C8FF3D; --yellow: #FFE14D; --mint: #8DF5E8; --mute: #4A4538;
+  --big: 'Anton', Impact, sans-serif; --word: 'Archivo Black', 'Arial Black', sans-serif; --mono: 'Space Mono', ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 15px/1.55 var(--mono); }
+a { color: var(--ink); }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.ht { background-color: #2F758B; background-image: radial-gradient(rgba(255,255,255,.17) 1px, transparent 1.3px), linear-gradient(135deg, #4592AA 0%, #2F758B 48%, #1C4C63 100%); background-size: 6px 6px, 100% 100%; }
+
+/* top bar */
+.top { background: var(--ink); color: var(--cream); border-bottom: 3px solid var(--ink); }
+.top .wrap { height: 60px; display: flex; align-items: center; gap: 16px; }
+.top .who { font: 700 12px/1 var(--mono); letter-spacing: .5px; color: var(--lime); }
+.top .back { margin-left: auto; color: var(--cream); font: 700 13px/1 var(--mono); text-decoration: none; padding: 9px 12px; border: 2px solid var(--cream); }
+.top .back:hover { background: var(--cream); color: var(--ink); }
+.ransom { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+.ransom span { display: inline-block; padding: 1px 3px; margin: 0 -1px; font-size: 19px; line-height: 1; clip-path: polygon(0 4%, 96% 0, 100% 92%, 3% 100%); }
+.ransom .r1 { background: #fff; color: #111; font-family: var(--word); transform: rotate(-6deg); }
+.ransom .r2 { background: var(--yellow); color: #111; font-family: var(--big); transform: rotate(4deg); }
+.ransom .r3 { background: var(--pink); color: #fff; font-family: 'Bowlby One', var(--word); font-size: 25px; transform: rotate(-3deg); }
+.ransom .r4 { background: #35677D; color: #fff; font-family: 'Special Elite', monospace; transform: rotate(5deg); }
+.ransom .r5 { background: #fff; color: #111; font-family: 'Shrikhand', Georgia, serif; transform: rotate(-4deg); }
+.ransom .r6 { background: var(--lime); color: #111; font-family: var(--word); transform: rotate(3deg); }
+.ransom .r7 { background: #111; color: var(--lime); font-family: var(--big); transform: rotate(-5deg); outline: 1px solid #444; }
+.ransom .r8 { background: var(--mint); color: #111; font-family: 'Permanent Marker', var(--word); transform: rotate(6deg); }
+
+/* hero: the pitch on the left, the form on the right */
+.hero { color: #fff; border-bottom: 3px solid var(--ink); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; padding-top: 64px; padding-bottom: 72px; align-items: start; }
+.kick { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1 var(--mono); letter-spacing: 1px; }
+.kick i { width: 9px; height: 9px; border-radius: 50%; background: var(--pink); animation: blink 1.4s steps(2, end) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+h1 { margin: 18px 0 0; font: 400 clamp(54px, 7.4vw, 104px)/.88 var(--big); letter-spacing: .5px; text-shadow: 4px 4px 0 var(--ink); }
+h1 span { color: var(--lime); }
+.sub { margin: 22px 0 0; max-width: 560px; font-size: 16px; line-height: 1.6; }
+.pts { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.pts li { display: flex; gap: 12px; align-items: flex-start; }
+.pts b { flex: none; width: 16px; height: 16px; margin-top: 4px; border: 2.5px solid var(--ink); }
+.sticker { display: inline-block; margin-top: 30px; padding: 9px 14px; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-2deg); font: 400 15px/1.2 var(--word); }
+
+.form { background: #fff; color: var(--ink); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--pink); padding: 26px 26px 24px; }
+.form h2 { margin: 0; font: 400 26px/1.05 var(--word); text-transform: uppercase; }
+.form .lead { margin: 6px 0 0; font-size: 13px; color: var(--mute); }
+.lbl { display: block; margin-top: 18px; font: 700 12px/1 var(--mono); letter-spacing: .8px; }
+.inp { display: block; width: 100%; height: 50px; margin-top: 7px; padding: 0 14px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 400 15px var(--mono); border-radius: 0; }
+.inp:focus { outline: none; box-shadow: 4px 4px 0 var(--lime); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip { height: 38px; padding: 0 12px; border: 2.5px solid var(--ink); background: #fff; color: var(--ink); font: 700 13px/1 var(--mono); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+.go { display: flex; align-items: center; justify-content: center; width: 100%; height: 58px; margin-top: 22px; border: 3px solid var(--ink); background: var(--pink); color: #fff; box-shadow: 5px 5px 0 var(--ink); font: 400 18px/1 var(--word); cursor: pointer; }
+.go:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+.go[disabled] { opacity: .6; cursor: wait; }
+.err { min-height: 20px; margin-top: 10px; font: 700 13px/1.4 var(--mono); color: #C2004F; }
+.alt { margin-top: 4px; font-size: 12px; color: var(--mute); text-align: center; }
+.done { display: none; }
+.form.sent .fields { display: none; }
+.form.sent .done { display: block; }
+.done .tick { display: inline-flex; width: 54px; height: 54px; align-items: center; justify-content: center; background: var(--lime); border: 3px solid var(--ink); font: 400 28px/1 var(--word); }
+.done h2 { margin-top: 16px; }
+
+/* sections */
+section.band { padding: 72px 0; border-bottom: 3px solid var(--ink); }
+.h { margin: 0; display: flex; align-items: center; gap: 12px; font: 400 clamp(34px, 4vw, 48px)/1 var(--big); text-transform: uppercase; letter-spacing: .3px; }
+.h:before { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--pink); }
+.hsub { margin: 12px 0 0; max-width: 640px; color: var(--mute); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+.card { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 22px; }
+.card .n { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; background: var(--lime); border: 3px solid var(--ink); font: 400 20px/1 var(--word); }
+.card h3 { margin: 16px 0 0; font: 400 19px/1.15 var(--word); text-transform: uppercase; }
+.card p { margin: 8px 0 0; font-size: 14px; line-height: 1.55; }
+.tool { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.tool .art { height: 120px; border-bottom: 3px solid var(--ink); padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; color: #fff; }
+.tool .art b { font: 400 26px/1 var(--big); text-shadow: 2px 2px 0 var(--ink); }
+.tool .art .mini { display: flex; gap: 5px; flex-wrap: wrap; }
+.tool .art .mini span { padding: 3px 6px; background: #fff; color: var(--ink); border: 2px solid var(--ink); font: 700 11px/1 var(--mono); }
+.tool .art .mini span.on { background: var(--lime); }
+.tool .body { padding: 18px 20px 22px; }
+.tool .body p { margin: 0; font-size: 14px; }
+.soon { display: inline-block; margin-top: 30px; padding: 6px 10px; background: var(--ink); color: var(--lime); font: 700 12px/1.3 var(--mono); }
+
+.terms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 36px; border: 3px solid var(--ink); background: #fff; }
+.terms div { padding: 22px; border-right: 3px solid var(--ink); }
+.terms div:last-child { border-right: 0; }
+.terms b { display: block; font: 400 30px/1 var(--big); }
+.terms span { display: block; margin-top: 8px; font-size: 13px; line-height: 1.5; }
+
+.faq { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+.faq details { border-top: 3px solid var(--ink); padding: 14px 0 4px; }
+.faq summary { cursor: pointer; font: 400 17px/1.3 var(--word); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:after { content: '+'; font: 400 22px/1 var(--word); }
+.faq details[open] summary:after { content: '–'; }
+.faq p { margin: 10px 0 8px; font-size: 14px; }
+
+.cta { padding: 64px 0; color: #fff; text-align: center; border-bottom: 3px solid var(--ink); }
+.cta h2 { margin: 0; font: 400 clamp(40px, 5vw, 64px)/.95 var(--big); text-shadow: 3px 3px 0 var(--ink); }
+.cta a { display: inline-flex; align-items: center; height: 58px; margin-top: 24px; padding: 0 28px; background: var(--lime); color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); font: 400 18px/1 var(--word); text-decoration: none; }
+footer { background: var(--ink); color: #B9B3A5; padding: 22px 0; font-size: 12px; }
+footer a { color: var(--cream); }
+
+@media (max-width: 1000px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .terms div:nth-child(2) { border-right: 0; }
+  .terms div:nth-child(-n+2) { border-bottom: 3px solid var(--ink); }
+}
+@media (max-width: 860px) {
+  .wrap { padding: 0 16px; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 36px; padding-bottom: 44px; }
+  .grid3, .faq { grid-template-columns: minmax(0, 1fr); }
+  section.band { padding: 48px 0; }
+  .top .who { display: none; }
+  .form { padding: 20px 18px; box-shadow: 6px 6px 0 var(--pink); }
+}
+@media (max-width: 520px) {
+  .grid4, .terms { grid-template-columns: minmax(0, 1fr); }
+  .terms div { border-right: 0; border-bottom: 3px solid var(--ink); }
+  .terms div:last-child { border-bottom: 0; }
+}
+</style>
 </head>
 <body>
-<main><p><a href="/B27-Schools.dc.html">Hi8ctane for schools + rental shops →</a></p></main>
+<header class="top">
+  <div class="wrap">
+    <a href="../" class="ransom" aria-label="Hi8ctane, back to the riders' site"><span class="r1" aria-hidden="true">H</span><span class="r2" aria-hidden="true">I</span><span class="r3" aria-hidden="true">8</span><span class="r4" aria-hidden="true">c</span><span class="r5" aria-hidden="true">T</span><span class="r6" aria-hidden="true">A</span><span class="r7" aria-hidden="true">N</span><span class="r8" aria-hidden="true">E</span></a>
+    <span class="who">FOR SCHOOLS + RENTAL SHOPS</span>
+    <a class="back" href="../">RIDERS' SITE →</a>
+  </div>
+</header>
+
+<main>
+<section class="hero ht">
+  <div class="wrap">
+    <div>
+      <span class="kick"><i></i>KITE · WING · SURF · SUP · MTB · MX</span>
+      <h1>WE SEND YOU RIDERS.<br><span>YOU DO THE RIDING.</span></h1>
+      <p class="sub">Hi8ctane is the social app for action sports: riders meet, form crews and go together. When they need a lesson, a board or a bike, we send them to you, on the right day, matched to their weight and level.</p>
+      <ul class="pts">
+        <li><b style="background: var(--pink)"></b>Beginners who arrive ready to book, on days the wind fits a first lesson</li>
+        <li><b style="background: var(--lime)"></b>Renters from crews heading to your spot, with the right size set aside</li>
+        <li><b style="background: var(--mint)"></b>Your students keep riding in a crew after the course, and come back to you</li>
+      </ul>
+      <span class="sticker">Free to list. We only earn on bookings we bring.</span>
+    </div>
+
+    <form class="form" id="lead" novalidate>
+      <div class="fields">
+        <h2>Become a partner</h2>
+        <p class="lead">Noord-Holland, Barcelona and Tarifa first. Takes a minute; we call you back.</p>
+        <label class="lbl" for="sn">SCHOOL OR SHOP</label>
+        <input id="sn" class="inp" type="text" autocomplete="organization" placeholder="e.g. Wijk Kite School" maxlength="80">
+        <label class="lbl" for="sp">YOUR SPOT</label>
+        <input id="sp" class="inp" type="text" placeholder="Wijk aan Zee, IJmuiden, Tarifa…" maxlength="80">
+        <span class="lbl">SPORTS</span>
+        <div class="chips" data-group="sport">
+          <button type="button" class="chip" data-v="kite" aria-pressed="false">KITE</button>
+          <button type="button" class="chip" data-v="wing" aria-pressed="false">WING</button>
+          <button type="button" class="chip" data-v="surf" aria-pressed="false">SURF</button>
+          <button type="button" class="chip" data-v="sup" aria-pressed="false">SUP</button>
+          <button type="button" class="chip" data-v="mtb" aria-pressed="false">MTB</button>
+          <button type="button" class="chip" data-v="mx" aria-pressed="false">MX</button>
+        </div>
+        <span class="lbl">WHAT YOU OFFER</span>
+        <div class="chips" data-group="offer">
+          <button type="button" class="chip" data-v="lessons" aria-pressed="false">LESSONS</button>
+          <button type="button" class="chip" data-v="rental" aria-pressed="false">RENTAL</button>
+          <button type="button" class="chip" data-v="shop" aria-pressed="false">GEAR SHOP</button>
+          <button type="button" class="chip" data-v="camps" aria-pressed="false">CAMPS + TRIPS</button>
+        </div>
+        <label class="lbl" for="ct">YOUR EMAIL OR PHONE</label>
+        <input id="ct" class="inp" type="text" autocomplete="email" placeholder="so we can reach you" maxlength="120">
+        <button class="go" type="submit" id="send">SEND</button>
+        <div class="err" id="err" role="alert"></div>
+        <div class="alt">Or write to <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a></div>
+      </div>
+      <div class="done" aria-live="polite">
+        <span class="tick">✓</span>
+        <h2>Got it. Talk soon.</h2>
+        <p class="lead" id="doneLine">We'll get back to you within two working days.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="h">How it works</h2>
+    <div class="grid3">
+      <div class="card"><span class="n">1</span><h3>You're on the spot page</h3><p>Riders see your school or shop on your spot's page and in their crew, every day the conditions are good.</p></div>
+      <div class="card"><span class="n">2</span><h3>They book for the right day</h3><p>A lesson only shows on days the forecast fits their level. Every booking comes with weight, level and the size to set aside.</p></div>
+      <div class="card"><span class="n">3</span><h3>You approve, they ride</h3><p>One tap to approve, from the laptop or your phone at the beach. Payment and reminders run through the app.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="h">Your partner portal</h2>
+    <p class="hsub">One login for the whole team, on the laptop at the desk and the phone at the beach. No app to install.</p>
+    <div class="grid4">
+      <div class="card tool"><div class="art ht"><b>REQUESTS</b><span class="mini"><span>64 KG</span><span>BEGINNER</span><span class="on">KITE 9 M</span></span></div><div class="body"><p>Each request arrives with weight, level and the gear to set aside. Approve it, or offer another time.</p></div></div>
+      <div class="card tool"><div class="art" style="background: #1A4FA0"><b>THE WEEK + WIND</b><span class="mini"><span class="on">WED GOOD</span><span>THU LIGHT</span><span class="on">FRI GOOD</span></span></div><div class="body"><p>Your lessons and rentals on a calendar with the forecast drawn over it, per instructor.</p></div></div>
+      <div class="card tool"><div class="art" style="background: var(--pink)"><b>WIND MOVES IT</b><span class="mini"><span>THU 10:00</span><span class="on">→ FRI 10:00</span></span></div><div class="body"><p>When the wind drops, we suggest the next good slot. You approve, riders confirm with one tap.</p></div></div>
+      <div class="card tool"><div class="art" style="background: #2E9B82"><b>PAID + PAYOUTS</b><span class="mini"><span class="on">DEPOSIT PAID</span><span>WEEKLY</span></span></div><div class="body"><p>Riders pay a deposit in the app. Payouts go to your account, our share already taken.</p></div></div>
+    </div>
+    <span class="soon">PILOT PARTNERS GET IT FIRST, FROM JANUARY 2027</span>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="h">The deal</h2>
+    <p class="hsub">The same terms for every school and shop.</p>
+    <div class="terms">
+      <div><b>€0</b><span>To list your school or shop, and for the portal.</span></div>
+      <div><b>ONLY OURS</b><span>A share only of bookings that come through Hi8ctane. Your own customers stay yours, free.</span></div>
+      <div><b>WEEKLY</b><span>Payouts to your account, with every booking listed.</span></div>
+      <div><b>NO LOCK-IN</b><span>No contract to sign. Stop any time.</span></div>
+    </div>
+    <div class="faq">
+      <details><summary>Who are the riders?</summary><p>Kiters, wingers, surfers, mountain bikers and motocross riders who use Hi8ctane to find people to ride with, from total beginners to regulars.</p></details>
+      <details><summary>Which places?</summary><p>Noord-Holland (Wijk aan Zee, IJmuiden, Zandvoort and around), Barcelona and Tarifa first. Somewhere else? Tell us anyway.</p></details>
+      <details><summary>Do I need new software?</summary><p>No. The portal runs in the browser. If you already use a booking system, start by approving requests in ours; we'll connect the rest together.</p></details>
+      <details><summary>What do riders see?</summary><p>Your name, spot, what you offer and your prices, next to the forecast for their day. Lessons show only on days that suit their level.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta ht">
+  <div class="wrap">
+    <h2>MORE RIDERS ON YOUR WATER.</h2>
+    <a href="#lead">BECOME A PARTNER</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../">Riders' site</a> · <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a></div>
+</footer>
+
+<script src="../config.js"></script>
+<script src="../hi8.js"></script>
+<script>
+(function () {
+  'use strict';
+  var f = document.getElementById('lead'), err = document.getElementById('err'), send = document.getElementById('send');
+  var q = new URLSearchParams(location.search), ref = q.get('ref') || q.get('utm_source') || '';
+  f.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+  });
+  function picked(g) { return Array.prototype.map.call(f.querySelectorAll('[data-group="' + g + '"] [aria-pressed="true"]'), function (b) { return b.dataset.v; }); }
+  function mailto(name, spot, contact, offers) {
+    var body = 'Hi Hi8ctane,\n\nWe\'d like to partner with you.\n\nSchool or shop: ' + name + '\nSpot: ' + spot + '\nWe offer: ' + offers.join(', ') + '\nContact: ' + contact + '\n';
+    return 'mailto:hello@hi8ctane.com?subject=' + encodeURIComponent('Partner with Hi8ctane: ' + name) + '&body=' + encodeURIComponent(body);
+  }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); err.textContent = '';
+    var name = document.getElementById('sn').value.trim(), spot = document.getElementById('sp').value.trim(), contact = document.getElementById('ct').value.trim();
+    if (!name) { err.textContent = 'Add your school or shop name.'; document.getElementById('sn').focus(); return; }
+    if (contact.length < 3) { err.textContent = 'Add an email or phone number so we can reach you.'; document.getElementById('ct').focus(); return; }
+    // partner_leads keeps offers to lessons / rental / shop / camps, so the sports (and a ?ref=) ride along with the spot
+    var offers = picked('offer'), sports = picked('sport');
+    var where = [spot, sports.length ? sports.join(', ') : '', ref ? 'ref ' + ref : ''].filter(Boolean).join(' · ').slice(0, 80);
+    var H = window.HI8;
+    if (!H || !H.live) { location.href = mailto(name, where, contact, offers.concat(sports)); return; }
+    send.disabled = true; send.textContent = 'SENDING…';
+    H.rpc('hi8_partner', { p_name: name, p_contact: contact, p_spot: where || null, p_offers: offers }).then(function () {
+      f.classList.add('sent');
+      document.getElementById('doneLine').textContent = 'Thanks, ' + name + '. We\'ll get back to you within two working days at ' + contact + '.';
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, function (x) {
+      send.disabled = false; send.textContent = 'SEND';
+      if (x && x.hint) { err.textContent = x.hint; return; }
+      err.innerHTML = 'That didn\'t go through. <a href="' + mailto(name, where, contact, offers.concat(sports)).replace(/"/g, '&quot;') + '">Send it by email instead</a>.';
+    });
+  });
+})();
+</script>
 </body>
 </html>

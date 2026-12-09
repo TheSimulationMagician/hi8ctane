@@ -6,6 +6,7 @@
 /* the ransom-note wordmark: one letter each */
 @font-face { font-family: 'Bowlby One'; src: url(fonts/BowlbyOne-Regular.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Shrikhand'; src: url(fonts/Shrikhand-T.woff) format('woff'); font-display: swap; }
+@font-face { font-family: 'Kaushan Script'; src: url(fonts/KaushanScript-Region.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Special Elite'; src: url(fonts/SpecialElite-c.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Permanent Marker'; src: url(fonts/PermanentMarker-E.woff) format('woff'); font-display: swap; }
 
@@ -2660,3 +2661,34 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .schsend { height: 44px; padding: 0 16px; border: 2.5px solid var(--ink); background: var(--ink); color: var(--lime); box-shadow: 3px 3px 0 var(--pink); font: 400 13px/1 var(--word); cursor: pointer; }
 .schopts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px 12px; font: 400 10.5px/1.4 var(--mono); color: var(--mute); }
 .schat .err { margin: 0 12px 12px; }
+/* 2.35 the October map: light dotted water, cream land, sport tiles, the region on a pink sticker */
+.mapwrap.classic { background: #CFE4EC; }
+.mapwrap.classic #layerBtn { display: none; }
+.map-region { position: absolute; left: 12px; bottom: 74px; z-index: 3; padding: 2px 12px 6px; background: #FF2D78; color: #fff; border: 3px solid #111; box-shadow: 4px 4px 0 #111; font: 400 26px/1.15 'Kaushan Script', 'Brush Script MT', cursive; transform: rotate(-4deg); pointer-events: none; white-space: nowrap; }
+.legend.lg2 { gap: 8px; padding: 6px 9px; background: #F3EFE3; color: #111; border: 2px solid #111; box-shadow: 3px 3px 0 #111; font: 700 10.5px/1 var(--mono); }
+.legend.lg2 b { display: inline-block; transform: rotate(-90deg); font-size: 11px; }
+.legend.lg2 i { display: inline-block; width: 13px; height: 13px; border: 3px solid #FF2D78; background: none; }
+/* the October chrome on the map: white tabs with ink borders, pink for the day you're on, a cream time bar */
+.mapwrap.classic .mapdays button { background: #fff; color: #111; border: 3px solid #111; box-shadow: 3px 3px 0 #111; }
+.mapwrap.classic .mapdays button[aria-pressed=true] { background: #FF2D78; color: #fff; }
+.mapwrap.classic .mapdays button .dt { background: #D9D3C4; }
+.mapwrap.classic .mapdays button .dt.t-good { background: var(--lime); } .mapwrap.classic .mapdays button .dt.t-epic { background: #FF2D78; } .mapwrap.classic .mapdays button .dt.t-ok { background: var(--yellow); }
+.mapwrap.classic .mapdays button[aria-pressed=true] .dt { background: #fff; }
+.mapwrap.classic .timebar { background: #F3EFE3; color: #111; border-top: 3px solid #111; }
+.mapwrap.classic .play { border-color: #111; box-shadow: 3px 3px 0 #111; }
+.mapwrap.classic .hours .hr { background: #fff; color: #111; border: 2px solid #111; }
+.mapwrap.classic .hours .hr::after { background: #D9D3C4; }
+.mapwrap.classic .hours .hr.t-good::after { background: var(--lime); } .mapwrap.classic .hours .hr.t-epic::after { background: #FF2D78; } .mapwrap.classic .hours .hr.t-ok::after { background: var(--yellow); }
+.mapwrap.classic .hours .hr[aria-pressed=true] { background: #FF2D78; color: #fff; border-color: #111; box-shadow: none; }
+.mapwrap.classic .when small, .mapwrap.classic .when button { color: #C2004F; }
+.mapwrap.classic .legend { bottom: auto; top: 112px; right: 10px; }
+.mapwrap.classic .map-region { bottom: 96px; }
+/* 2.35.4 · the region sticker sits in the inland corner, off the coast where the spots are */
+.mapwrap.classic .map-region { left: auto; right: 16px; transform: rotate(3deg); }
+@media (max-width: 700px) { .mapwrap.classic .legend { display: none; } .map-region { font-size: 21px; } }
+
+/* the closing box under the map: blue */
+.mapend { background-color: #2F758B; background-image: radial-gradient(rgba(255,255,255,.17) 1px, transparent 1.3px), linear-gradient(135deg, #4592AA 0%, #2F758B 48%, #1C4C63 100%); background-size: 6px 6px, 100% 100%; border-top-color: #111; } /* the landing hero's blue (.ht) */
+.mapend span { color: #fff; text-shadow: 3px 3px 0 #111; }
+.mapend .sygo { border-color: #111; box-shadow: 3px 3px 0 #111; }
+.mapsec { scroll-margin-top: 120px; }

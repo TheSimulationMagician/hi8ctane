@@ -215,3 +215,15 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The Adventure Card is the sport card first:** logo tile, the sport's colour, the verdict and the spot; under it the day, who's going, whether a driver is confirmed, and one button. **CONDITIONS ▾** (or a tap on the card) opens the day's line, wind/gusts/drive (ground/temp/drive for MTB and MX) and why, in place; the swipe position stays.
 - **Session Pass:** the black strip with the sport's logo, the route and times on the sport's texture; the boarding-pass perforations are gone (BOARD → LEAVE, REF → HI8).
 - **Crew & Rider Card:** everyone in a crew is a small card: cartoon, name, level, sessions, and how they get there (drives · 3 seats, rides with Marta).
+
+## 2.35 · the October map is back; Tarifa fixed; never ride alone
+
+- **The map in the October look:**
+  - light dotted water, cream land and a black coast;
+  - each spot as its sport's tile, with the wind on a white label (an arrow where the wind blows, 21KTS G29) and the verdict as a colour square;
+  - pink squares and a count where riders are going;
+  - the region on a pink brush-script sticker (Noord-Holland, Tarifa, Catalunya);
+  - white tabs with pink for the day you're on, and a cream time bar. `?map=wind` brings back the wind colours.
+- **Tarifa fixed:** the map had no coastline for Tarifa, so spots floated on a blank map. geo.js now has the Strait (Natural Earth 10m, public domain), from Cádiz to Tangier and Gibraltar.
+- **The header says what Hi8ctane is:** NEVER RIDE ALONE. MEET YOUR CREW. "Hi8ctane is the social app for action sports." Same look.
+- Font: Kaushan Script (SIL Open Font License), subset to Latin letters, for the region sticker.
