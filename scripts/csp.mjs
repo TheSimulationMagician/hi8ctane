@@ -5,6 +5,7 @@
 //   * the site talks only to its Supabase project and Open-Meteo (the world map: its map tiles too);
 //   * no plugins, no <base> tricks, forms post only to the site.
 // The design-runtime pages (support.js) build their screens with new Function, so those pages also allow eval.
+// Hi8 TV (tv/, 2.38) may show YouTube thumbnails and, after a press on play, a YouTube (nocookie) or Vimeo player.
 // Framing (clickjacking) can't be blocked by a meta tag, so a tiny inline script hides the page when another site
 // shows it inside a frame.
 // Usage: node scripts/csp.mjs <siteDir> [extra connect source …]   (tests pass their local server)
@@ -31,16 +32,16 @@ for (const f of pages(dir)) {
   const inline = [...h.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .filter((m) => !/\ssrc=/i.test(m[1] || '') && !/type=["'](text\/x-dc|application\/(ld\+)?json)["']/i.test(m[1] || ''))
     .map((m) => m[2]);
-  const dc = /support\.js/.test(h), world = /maplibre|world\.js/.test(h), mix = /mixcloud/i.test(h);
+  const dc = /support\.js/.test(h), world = /maplibre|world\.js/.test(h), mix = /mixcloud/i.test(h), tv = /src="tv\.js"/.test(h);
   const csp = [
     "default-src 'self'",
     "script-src 'self' " + [GUARD, ...inline].map(sha).join(' ') + (dc ? " 'unsafe-eval'" : ''),
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: blob: " + supa + (world ? ' https://tiles.openfreemap.org https://s3.amazonaws.com' : ''),
+    "img-src 'self' data: blob: " + supa + (world ? ' https://tiles.openfreemap.org https://s3.amazonaws.com' : '') + (tv ? ' https://i.ytimg.com' : ''),
     "connect-src 'self' " + [supa, ...METEO, ...(world ? ['https://tiles.openfreemap.org', 'https://s3.amazonaws.com'] : []), ...extra].join(' '),
     "worker-src 'self' blob:",
-    'frame-src ' + (mix ? 'https://www.mixcloud.com' : "'none'"),
+    'frame-src ' + (mix ? 'https://www.mixcloud.com' : tv ? 'https://www.youtube-nocookie.com https://player.vimeo.com' : "'none'"),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

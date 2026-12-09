@@ -2599,3 +2599,64 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .ad-if { display: block; width: calc(100% - 24px); margin: 0 12px 10px; min-height: 40px; border: 2.5px dashed var(--ink); background: transparent; font: 700 11px/1 var(--mono); letter-spacing: .4px; color: var(--ink); cursor: pointer; }
 .ad-if[aria-pressed="true"] { border-style: solid; background: var(--lime); }
 .ad-if:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+/* 2.38 · the globe beside the masthead (the Wind Issue, made calm). Sky halftone behind, the globe, spot stickers,
+   one small card for the spot in focus. Phones: the globe sits under the masthead. The live map is its own section. */
+.bandmap { position: relative; min-height: 340px; border-top: 3px solid var(--ink); background-color: #D6EAF2; background-image: radial-gradient(rgba(22,58,81,.12) 1px, transparent 1.4px), linear-gradient(180deg, #BFDDE9, #E8F3F6); background-size: 7px 7px, 100% 100%; overflow: hidden; }
+.globe { position: absolute; inset: 0; touch-action: pan-y; }
+.gcv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.gcv:active { cursor: grabbing; }
+.gpins { position: absolute; inset: 0; pointer-events: none; }
+.gpin { position: absolute; width: 24px; height: 24px; margin: 0; padding: 0; transform: translate(-50%, -50%); border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; transition: width .2s, height .2s; }
+.gpin svg { width: 70%; height: 70%; }
+.gpin.soon { opacity: .55; border-style: dashed; box-shadow: none; }
+.gpin.on { width: 30px; height: 30px; box-shadow: 0 0 0 4px var(--cream), 0 0 0 6.5px var(--ink), 5px 5px 0 6.5px var(--ink); opacity: 1; }
+.gpin:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+.gcard { position: absolute; z-index: 6; width: 236px; padding: 11px 12px 12px; transform: translate(26px, -50%); background: var(--cream); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transition: opacity .25s; color: var(--ink); }
+.gcard.lft { transform: translate(calc(-100% - 26px), -50%); }
+.gcard[hidden] { display: none; }
+.gcard b { display: block; font: 400 22px/1 var(--big); letter-spacing: .3px; }
+.gcard .gl { display: block; margin-top: 6px; font: 700 11px/1.35 var(--mono); letter-spacing: .3px; }
+.gcard small { display: block; margin-bottom: 4px; font: 700 9.5px/1 var(--mono); letter-spacing: .8px; color: var(--mute); }
+.gcard .gl.gt-epic { color: #E0005E; }
+.gcard .gopen { margin-top: 10px; height: 36px; padding: 0 12px; border: 2.5px solid var(--ink); background: var(--lime); box-shadow: 3px 3px 0 var(--ink); font: 400 12px/1 var(--word); letter-spacing: .3px; cursor: pointer; color: var(--ink); }
+.gcard .gopen:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.gnote { position: absolute; left: 50%; bottom: 12px; margin: 0; transform: translateX(-50%); font: 700 9.5px/1 var(--mono); letter-spacing: 1px; color: rgba(17,17,17,.55); white-space: nowrap; pointer-events: none; }
+.globemap { position: absolute; right: 14px; bottom: 12px; z-index: 7; height: 34px; padding: 0 12px; border: 2.5px solid var(--ink); background: var(--ink); color: var(--lime); box-shadow: 3px 3px 0 var(--pink); font: 400 11.5px/1 var(--word); letter-spacing: .4px; cursor: pointer; }
+@media (max-width: 959px) {
+  .bandmap { height: 380px; }
+  .gcard { left: 12px !important; top: auto !important; bottom: 12px; width: min(220px, calc(100% - 150px)); transform: none !important; opacity: 1 !important; }
+  .gnote { display: none; }
+}
+@media (min-width: 960px) {
+  .bandmap { min-height: 600px; border-top: 0; border-left: 3px solid var(--ink); }
+  .gcard { left: 24px !important; top: auto !important; bottom: 24px; transform: none !important; }
+  .gnote { left: auto; right: 14px; bottom: 58px; transform: none; }
+  .band .hero { min-height: 600px; }
+  .mapsec { display: block; }
+  .mapsec .mapwrap { height: 64vh; min-height: 420px; max-height: 640px; }
+}
+@media (prefers-reduced-motion: reduce) { .gpin, .gcard { transition: none; } }
+
+/* 2.38 · the spot chat: one calm box. The last two messages, one button; open, it reads all and takes a message. */
+.schat { margin: 14px 16px 4px; border: 3px solid var(--ink); background: var(--paper, #F7F5EE); box-shadow: 5px 5px 0 var(--ink); }
+.schh { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; background: var(--ink); color: var(--lime); }
+.schh b { font: 400 13px/1 var(--word); letter-spacing: .5px; }
+.schh span { display: flex; align-items: center; gap: 6px; font: 700 9.5px/1 var(--mono); letter-spacing: .6px; color: var(--cream); }
+.schh .pdot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); display: inline-block; }
+.schl { display: flex; flex-direction: column; gap: 14px; padding: 14px 12px 6px; max-height: 360px; overflow-y: auto; }
+.schq { margin: 0; padding: 4px 0 8px; font: 400 12px/1.5 var(--mono); color: var(--mute); }
+.schm { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+.schav { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); background: var(--mint); display: flex; align-items: center; justify-content: center; font: 400 12px/1 var(--word); }
+.schm.mine .schav { background: var(--lime); font-size: 8.5px; }
+.schk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 700 9.5px/1.2 var(--mono); letter-spacing: .4px; color: var(--mute); }
+.schk b { color: var(--ink); }
+.schok { font-style: normal; padding: 2px 6px; background: var(--lime); color: var(--ink); border: 1.5px solid var(--ink); }
+.schb p { margin: 4px 0 0; font: 400 13.5px/1.45 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.schf { margin-left: auto; padding: 2px 4px; border: 0; background: none; font: 700 9px/1 var(--mono); letter-spacing: .5px; color: var(--mute); text-decoration: underline; cursor: pointer; }
+.schmore { display: block; width: calc(100% - 24px); margin: 8px 12px 12px; height: 42px; border: 2.5px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); font: 400 12px/1 var(--word); letter-spacing: .4px; cursor: pointer; color: var(--ink); }
+.schsay { display: flex; gap: 8px; padding: 8px 12px 0; }
+.schsay input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 2.5px solid var(--ink); background: #fff; font: 400 16px/1 var(--mono); color: var(--ink); }
+.schsend { height: 44px; padding: 0 16px; border: 2.5px solid var(--ink); background: var(--ink); color: var(--lime); box-shadow: 3px 3px 0 var(--pink); font: 400 13px/1 var(--word); cursor: pointer; }
+.schopts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px 12px; font: 400 10.5px/1.4 var(--mono); color: var(--mute); }
+.schat .err { margin: 0 12px 12px; }
