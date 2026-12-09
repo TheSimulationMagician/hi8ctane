@@ -31,8 +31,9 @@
   var DAYS = 7; // the spots: a week ahead (the sharp model covers the first two days, best_match the rest)
 
   // the sharpest model per city, with best_match filling anything it doesn't give
-  var CITY_MODEL = { amsterdam: 'knmi_seamless', barcelona: 'meteofrance_seamless', berlin: 'icon_seamless' };
-  var MODEL_NAME = { knmi_seamless: 'HARMONIE', meteofrance_seamless: 'AROME', icon_seamless: 'ICON', best_match: 'BEST', ecmwf_ifs025: 'ECMWF', gfs_seamless: 'GFS' };
+  // Tarifa (36°N) sits south of AROME's France domain and outside HARMONIE NL, so it takes ECMWF's 9 km HRES run (hourly to 90 h)
+  var CITY_MODEL = { amsterdam: 'knmi_seamless', barcelona: 'meteofrance_seamless', berlin: 'icon_seamless', tarifa: 'ecmwf_ifs' };
+  var MODEL_NAME = { knmi_seamless: 'HARMONIE', meteofrance_seamless: 'AROME', icon_seamless: 'ICON', ecmwf_ifs: 'ECMWF 9KM', best_match: 'BEST', ecmwf_ifs025: 'ECMWF', gfs_seamless: 'GFS' };
   var OTHER = ['ecmwf_ifs025', 'icon_seamless', 'gfs_seamless'];
   // the map's wind grid per city: [south, west, north, east, rows, cols]
   var GRID = { barcelona: [40.4, 0.4, 42.6, 3.4, 6, 8], amsterdam: [51.9, 3.9, 53.1, 5.9, 5, 6], berlin: [52.2, 12.9, 52.8, 13.9, 4, 5] };

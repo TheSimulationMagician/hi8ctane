@@ -64,9 +64,12 @@ with sync_playwright() as p:
     check(pg.locator('#when').inner_text() != w0 and pg.locator('#hours .hr[aria-pressed=true]').count() == 1, 'tap an hour: the map shows it')
 
     print('a spot: the card, the crew, hop on')
-    xy = pg.evaluate("(() => { const m = document.querySelector('#map'), s = HI8.spot('zandvoort'), q = m._map.at(s.lat, s.lon), r = m.getBoundingClientRect(); return [r.left + q[0], r.top + q[1]] })()")
-    pg.touchscreen.tap(xy[0], xy[1]); pg.wait_for_timeout(1200)
     card = pg.locator('#mapcard')
+    # 2.35.1: spots close together share one marker ("+1"); a tap on it zooms in first, then the spot opens
+    for i in range(3):
+        xy = pg.evaluate("(() => { const m = document.querySelector('#map'), s = HI8.spot('zandvoort'), q = m._map.where('zandvoort') || m._map.at(s.lat, s.lon), r = m.getBoundingClientRect(); return [r.left + q[0], r.top + q[1]] })()")
+        pg.touchscreen.tap(xy[0], xy[1]); pg.wait_for_timeout(1200)
+        if card.is_visible(): break
     t = card.inner_text().upper()
     check(card.is_visible() and 'ZANDVOORT' in t and "'S CREW" in t and ('BEST HERE' in t or 'NO GOOD WINDOW' in t), 'tap Zandvoort: a card with that hour, the window and the crew that day')
     check(pg.evaluate("document.querySelector('.mapsec .mapwrap').classList.contains('carded')"), 'on a phone the card opens under the map, not over it')

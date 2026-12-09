@@ -1,0 +1,25 @@
+/*
+ * Hi8 TV · the posts. Each post is one video and a few lines on why it's worth watching.
+ *
+ *   every: 'week' or 'month'. How often a new one is the pick: "VIDEO OF THE WEEK" (or OF THE MONTH). The newest post
+ *          of each week (or month) is that week's pick; older ones go to the archive, by month.
+ *
+ * To post: copy the example below into `posts`, paste the YouTube or Vimeo link, fill in the rest, commit. The site
+ * redeploys by itself. A post with a date in the future stays hidden until that day, so you can line up a month at once
+ * (the page then says when the next one drops). Each post gets its own link: hi8ctane.com/tv/?v=<slug>.
+ *
+ *   { date: '2026-12-14',                                   // the day it goes up (YYYY-MM-DD)
+ *     url: 'https://www.youtube.com/watch?v=XXXXXXXXXXX',   // YouTube (watch, youtu.be, shorts) or Vimeo
+ *     title: 'Levante Season', sport: 'kite',               // kite, wing, surf, mtb, mx, wake, skate, snow, other
+ *     rider: 'Rider name', by: 'Filmer name', place: 'Tarifa', mins: '4:12',
+ *     slug: 'levante-season',                                // optional: the link's last part (made from the title if left out)
+ *     story: 'Why we picked it, in two or three lines.\n\nA blank line starts a new paragraph.' },
+ *
+ * Only videos you made or have permission to show. The credit always shows: who rode, who filmed.
+ */
+window.HI8_TV = {
+  every: 'week',
+  posts: [
+    { date: '2026-12-07', url: 'https://www.youtube.com/watch?v=bA72DkhCYeU', title: 'Episode 01', slug: 'episode-01', sport: 'other' }
+  ]
+};

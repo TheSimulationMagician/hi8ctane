@@ -24,7 +24,13 @@ with expected_public_functions(name) as (values
   -- 0026 (2.31): anonymous counts
   ('hi8_track'), ('hi8_late'), ('hi8_weekend'), ('hi8_spot_notes'),
   -- 0030: riders confirm the conditions at the spot, open to new riders
-  ('hi8_spot_report'), ('hi8_conditions'), ('hi8_crew_open')
+  ('hi8_spot_report'), ('hi8_conditions'), ('hi8_crew_open'),
+  -- 0031: the iPhone app's notifications and the answers from their buttons (each checks the rider's key)
+  ('hi8_push_native'), ('hi8_push_native_off'), ('hi8_push_answer'),
+  -- 0032: sign out other phones, a one-time code to sign in on another phone
+  ('hi8_sign_out_others'), ('hi8_pair_make'), ('hi8_pair_claim'),
+  -- 0033: the spot chat (the feed is public by design: one letter per rider, no names, no emails)
+  ('hi8_spot_feed'), ('hi8_spot_say'), ('hi8_spot_flag')
 ), problems(problem, object) as (
   -- 1. every table has row level security on
   select 'table without row level security', n.nspname || '.' || c.relname
@@ -62,6 +68,11 @@ with expected_public_functions(name) as (values
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'EXECUTE')
     and p.proname not in (select name from expected_public_functions)
+  union all
+  -- 6b. the latest migrations ran (a missing function here means that file still has to be run)
+  select 'migration not run yet', m.file
+  from (values ('0032_security.sql', 'public.hi8_pair_make(uuid)'), ('0033_spot_chat.sql', 'public.hi8_spot_say(uuid, text, text, double precision, double precision)')) m(file, fn)
+  where to_regprocedure(m.fn) is null
   union all
   -- 7. settings the website can read hold no secrets
   select 'secret-looking setting readable by the website', s.key

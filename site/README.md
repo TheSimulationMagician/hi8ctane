@@ -203,8 +203,55 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.40 · B, the whole Lineup Issue, live
+
+- **The front page is the 2.18 Lineup Issue, section by section, with real data** (`?hero=globe` still shows the globe):
+  - **The cover:** the issue strip, the masthead bar (CREWS · THE WEEK · LIVE MAP · FOR SCHOOLS & SHOPS), crop and registration marks, the hour's sky and the striped sun, IT'S EPIC / FRI 08:00., JOIN THE CREW, FREE, and the palette strip.
+  - **THE LINEUP:** five day tabs and an hour slider you drag above the live map, then the legend.
+  - **The spot card:** the spot you tap on the map (or the best one) at that hour, with its best window, who's going, the spot chat's last word and the buttons.
+  - **The ping card:** what the real wind alert says about the next good session.
+  - **A ticker** of what's really on: crews started, spots that are on, riders' reports.
+- **The session cards are the 2.18 cards**, with the conditions and the best window inside (the day's wind line, the window in lime, gusts, kite size, drive; tap for hour by hour). Who's going shows as the riders' own cartoons (drawn from their selfie) where their card is public, and a drawn rider otherwise, next to your YOU? seat. Each card also shows the spot chat's last message, the seats, and one button.
+- **SPOT CHANNELS** run on the real spot chat (0033):
+  - Every spot's channel and the selected one's feed.
+  - Spot checks (STRONGER / AS FORECAST / LIGHTER) from riders within 2 km of the spot, and I'M HEADING DOWN.
+  - FORECAST SAID against THE BEACH SAYS.
+  - The kite size and the water, waves, rain and sunset.
+- **YOUR CREW, 3 TAPS AWAY** opens the real start flow with your sport, day, car and the best window. WE HANDLE THE AWKWARD STUFF lists only what the app really does.
+- **RIDER CARDS** shows your card and cartoon, and the open cards of riders going this week.
+- **Closing and footer:** SEE YOU OUT THERE, then the footer with the forecast credits.
+- **Hi8 TV:** the first video of the week is up (Episode 01).
+
+## 2.39 · two front pages to choose from, the cards one step further, Hi8 TV as a blog
+
+- **Two front pages, both on the test site** (`?hero=lineup`, the default, and `?hero=globe`; a small switch sits in the corner of /preview/ only):
+  - **B · the Lineup Issue:** the live map sits beside the masthead in a cream THE LINEUP frame. The headline is the map's verdict at the hour you pick, at the best spot then: IT'S ON / AT 14:00. (IT'S EPIC, IT'S FLAT, IT'S GUSTY, IT'S DARK…). The sky behind is that hour, by that day's real sunrise and sunset; the striped sun rises and sets with it and the stars come out after dark. Drag across the hours with a mouse to scrub the day. On a first visit, if it's off right now, the map opens on the next hour it's on.
+  - **A · the Wind Issue:** the globe from 2.38 with IT'S ON. / YOU IN?. Its code (about 200 KB) now loads only on this version.
+  - Both use the 2.18 covers' headline: Anton with an ink shadow and a pink misprint, the second line on a holographic marker. The spot chat stays as it was.
+- **The session card, one step further:** the verdict as a tilted sticker (★ EPIC), the spot name with the pink misprint, the wind's arrow faint behind it, the session's hours lit in lime on the chart, the numbers ruled apart with the wind's arrow and the kite size (8 M KITE), gusts in pink when they run 8 kt over the wind, empty seats on a crew nobody has started, ★ BEST PICK on the top card, and a card that lifts under a mouse.
+- **Hi8 TV is a blog** (`tv/`): one video at a time is the video of the week (or of the month: `every` in `tv/videos.js`), with a few lines on why. Each post has its own page to share (`tv/?v=<slug>`: copy link, WhatsApp, the phone's share sheet), older posts sit in the archive by month with the sport channels, and a post dated in the future stays hidden until its day, so a month can be lined up at once. On the test site, `tv/?demo=1` shows the layout with posts marked EXAMPLE.
+
+## 2.38 · the globe up front, the spot chat, Hi8 TV
+
+- **The globe beside the masthead** (`globe.js`, `globe-land.js`): the Wind Issue from the 2.18 designs, made calm. A cartoon globe in the site's print (halftone steel sea, cream land, ink outlines, the sunset behind) with one sticker per region (the Netherlands, Catalonia, Tarifa; Berlin, Lisbon and Tatajuba faded as coming soon). The open region's sticker sits on the hero's session, and the only wind drawn is that session's real forecast wind. Tap a region: the globe turns to it and one small card says what's on, with one button (OPEN THE SPOT, or GO TO the region). Drag to spin. Still under reduced motion; paused off screen. Land: Natural Earth 1:110m, cut into 30° tiles so every piece fills right at the edge of the globe.
+- **The masthead says it in five seconds**: IT'S ON. YOU IN? and "You never ride alone…". The live map is its own section under the page on every screen (THE LIVE MAP ↓ on the globe jumps there).
+- **The spot chat** (`supabase/migrations/0033_spot_chat.sql`): every spot page has one calm box: the last two messages and SAY SOMETHING; open, it reads all of the last 48 hours and takes a message (280 characters). Anyone reads it; signed-in riders write. A rider at the spot (checked in with a crew, or a location within 2 km, compared once and never kept, as in 0030) gets ✓ AT THE SPOT. Riders show as one letter and their level, never a name. Two reports hide a message. Off switch: `spot_chat_on`. Tests: `test/sql/spot_chat_test.sql`.
+- **Hi8 TV** (`tv/`): videos we love, each with the rider and filmer credited, and a way back to the crews (KITE CREWS NEAR YOU). The line-up is `tv/videos.js`: paste a YouTube or Vimeo link, a title, the sport and the credits. Nothing loads from YouTube or Vimeo until someone presses play (thumbnails from i.ytimg.com, players from youtube-nocookie.com and Vimeo with do-not-track); `scripts/csp.mjs` allows exactly those on that page. Only videos we made or have permission to show.
+
 ## 2.34 · the sport card opens into the conditions; the pass and the riders in the same look
 
 - **The Adventure Card is the sport card first:** logo tile, the sport's colour, the verdict and the spot; under it the day, who's going, whether a driver is confirmed, and one button. **CONDITIONS ▾** (or a tap on the card) opens the day's line, wind/gusts/drive (ground/temp/drive for MTB and MX) and why, in place; the swipe position stays.
 - **Session Pass:** the black strip with the sport's logo, the route and times on the sport's texture; the boarding-pass perforations are gone (BOARD → LEAVE, REF → HI8).
 - **Crew & Rider Card:** everyone in a crew is a small card: cartoon, name, level, sessions, and how they get there (drives · 3 seats, rides with Marta).
+
+## 2.35 · the October map is back; Tarifa fixed; never ride alone
+
+- **The map in the October look:**
+  - light dotted water, cream land and a black coast;
+  - each spot as its sport's tile, with the wind on a white label (an arrow where the wind blows, 21KTS G29) and the verdict as a colour square;
+  - pink squares and a count where riders are going;
+  - the region on a pink brush-script sticker (Noord-Holland, Tarifa, Catalunya);
+  - white tabs with pink for the day you're on, and a cream time bar. `?map=wind` brings back the wind colours.
+- **Tarifa fixed:** the map had no coastline for Tarifa, so spots floated on a blank map. geo.js now has the Strait (Natural Earth 10m, public domain), from Cádiz to Tangier and Gibraltar.
+- **The header says what Hi8ctane is:** NEVER RIDE ALONE. MEET YOUR CREW. "Hi8ctane is the social app for action sports." Same look.
+- Font: Kaushan Script (SIL Open Font License), subset to Latin letters, for the region sticker.

@@ -4,7 +4,7 @@
 set -e
 D=${1:-site}
 E=${2:-npx --yes esbuild@0.28.2}
-for f in hi8.js geo.js fx.js map.js app.js live.js sw.js; do
+for f in hi8.js geo.js fx.js map.js globe.js globe-land.js app.js live.js sw.js; do
   [ -f "$D/$f" ] && $E "$D/$f" --minify --charset=utf8 --legal-comments=none --target=es2017 --outfile="$D/$f" --allow-overwrite --log-level=warning
 done
 $E "$D/app.css" --minify --charset=utf8 --outfile="$D/app.css" --allow-overwrite --log-level=warning

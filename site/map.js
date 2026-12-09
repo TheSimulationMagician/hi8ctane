@@ -55,6 +55,12 @@
     var t0 = Date.now(), bv = null, baseDirty = true, moving = false, vec = null, vw = 0, vh = 0, anim = null, lay = null, layKey = '';
     // cooperative gestures (phones, where the map sits in the page): one finger scrolls the page, two move the map
     var coop = !!opts.coop;
+    // 2.35: the October look (the one riders liked): light dotted water, cream land, a black coast, each spot as its sport's
+    // tile with the wind on a label, pink squares where riders are going, the region on a pink sticker. No colour field.
+    var classic = opts.look !== 'wind', icons = {}, ICONS = opts.icons || {};
+    Object.keys(ICONS).forEach(function (k) { var im = new Image(); im.onload = function () { topDirty = true; kick(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICONS[k].indexOf('xmlns') < 0 ? ICONS[k].replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"') : ICONS[k]); icons[k] = im; });
+    if (opts.region) { var tag = document.createElement('div'); tag.className = 'map-region'; tag.setAttribute('aria-hidden', 'true'); tag.textContent = opts.region; host.appendChild(tag); }
+    if (classic) host.classList.add('map-classic');
     var VS = 6; // the colour field and the wind vectors: one cell per 6 px
 
     function size() {
@@ -122,6 +128,7 @@
     function renderBase() {
       var c = bctx;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (classic) { renderClassic(c); bv = { z: z, cx: cx, cy: cy }; baseDirty = false; base.style.transform = ''; vec = null; return; }
       c.fillStyle = '#16263d'; c.fillRect(0, 0, W, H);
       drawField();
       if (grid) { c.imageSmoothingEnabled = true; c.globalAlpha = 0.92; c.drawImage(field, 0, 0, field.width * VS, field.height * VS); c.globalAlpha = 1; }
@@ -160,6 +167,34 @@
       }
       bv = { z: z, cx: cx, cy: cy }; baseDirty = false; base.style.transform = '';
     }
+    function dots(c) { c.fillStyle = 'rgba(42,111,134,0.30)'; for (var y = 3; y < H; y += 8) for (var x = (y % 16 < 8 ? 3 : 7); x < W; x += 8) c.fillRect(x, y, 1.7, 1.7); }
+    function renderClassic(c) {
+      var SEA = '#CFE4EC';
+      c.fillStyle = SEA; c.fillRect(0, 0, W, H); dots(c);
+      if (!geo) return;
+      c.fillStyle = '#F3EFE3'; geo.land.forEach(function (r) { path(c, r); c.closePath(); c.fill(); });
+      (geo.lakes || []).forEach(function (r) { c.save(); path(c, r); c.closePath(); c.clip(); c.fillStyle = SEA; c.fillRect(0, 0, W, H); dots(c); c.restore(); });
+      c.lineJoin = 'round'; c.strokeStyle = '#111111'; c.lineWidth = 2.2;
+      geo.land.forEach(function (r) { path(c, r); c.closePath(); c.stroke(); });
+      (geo.lakes || []).forEach(function (r) { path(c, r); c.closePath(); c.stroke(); });
+      c.strokeStyle = '#8FBFCF'; c.lineWidth = 1.4; (geo.rivers || []).forEach(function (r) { path(c, r); c.stroke(); });
+      c.setLineDash([5, 4]); c.strokeStyle = 'rgba(17,17,17,0.45)'; c.lineWidth = 1; (geo.borders || []).forEach(function (r) { path(c, r); c.stroke(); }); c.setLineDash([]);
+      var minRank = z < 6.8 ? 1 : z < 7.5 ? 2 : z < 8.2 ? 3 : 4, taken = [];
+      var spotBoxes = layout().map(function (o) { return [Math.min(o.x - 22, o.box[0]) - 4, o.y - 22, Math.max(o.x + 22, o.box[2]) + 4, o.y + 22]; });
+      c.font = '700 10px "Space Mono", ui-monospace, monospace'; c.textBaseline = 'middle';
+      (geo.towns || []).slice().sort(function (a, b) { return a[3] - b[3]; }).forEach(function (t) {
+        if (t[3] > minRank) return;
+        var q = px(t[1], t[2]);
+        if (q[0] < -40 || q[0] > W + 40 || q[1] < -20 || q[1] > H + 20) return;
+        var label = t[0].toUpperCase(), bw = c.measureText(label).width, box = [q[0] - 4, q[1] - 7, q[0] + 9 + bw, q[1] + 7];
+        if (box[0] < 0 || box[2] > W) return;
+        if (taken.concat(keepOut, spotBoxes).some(function (o) { return box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1]; })) return;
+        taken.push(box);
+        c.fillStyle = '#111111'; c.beginPath(); c.arc(q[0], q[1], t[3] === 1 ? 4 : 3, 0, 7); c.fill();
+        c.lineWidth = 3; c.strokeStyle = 'rgba(243,239,227,0.9)'; c.strokeText(label, q[0] + 7, q[1]);
+        c.fillStyle = '#111111'; c.fillText(label, q[0] + 7, q[1]);
+      });
+    }
     // the base as it was drawn, moved by the browser to where the view is now (a shift and a scale, no redraw)
     function placeBase() {
       var k = Math.pow(2, z - bv.z), ox = W / 2 - cx + k * (bv.cx - W / 2), oy = H / 2 - cy + k * (bv.cy - H / 2);
@@ -179,22 +214,32 @@
     function layoutSpots() {
       var out = [], placed = [], done = [];
       ctx.font = '400 11px "Archivo Black", "Arial Black", sans-serif';
-      spots.forEach(function (s) {
+      var list = spots;
+      if (classic) {
+        var rank = function (s) { return (s.sel ? 1000 : 0) + (s.crews ? 100 + (s.going || 0) : 0) + ({ epic: 4, good: 3, ok: 2, no: 1 }[s.tone] || 0); }, leaders = [];
+        spots.slice().sort(function (a, b) { return rank(b) - rank(a); }).forEach(function (s) {
+          var q = px(s.lat, s.lon), L = leaders.filter(function (l) { return Math.hypot(l.q[0] - q[0], l.q[1] - q[1]) < 52; })[0];
+          if (L) L.more.push(s); else leaders.push({ s: s, q: q, more: [] });
+        });
+        list = leaders.map(function (l) { l.s._more = l.more; return l.s; });
+      }
+      list.forEach(function (s) {
         var q = px(s.lat, s.lon), x = q[0], y = q[1];
-        done.forEach(function (o) { var dx = x - o[0], dy = y - o[1], d = Math.hypot(dx, dy); if (d < 26) { var k = (26 - d) / (d || 1); x += (dx || 0.5) * k * 0.6; y += (dy || 1) * k; } });
+        done.forEach(function (o) { var dx = x - o[0], dy = y - o[1], d = Math.hypot(dx, dy); var sp = classic ? 34 : 26; if (d < sp) { var k = (sp - d) / (d || 1); x += (dx || 0.5) * k * 0.6; y += (dy || 1) * k; } });
         done.push([x, y]);
         placed.push([x - 14, y - 14, x + 14, y + 14]);
-        out.push({ s: s, x: x, y: y, r: s.sel ? 15 : 13 });
+        out.push({ s: s, x: x, y: y, r: classic ? (W < 560 ? (s.sel ? 15 : 13) : (s.sel ? 18 : 16)) : (s.sel ? 15 : 13) });
       });
       out.forEach(function (o) {
         var s = o.s, nm = s.name.toUpperCase(), tw = Math.max(ctx.measureText(nm).width, s.small ? ctx.measureText(s.small).width * 0.92 : 0);
-        var box = function (lx) { return [lx, o.y - 12, lx + tw, o.y + 13]; };
+        if (classic) { ctx.font = '700 11px "Space Mono", ui-monospace, monospace'; tw = Math.max(ctx.measureText(s.chip || nm).width + (s.dir != null ? 16 : 0) + 14, ctx.measureText(nm).width * 0.86); ctx.font = '400 11px "Archivo Black", "Arial Black", sans-serif'; }
+        var box = function (lx) { return classic ? [lx, o.y - 12, lx + tw, o.y + 32] : [lx, o.y - 12, lx + tw, o.y + 13]; };
         var cost = function (b) {
           var c = (b[0] < 2 ? 50 + (2 - b[0]) : 0) + (b[2] > W - 2 ? 50 + (b[2] - W + 2) : 0);
           placed.concat(keepOut).forEach(function (q) { if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) c += 10; });
           return c;
         };
-        var R = box(o.x + o.r + 6), L = box(o.x - o.r - 6 - tw), cr = cost(R), cl = cost(L);
+        var gap = classic ? 12 : 6, R = box(o.x + o.r + gap), L = box(o.x - o.r - gap - tw), cr = cost(R), cl = cost(L);
         var pick = cr <= cl ? R : L, c = Math.min(cr, cl);
         o.nm = nm; o.tw = tw; o.lx = pick[0]; o.small = c > 0 ? null : s.small; o.box = pick;
         placed.push(pick);
@@ -208,7 +253,7 @@
         var mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.18, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * 0.18; // a gentle curve
         ctx.save();
         ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(17,17,17,.75)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(mx, my, b[0], b[1]); ctx.stroke();
+        ctx.strokeStyle = classic ? '#111111' : 'rgba(17,17,17,.75)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(mx, my, b[0], b[1]); ctx.stroke();
         ctx.strokeStyle = '#FF2D78'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 6]); ctx.lineDashOffset = -((now - t0) / 60) % 13;
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(mx, my, b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
         // the car: it drives the road in 6 s, again and again
@@ -233,6 +278,7 @@
         var s = o.s, x = o.x, y = o.y, r = o.r;
         if (x < -30 || x > W + 30 || y < -30 || y > H + 30) return;
         var col = TONE[s.tone] || TONE.none;
+        if (classic) { drawClassicSpot(now, o); return; }
         if (s.live || s.here) { // pulsing: a crew is there now
           var ph = ((now - t0) % 1600) / 1600;
           ctx.strokeStyle = 'rgba(255,45,120,' + (0.85 * (1 - ph)).toFixed(3) + ')'; ctx.lineWidth = 3;
@@ -274,6 +320,54 @@
       });
     }
 
+    function drawClassicSpot(now, o) {
+      var s = o.s, x = o.x, y = o.y, h = o.r, off = s.tone === 'no' || s.tone === 'dark' || s.closed, col = TONE[s.tone] || TONE.none;
+      if (s.live || s.here) {
+        var ph = ((now - t0) % 1600) / 1600, e = h + 6 + ph * 14;
+        ctx.strokeStyle = 'rgba(255,45,120,' + (0.85 * (1 - ph)).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.strokeRect(x - e, y - e, e * 2, e * 2);
+      }
+      if (s.fav) { ctx.save(); ctx.shadowColor = '#C8FF3D'; ctx.shadowBlur = 12; ctx.strokeStyle = '#C8FF3D'; ctx.lineWidth = 3; ctx.strokeRect(x - h - 9, y - h - 9, h * 2 + 18, h * 2 + 18); ctx.restore(); }
+      if (s.crews) { ctx.strokeStyle = '#FF2D78'; ctx.lineWidth = 3; ctx.strokeRect(x - h - 6, y - h - 6, h * 2 + 12, h * 2 + 12); }
+      ctx.globalAlpha = 1; // 2.35.4: tiles keep their colours day and night; the chip's verdict square says when it's off
+      ctx.fillStyle = '#111111'; ctx.fillRect(x - h + 4, y - h + 4, h * 2, h * 2);
+      var im = icons[s.sport];
+      if (im && im.complete && im.naturalWidth) ctx.drawImage(im, x - h, y - h, h * 2, h * 2); else { ctx.fillStyle = '#2A6F86'; ctx.fillRect(x - h, y - h, h * 2, h * 2); }
+      ctx.strokeStyle = s.sel ? '#FF2D78' : '#111111'; ctx.lineWidth = s.sel ? 3.5 : 2.5; ctx.strokeRect(x - h, y - h, h * 2, h * 2);
+      ctx.globalAlpha = 1;
+      var more = (s._more || []).length;
+      if (more) { // more spots under this one: "+3" on the tile's corner; a tap zooms in
+        var mx = x + h - 2, my = y - h - 4, mt = '+' + more;
+        ctx.font = '400 12px Anton, Impact, sans-serif'; var mw = ctx.measureText(mt).width + 10;
+        ctx.fillStyle = '#111111'; ctx.fillRect(mx - 2, my - 8, mw + 4, 18); ctx.fillStyle = '#C8FF3D'; ctx.fillRect(mx, my - 6, mw, 14);
+        ctx.fillStyle = '#111111'; ctx.textAlign = 'center'; ctx.fillText(mt, mx + mw / 2, my + 1.5); ctx.textAlign = 'left';
+      }
+      if (s.crews) { // how many riders are going, on a pink badge in the corner
+        var bx = x - h - 6, by = y - h - 6, n = String(s.going || s.crews);
+        ctx.fillStyle = '#FF2D78'; ctx.beginPath(); ctx.arc(bx, by, 10, 0, 7); ctx.fill(); ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '700 11px "Space Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText(n, bx, by + 1); ctx.textAlign = 'left';
+      }
+      // the label: the wind (or the ground) on a white chip, an arrow where the wind blows, the verdict as a colour square; the name under it
+      var chip = s.chip || s.name.toUpperCase(), lx = o.lx, cy0 = y - 9, ch = 20;
+      ctx.font = '700 11px "Space Mono", ui-monospace, monospace';
+      var cw = ctx.measureText(chip).width + (s.dir != null ? 16 : 0) + 14 + 8;
+      ctx.fillStyle = '#111111'; ctx.fillRect(lx + 2, cy0 + 2, cw, ch);
+      ctx.fillStyle = off ? '#E7E2D4' : '#FFFFFF'; ctx.fillRect(lx, cy0, cw, ch);
+      ctx.strokeStyle = '#111111'; ctx.lineWidth = 1.8; ctx.strokeRect(lx, cy0, cw, ch);
+      ctx.fillStyle = col; ctx.fillRect(lx + 4, cy0 + 6, 8, 8); ctx.strokeStyle = '#111111'; ctx.lineWidth = 1; ctx.strokeRect(lx + 4, cy0 + 6, 8, 8);
+      var tx = lx + 17;
+      if (s.dir != null) { // the arrow points where the wind blows (from its direction, plus 180)
+        ctx.save(); ctx.translate(tx + 5, cy0 + ch / 2); ctx.rotate((s.dir + 180) * Math.PI / 180);
+        ctx.fillStyle = '#111111'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4.5, 5); ctx.lineTo(0, 2.5); ctx.lineTo(-4.5, 5); ctx.closePath(); ctx.fill(); ctx.restore(); tx += 16;
+      }
+      ctx.fillStyle = off ? '#57534a' : '#111111'; ctx.textBaseline = 'middle'; ctx.fillText(chip, tx, cy0 + ch / 2 + 1);
+      if (s.chip) {
+        ctx.font = '400 10px "Archivo Black", "Arial Black", sans-serif';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(243,239,227,0.95)'; ctx.strokeText(s.name.toUpperCase(), lx, cy0 + ch + 9);
+        ctx.fillStyle = '#111111'; ctx.fillText(s.name.toUpperCase(), lx, cy0 + ch + 9);
+      }
+      hits.push({ slug: s.slug, x: x, y: y, r: h + 10, lx: lx, w: cw, more: more });
+    }
+
     // ---------------------------------------------------------------- particles (they follow the vectors of the field)
     function seed() {
       var n = still ? 0 : Math.round(Math.min(320, W * H / 2200));
@@ -307,13 +401,13 @@
       if ((baseDirty && !busy) || !bv) { renderBase(); seed(); topDirty = true; }
       placeBase();
       trail.style.opacity = busy || baseDirty ? '0' : '1';
-      if (!still && !busy && !baseDirty) stepParticles();
+      if (!still && !classic && !busy && !baseDirty) stepParticles();
       var live = drives.length || spots.some(function (s) { return s.live || s.here; });
       if (busy || topDirty || live || layout() && layKey !== wasLay) {
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         drawDrives(now); drawSpots(now, layout()); topDirty = false;
       }
-      if (anim || (moving && baseDirty) || !still || live) raf = requestAnimationFrame(frame);
+      if (anim || (moving && baseDirty) || (!still && !classic) || live) raf = requestAnimationFrame(frame);
     }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -386,6 +480,7 @@
       }
       if (e.type !== 'pointerup' || (was && was.after)) return;
       var hit = hitAt(p.x, p.y), now = Date.now();
+      if (hit && hit.more && z < 11) { lastTap = null; animateZoom(z + 1.3, hit.x, hit.y); return; } // a group: zoom in to see each spot
       if (hit) { lastTap = null; if (opts.onSpot) opts.onSpot(hit.slug); return; }
       // double tap on the sea or the land: zoom in there
       if (lastTap && now - lastTap.t < 320 && Math.hypot(lastTap.x - p.x, lastTap.y - p.y) < 30) { lastTap = null; animateZoom(z + 1, p.x, p.y); return; }
@@ -447,6 +542,7 @@
       },
       zoom: function (d) { animateZoom(z + d, W / 2, H / 2); },
       at: function (lat, lon) { return px(lat, lon); },
+      where: function (slug) { var h = hits.filter(function (h) { return h.slug === slug; })[0]; return h ? [h.x, h.y] : null; },
       windAt: function (lat, lon) { return windAt(lat, lon, hour); },
       redraw: function () { baseDirty = true; kick(); },
       frame: function () { frame(); },
