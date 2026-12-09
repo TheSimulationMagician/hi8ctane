@@ -233,7 +233,7 @@
   function bico(k, bg) { return '<span class="bico" style="background:' + bg + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BI[k] + '</svg></span>'; }
   function frame() {
     app.innerHTML =
-      (LINEUP ? issueStrip() : '') + '<header class="tb"><a class="logo" href="./" aria-label="Hi8ctane home">' + logo() + '</a>' + (LINEUP ? issueNav() : '') +
+      (LINEUP ? issueStrip() : '') + '<header class="tb"><a class="logo" href="./" aria-label="Hi8ctane home">' + logo() + '</a>' + (LINEUP ? issueNav() + '<a class="tbtv" href="tv/" aria-label="Hi8 TV"><i aria-hidden="true">▶ </i>TV</a>' : '') +
       '<button class="tbcity" data-act="city" aria-label="Change city"><span id="cityName"></span><small id="cityTag"></small> ▾</button>' +
       '<button class="tbme" id="plate" data-act="me" aria-label="Me: your plate and crews"></button></header>' +
       '<section class="mapwrap" aria-label="Live map"><div id="map"></div>' +
@@ -257,7 +257,7 @@
       '<div class="bandmap" id="bandmap"><div class="globe" id="globe"></div><button class="globemap" data-act="tomap">THE LIVE MAP ↓</button></div></div>') +
       '<div class="ctx" id="ctx"><div class="sps" id="sports"></div><button class="ctxfrom" data-act="from" id="ctxFrom"></button></div>' +
       '<div class="pg">' +
-      (V === 1 ? '<section class="blk" id="crews"></section>' : '<section class="blk" id="sessions"></section>') + (LINEUP ? issueMid() : '') +
+      (V === 1 ? '<section class="blk" id="crews"></section>' : '<section class="blk" id="sessions"></section>') + (LINEUP ? '<section class="tv19" id="luTV" aria-label="Hi8 TV" hidden></section>' + issueMid() : '') +
       '<section class="blk" id="live"></section>' +
       '<section class="blk" id="how">' + howHtml() + '</section>' +
       '<section class="blk more" id="more"><div class="sec2"><b>MORE</b><span>WHEN YOU WANT IT</span></div>' +
@@ -473,7 +473,7 @@
   }
   function issueNav() {
     return '<nav class="isn" aria-label="On this page"><button data-act="isnav" data-to="sessions">CREWS</button><button data-act="isnav" data-to="week">THE WEEK</button>' +
-      '<button data-act="isnav" data-to="bandmap">LIVE MAP</button><a href="schools/">FOR SCHOOLS &amp; SHOPS</a></nav>';
+      '<button data-act="isnav" data-to="bandmap">LIVE MAP</button><a href="tv/">HI8 TV</a><a href="schools/">FOR SCHOOLS &amp; SHOPS</a></nav>';
   }
   function issueCover() {
     return '<div class="band lu" id="band">' + luSkyHtml() +
@@ -650,6 +650,7 @@
     });
     ((S.live && S.live.reports) || []).slice(0, 3).forEach(function (r) { var s = HI8.spot(r.spot); it.push(esc((s ? s.name : r.spot).toUpperCase()) + ': RIDERS SAY ' + esc(String(r.verdict).toUpperCase()) + ' · ' + esc(ago(r.at).toUpperCase())); });
     if (S.lookNow >= 2) it.push(S.lookNow + ' RIDERS LOOKING NOW');
+    var tvl = tvLatest(); if (tvl) it.unshift('NEW ON HI8 TV · ' + esc(String(tvl.title).toUpperCase()));
     if (it.length < 3) it = it.concat(['THE FORECAST FOR EVERY SPOT, EVERY HOUR', 'SAY I\'M IN · SHARE THE CAR · SPLIT THE FUEL']);
     var html = '<span class="tkl"><i></i>LIVE</span><div class="tkw"><div class="mqr" style="animation-duration:' + Math.max(30, it.length * 7) + 's">' + it.concat(it).map(function (t) { return '<span>' + t + '<i>★</i></span>'; }).join('') + '</div></div>';
     if (html !== TK) { TK = html; el.innerHTML = html; }
@@ -820,7 +821,32 @@
       '<span class="stk19 p scr ccst">Drawn from one selfie</span><div class="ccfan">' + mine + fan + '</div>' +
       '<div class="ccpack"><b>Hi8</b><span>CREW CARDS</span><small>ONE PACK PER RIDE</small><i>SOON</i></div></div></div>';
   }
-  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); }
+  // ---- HI8 TV on the front page: the latest video (the video of the week, or of the month), from tv/videos.js
+  function tvLatest() {
+    var C = window.HI8_TV || {}, P = Array.isArray(C) ? C : (C.posts || []), d = new Date(), today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    var L = P.map(function (v, i) {
+      var m = String(v.url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/), vm = String(v.url || '').match(/vimeo\.com\/(?:video\/)?(\d{6,12})/);
+      if (!m && !vm) return null;
+      var slug = String(v.slug || v.title || 'video').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+      return Object.assign({}, v, { i: i, yt: m ? m[1] : null, slug: slug });
+    }).filter(function (v) { return v && (!v.date || v.date <= today); });
+    L.sort(function (a, b) { return (b.date || '') < (a.date || '') ? -1 : (b.date || '') > (a.date || '') ? 1 : a.i - b.i; });
+    if (L[0]) { L[0].n = L.length; L[0].every = C.every === 'month' ? 'MONTH' : 'WEEK'; }
+    return L[0] || null;
+  }
+  function drawTV() {
+    var el = $('#luTV'); if (!el) return;
+    var v = tvLatest(); if (!v) { el.hidden = true; return; }
+    el.hidden = false;
+    var href = 'tv/?v=' + encodeURIComponent(v.slug), cr = [v.rider ? 'Riding: ' + v.rider : '', v.by ? 'Filmed by ' + v.by : '', v.channel ? 'Video by ' + v.channel : '', v.place || ''].filter(Boolean).join(' · ');
+    var ex = String(v.story || '').split(/\n\s*\n/)[0];
+    el.innerHTML = '<div class="w19 tv19g"><div><div class="k19 lt"><i></i>HI8 TV · VIDEO OF THE ' + v.every + '</div><h2 class="h19 lt">WATCH ONE.<br><span>THEN GO RIDE.</span></h2>' +
+      (ex ? '<p class="p19 lt">' + esc(ex) + '</p>' : '') +
+      '<div class="tv19b"><a class="b19 pk" href="' + href + '">WATCH IT</a><a class="b19" href="tv/">ALL VIDEOS · ' + v.n + '</a></div></div>' +
+      '<a class="tv19s" href="' + href + '"><span class="tv19p">' + (v.yt ? '<img src="https://i.ytimg.com/vi/' + esc(v.yt) + '/hqdefault.jpg" alt="" loading="lazy">' : '') + '<i aria-hidden="true">▶</i></span>' +
+      '<b>' + esc(String(v.title || '').toUpperCase()) + '</b>' + (cr ? '<small>' + esc(cr) + '</small>' : '') + '</a></div>';
+  }
+  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); }
 
   // ---------------------------------------------------------------- the hero moves with the real wind
   // Streaks cross the hero in the direction and at the pace of the forecast wind of the next good session.
