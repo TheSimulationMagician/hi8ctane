@@ -3179,3 +3179,6 @@ html[data-hero="lineup"] .more { margin-top: 40px; }
   .lumarks { display: none; }
   .ludays { gap: 6px; } .ludays button { height: 40px; font-size: 11px; padding: 0 2px; }
 }
+.cf.ini { font: 400 11px/1 var(--word); color: #111; }
+.cf.sm.ini { font-size: 10px; }
+.cmm .cf.ini { font-size: 12px; } .cmm.mine .cf.ini { font-size: 8.5px; }

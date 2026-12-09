@@ -537,22 +537,15 @@
     p.then(function (r) { CCARD[c.code].list = Array.isArray(r) ? r : []; luRedraw(); }, function () { CCARD[c.code].list = []; });
     return null;
   }
-  var TOON = [['#8DF5E8', '#F2C9A0', '#3B2A1E'], ['#FFE14D', '#C98B5E', '#111111'], ['#FFC2D6', '#8D5A3B', '#E0005E'], ['#C8FF3D', '#F5D3B3', '#2F4FA0']];
-  function toon(i) {
-    var t = TOON[i % TOON.length];
-    return '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="' + t[0] + '"/><path d="M7 40c1-8 6-11 13-11s12 3 13 11" fill="#fff" stroke="#111" stroke-width="2"/>' +
-      '<circle cx="20" cy="19" r="9.5" fill="' + t[1] + '" stroke="#111" stroke-width="2"/><path d="M10 17.5C10 9 30 9 30 17.5c-3-2.4-6-3.2-10-3.2s-7 .8-10 3.2z" fill="' + t[2] + '" stroke="#111" stroke-width="2" stroke-linejoin="round"/>' +
-      (i % 2 ? '<rect x="12.5" y="17.5" width="6" height="4" rx="1.5" fill="#111"/><rect x="21.5" y="17.5" width="6" height="4" rx="1.5" fill="#111"/><path d="M18.5 19h3" stroke="#111" stroke-width="1.4"/>'
-        : '<circle cx="16.5" cy="19.5" r="1.4" fill="#111"/><circle cx="23.5" cy="19.5" r="1.4" fill="#111"/>') +
-      '<path d="M16.5 24q3.5 2.6 7 0" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/></svg>';
-  }
-  function face19(k, i) {
-    return k && k.avatar ? '<span class="cf"><img src="' + esc(HI8.avatarUrl(k.avatar)) + '" alt="" loading="lazy"></span>' : '<span class="cf">' + toon(i) + '</span>';
+  var INI_BG = ['#8DF5E8', '#FFE14D', '#FFC2D6', '#C8FF3D'];
+  function face19(k, ini, i) {
+    return k && k.avatar ? '<span class="cf"><img src="' + esc(HI8.avatarUrl(k.avatar)) + '" alt="" loading="lazy"></span>'
+      : '<span class="cf ini" style="background:' + INI_BG[i % INI_BG.length] + '">' + esc(ini || '·') + '</span>';
   }
   function faces19(c, n) {
     if (!c) return '';
-    var cards = crewCards(c) || [], N = Math.max((c.initials || []).length, cards.length, c.going || 0), out = '';
-    for (var i = 0; i < Math.min(n, N); i++) out += face19(cards[i], i + (c.code || '').charCodeAt(0));
+    var cards = crewCards(c) || [], I = c.initials || [], N = Math.max(I.length, cards.length, c.going || 0), out = '';
+    for (var i = 0; i < Math.min(n, N); i++) out += face19(cards[i], (cards[i] && cards[i].initials) || I[i], i);
     return out;
   }
   function you19() { return '<span class="cf you">' + (S.avatar ? '<img src="' + esc(HI8.avatarUrl(S.avatar)) + '" alt="">' : '') + '<b>YOU?</b></span>'; }
@@ -572,7 +565,7 @@
   function feedLine(slug) {
     var L = spotFeed(slug); if (!L || !L.length) return '';
     var m = L.filter(function (x) { return !CHECK_RE.test(x.body); }).slice(-1)[0] || L[L.length - 1];
-    return '<div class="c19c"><span class="cf sm">' + toon((m.who || 'R').charCodeAt(0)) + '</span><span class="bub"><b>' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + ' · SPOT CHAT' + (m.here ? ' · ✓ AT THE SPOT' : '') + '</b>' + esc(m.body) + '</span></div>';
+    return '<div class="c19c"><span class="cf sm ini" style="background:' + INI_BG[(m.who || 'R').charCodeAt(0) % 4] + '">' + esc(m.who || 'R') + '</span><span class="bub"><b>' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + ' · SPOT CHAT' + (m.here ? ' · ✓ AT THE SPOT' : '') + '</b>' + esc(m.body) + '</span></div>';
   }
   var luRT = 0;
   function luRedraw() { if (!LINEUP || luRT) return; luRT = setTimeout(function () { luRT = 0; drawSessions(); lineupCard(); drawChan(); drawCardsB(); }, 150); }
@@ -714,7 +707,7 @@
       : L.slice(-8).map(function (m) {
         var c = CHECK_RE.exec(m.body), tm = new Date(m.at), hh = pad(tm.getHours()) + ':' + pad(tm.getMinutes());
         var head = '<div class="cmk"><b>' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + '</b>' + (m.here ? '<span class="onsp">● ON THE SPOT</span>' : '') + '<span class="tm">' + hh + '</span></div>';
-        return '<div class="cmm' + (m.mine ? ' mine' : '') + '"><span class="cf">' + toon((m.who || 'R').charCodeAt(0)) + '</span><div>' + head +
+        return '<div class="cmm' + (m.mine ? ' mine' : '') + '"><span class="cf ini" style="background:' + (m.mine ? '#C8FF3D' : INI_BG[(m.who || 'R').charCodeAt(0) % 4]) + '">' + esc(m.mine ? 'YOU' : m.who || 'R') + '</span><div>' + head +
           (c ? '<div class="cck"><b>SPOT CHECK</b><span>' + esc(c[1].toUpperCase()) + '</span></div>' : '<div class="cmb">' + esc(m.body) + '</div>') + '</div></div>';
       }).join('');
     $('#chFeed').innerHTML = sys + msgs;
@@ -2419,7 +2412,7 @@
     return '<article class="ad c19' + (a.mine ? ' mine' : '') + (a.rank >= 2 ? ' off' : '') + (best ? ' best' : '') + '" data-date="' + a.date + '" aria-label="' + esc(SPORT[k].name + ', ' + name + ', ' + dayRel(a.date) + (best ? ', the best pick' : '')) + '">' +
       (best ? '<span class="k2best" aria-hidden="true">★ BEST PICK</span>' : '') + (a.mine ? '<div class="k2on" aria-hidden="true"></div>' : '') +
       '<div class="c19h"><div class="c19t" style="background:' + (SCOL[k] || '#2F758B') + '">' + icon19(k, 30) + '<span>' + esc(sname(k)) + '</span></div>' +
-        '<div class="c19n a-' + k + '">' + (c && c.live ? '<span class="rib19">LIVE</span>' : '') + ocArt(k) + '<h3>' + esc(name) + '</h3></div></div>' +
+        '<div class="c19n a-' + k + '">' + (c && c.live ? '<span class="rib19">LIVE</span>' : '') + '<h3>' + esc(name) + '</h3></div></div>' +
       '<div class="c19r"><span>' + esc(when) + ' <b>' + esc(cond) + '</b></span>' + (vd ? '<span class="vd19 t-' + tone + '">' + esc(vd) + '</span>' : '') + '</div>' + cx +
       '<div class="c19g"><span class="cfs">' + faces19(c, 3) + (a.mine ? '' : you19()) + '</span><span>' + esc(gl) + '</span></div>' +
       (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + feedLine(slug) + (!c && !a.quiet ? ifGoes(k, a.date) : '') +
