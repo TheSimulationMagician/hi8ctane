@@ -265,6 +265,11 @@
       ripper: { gusty: 8.9, veryGusty: 5.9, onshore: 8.9, crossOff: 5.9, cold: null, unsure: 8.9 }
     }
   };
+  // surf (2.41): how big is too big, per level. PLACEHOLDER VALUES, like the caps above: a surf coach signs these off.
+  FX.SURF = { big: { rookie: 1.5, regular: 2.5, ripper: 4 } };
+  function surfStr(h, p) { return h == null ? null : h.toFixed(1) + ' m' + (p ? ' · ' + Math.round(p) + ' s' : ''); }
+  FX.surfStr = surfStr;
+  function wet(sport) { return sport === 'kite' || sport === 'wing' || sport === 'surf'; }
   FX.label = function (s) { return s == null ? '' : s >= 9 ? 'EPIC' : s >= 6 ? 'GOOD' : s >= 4 ? 'OK' : 'NO GO'; };
   FX.tone = function (s) { return s == null ? 'none' : s >= 9 ? 'epic' : s >= 6 ? 'good' : s >= 4 ? 'ok' : 'no'; };
   function dark(r, day) {
@@ -322,6 +327,33 @@
         if (out.shore === 'cross-off') capTo(lv.crossOff, 'OFFSHORE');
         if (r.sst != null && r.sst < C.coldWater && lv.cold != null) capTo(lv.cold, 'COLD');
       }
+    } else if (sport === 'surf') {
+      // waves: height (m) and period (s) from the marine model; the wind decides clean or blown out
+      if (r.wv == null || spot.lake) return null;
+      var h = r.wv, p = r.per, sw = r.wdir, ww = r.w;
+      out.wave = { h: h, p: p, dir: sw }; out.ground = surfStr(h, p);
+      out.shore = FX.shore(spot.face, r.dir);
+      s = h < 0.4 ? h * 5 : h < 0.7 ? 3 + (h - 0.4) * (2.5 / 0.3) : h < 1.2 ? 6 + (h - 0.7) * 4 : h <= 2 ? 8 : h <= 3 ? 8 - (h - 2) * 2 : 3;
+      if (h < 0.4) why.push('flat'); else if (h < 0.7) why.push('small: longboard'); else if (h > 3) why.push('huge: experts only'); else if (h > 2) why.push('big');
+      if (p != null) {
+        if (p < 6) { s -= 2; why.push('short period: messy'); } else if (p < 8) s -= 1; else if (p >= 10) { s += 1; why.push('long-period swell'); }
+      }
+      if (sw != null && spot.face != null) {
+        var sd = angDiff(sw, spot.face);
+        if (sd > 100) { s = Math.min(s, 1); why.push('swell misses this beach'); } else if (sd > 65) { s -= 1.5; why.push('side-on swell'); }
+      }
+      if (ww <= 6) { s += 0.5; why.push('glassy'); }
+      else if ((out.shore === 'offshore' || out.shore === 'cross-off') && ww <= 15) { s += 0.5; why.push('offshore: clean'); }
+      else if (out.shore === 'onshore' || out.shore === 'cross-on') {
+        if (ww >= 16) { s = Math.min(s - 3, 4.5); why.push('onshore: blown out'); } else if (ww >= 10) { s -= 1.5; why.push('onshore: choppy'); }
+      }
+      if (ww > 25) { s -= 2; why.push('very windy'); }
+      out.caps = [];
+      if (s > 0) {
+        var lvl = opts.level && FX.SURF.big[opts.level] ? opts.level : 'regular', LV = FX.CAPS.level[lvl];
+        if (h > FX.SURF.big[lvl]) { if (s > (lvl === 'rookie' ? 3.9 : 5.9)) s = lvl === 'rookie' ? 3.9 : 5.9; out.caps.push('BIG'); }
+        if (r.sst != null && r.sst < FX.CAPS.coldWater && LV.cold != null) { if (s > LV.cold) s = LV.cold; out.caps.push('COLD'); }
+      }
     } else if (sport === 'mtb') {
       out.ground = FX.ground('mtb', r.r24);
       s = 9;
@@ -345,14 +377,21 @@
       return null;
     }
     // rain now
-    if (r.mm != null && r.mm >= 1) { s = Math.min(s, sport === 'kite' || sport === 'wing' ? s - 2 : 2); why.push('rain'); }
-    else if (r.mm != null && r.mm >= 0.2) { s -= sport === 'kite' || sport === 'wing' ? 0.5 : 2; why.push('showers'); }
+    if (r.mm != null && r.mm >= 1) { s = Math.min(s, wet(sport) ? s - 2 : 2); why.push('rain'); }
+    else if (r.mm != null && r.mm >= 0.2) { s -= wet(sport) ? 0.5 : 2; why.push('showers'); }
     if (storm) { s = 0; why.push('thunderstorm: stay off'); }
     out.s = Math.round(clamp(s, 0, 10) * 10) / 10;
     out.label = FX.label(out.s);
     out.why = why;
     return out;
   };
+
+  // what a stretch of hours is like underfoot: the ground (MTB, MX), or the average waves (surf)
+  function gnd(R) {
+    var r0 = R[0] && R[0].rate; if (!r0) return null;
+    if (!r0.wave) return r0.ground || null;
+    return surfStr(avg(R.map(function (r) { return r.wv; })), avg(R.map(function (r) { return r.per; })));
+  }
 
   // the hours of one day at one spot, with their ratings (from `from` to `to`, local hours)
   FX.dayRows = function (sp, date, sport, spot, opts, from, to) {
@@ -367,7 +406,7 @@
   // the safety caps hit by any of these hours (GUSTY, ONSHORE, ...), in a fixed order
   function capsOf(rows) {
     var all = []; rows.forEach(function (r) { (r.rate && r.rate.caps || []).forEach(function (c) { if (all.indexOf(c) < 0) all.push(c); }); });
-    return ['GUSTY', 'ONSHORE', 'OFFSHORE', 'COLD'].filter(function (c) { return all.indexOf(c) >= 0; });
+    return ['GUSTY', 'BIG', 'ONSHORE', 'OFFSHORE', 'COLD'].filter(function (c) { return all.indexOf(c) >= 0; });
   }
   // kite/wing: when fewer than 2 of the 3 global models see the same wind, a window can't be GOOD
   function capUnsure(sc, m, sport, opts, caps) {
@@ -383,7 +422,7 @@
     if (rate.dark) return 'DARK';
     if (rate.caps && rate.caps.length) return rate.caps[0];
     var w = (rate.why || []).join(' ');
-    return /thunder/.test(w) ? 'STORM' : /offshore/.test(w) ? 'OFFSHORE' : /wrong direction/.test(w) ? 'WRONG DIR' : /too light/.test(w) ? 'TOO LIGHT' : /very strong/.test(w) ? 'TOO STRONG' :
+    return /thunder/.test(w) ? 'STORM' : /^flat|swell misses/.test(w) ? (/misses/.test(w) ? 'WRONG DIR' : 'FLAT') : /blown out/.test(w) ? 'ONSHORE' : /huge/.test(w) ? 'TOO BIG' : /small: long/.test(w) ? 'SMALL' : /offshore: no go/.test(w) ? 'OFFSHORE' : /offshore(?!: clean)/.test(w) ? 'OFFSHORE' : /wrong direction/.test(w) ? 'WRONG DIR' : /too light/.test(w) ? 'TOO LIGHT' : /very strong/.test(w) ? 'TOO STRONG' :
       /gust/.test(w) ? 'GUSTY' : /mud/.test(w) ? 'MUD' : /rain|shower/.test(w) ? 'RAIN' : /freez|cold/.test(w) ? 'COLD' : /hot/.test(w) ? 'HOT' : /wet/.test(w) ? 'WET' : '';
   };
 
@@ -398,12 +437,12 @@
         if (s >= min) { if (!cur) cur = { rows: [] }; cur.rows.push(r); } else if (cur) { runs.push(cur); cur = null; }
       });
       if (cur) runs.push(cur);
-      return runs.filter(function (x) { return x.rows.length >= (sport === 'kite' || sport === 'wing' ? 2 : 2); });
+      return runs.filter(function (x) { return x.rows.length >= 2; });
     };
     var runs = pick(6);
     if (!runs.length) runs = pick(4);
     // a session is a few hours: the best stretch of up to 4 (kite) or 5 hours inside each good run
-    var maxLen = sport === 'kite' || sport === 'wing' ? 4 : 5;
+    var maxLen = wet(sport) ? 4 : 5;
     return runs.map(function (x) {
       var all = x.rows, R = all, best = -1;
       if (all.length > maxLen) for (var i = 0; i + maxLen <= all.length; i++) {
@@ -417,7 +456,7 @@
       return { caps: caps, date: date, from: R[0].h, to: R[R.length - 1].h + 1, runFrom: all[0].h, runTo: all[all.length - 1].h + 1, hours: R.length, score: Math.round(sc * 10) / 10, label: FX.label(sc),
         w: Math.round(avg(ws)), g: Math.round(Math.max.apply(null, R.map(function (r) { return r.g || 0; }))), dir: vecDir(R.map(function (r) { return r.dir; }), ws),
         kite: R[0].rate.kite != null ? FX.kiteSize(avg(ws), opts && opts.kg) : null,
-        shore: R[Math.floor(R.length / 2)].rate.shore || null, ground: R[0].rate.ground || null,
+        shore: R[Math.floor(R.length / 2)].rate.shore || null, ground: gnd(R),
         temp: Math.round(avg(R.map(function (r) { return r.temp; })) || 0), why: R[Math.floor(R.length / 2)].rate.why, models: models };
     }).sort(function (a, b) { return b.score * Math.sqrt(b.hours) - a.score * Math.sqrt(a.hours); });
   };
@@ -466,7 +505,7 @@
       return { date: date, from: R[0].h, to: R[R.length - 1].h + 1, hours: R.length, score: Math.round(sc * 10) / 10, label: FX.label(sc),
         w: Math.round(avg(ws)), wmin: Math.round(Math.min.apply(null, ws)), wmax: Math.round(Math.max.apply(null, ws)),
         g: Math.round(Math.max.apply(null, R.map(function (r) { return r.g || r.w || 0; }))), dir: vecDir(R.map(function (r) { return r.dir; }), ws),
-        shore: R[Math.floor(R.length / 2)].rate.shore || null, ground: R[0].rate.ground || null,
+        shore: R[Math.floor(R.length / 2)].rate.shore || null, ground: gnd(R),
         kite: windy && R[0].rate.kite != null ? FX.kiteSize(avg(ws), opts && opts.kg) : null,
         temp: Math.round(avg(R.map(function (r) { return r.temp; })) || 0) };
     }).sort(function (a, b) { return b.score * Math.sqrt(b.hours) - a.score * Math.sqrt(a.hours); });
@@ -487,7 +526,7 @@
     var spread = vals.length > 1 ? Math.max.apply(null, vals) - Math.min.apply(null, vals) : null;
     return { rows: rows, score: Math.round(sc * 10) / 10, label: FX.label(sc), w: Math.round(avg(ws)), g: Math.round(Math.max.apply(null, rows.map(function (r) { return r.g || 0; }))),
       dir: vecDir(rows.map(function (r) { return r.dir; }), ws), kite: rows[0].rate && rows[0].rate.kite != null ? FX.kiteSize(avg(ws), opts && opts.kg) : null,
-      shore: rows[0].rate ? rows[0].rate.shore : null, ground: rows[0].rate ? rows[0].rate.ground : null, models: models, spread: spread,
+      shore: rows[0].rate ? rows[0].rate.shore : null, ground: gnd(rows), models: models, spread: spread,
       agree: spread == null ? null : spread <= 4 ? 'agree' : spread <= 8 ? 'roughly' : 'disagree', check: check, caps: caps,
       temp: Math.round(avg(rows.map(function (r) { return r.temp; })) || 0), why: rows[Math.floor(rows.length / 2)].rate ? rows[Math.floor(rows.length / 2)].rate.why : [] };
   };
