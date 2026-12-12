@@ -203,6 +203,37 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.42 · The Wind Issue: the approved 2.42 mockup, live
+
+- **The front page is the 2.42 mockup** (the 2.18 A cover, the Lineup Issue's sections, then the new ones), with the app's
+  real data wherever the mockup had examples. Anything with nothing real to show stays hidden until it has: no example
+  crews, riders, trips or numbers. `?hero=lineup` keeps 2.40 B and `?hero=globe` the 2.38 globe, for comparing.
+- **The cover (`wind.js`, the land from `globe-land.js`, loaded after the page is up).** The globe turns to the spot you
+  pick. Pins: where you are, the best spot for your sport at the hour on the map plus one for another sport; one per other
+  open region (their forecast loads from the site's hourly copy); one per region coming next. The streaks are the forecast
+  wind at the spots, in its real direction, coloured by knots like the key (<9, 9–14, 14–19, 19+); away from the spots no
+  wind is drawn. The clouds are the forecast cloud cover at the spots. The card beside the pin is the real spot: the
+  conditions and verdict, the crew going (faces are the riders' public cartoons), the latest spot-chat line and I'M IN /
+  START A CREW; another region's pin offers GO TO <REGION>, a region coming next JOIN THE WAITLIST. INSIDE THIS ISSUE lists
+  the pins with their numbers; TODAY is the best window today (tomorrow once today's is over) with a countdown and who's
+  going. The faces orbiting the globe are public rider cards of riders going this week (hidden when there are none).
+  The starburst says how old the forecast is. Phones: the headline, then the globe with its card under it, then TODAY and
+  the contents. Motion pauses off-screen and in a hidden tab, and stops under reduced motion.
+- **RIDE ONCE. KEEP THE CARD.** Your card and the public cards of riders going this week, fanned like the mockup (it deals
+  itself every 6 seconds until you tap one). The numbers on a card are real (rides, spots, drives); YOUR BINDER shows the
+  riders you've ridden with and only appears once there's one. The mockup's HIGH FIVE button is left out until it exists.
+- **Hi8 TV: TUNE IN. GET OUT.** The clear TV (2.18 C). Its screen shows each post's title card in turn, the posts still to
+  come as premieres; PLAY plays the published posts muted on a loop through YouTube's privacy-enhanced player; the
+  channel buttons filter by sport. A ticker above it lists what's on and what's coming. `scripts/csp.mjs` now lets pages
+  that load `tv/videos.js` frame the same players as Hi8 TV.
+- **TRIPS OF THE MONTH:** the partners' trips (plans marked `trip`), hidden while there are none.
+- **SEE YOU OUT THERE.** GET YOUR FIRST CALL (sport, region, email) opens the real alert for that sport and region with the
+  email filled in; signed in, it opens it straight away. TOMORROW'S CALL is tomorrow's best window, who's going and the
+  light (hidden when tomorrow has nothing good). MORE and the live map sit just above it.
+- **Copy kept true:** "costs split in the app" reads "the fuel split" (in-app payments aren't on yet); the trips line no
+  longer promises we fill seats and split costs; the starburst says the forecast's age instead of "4 MIN AGO"; the orbit
+  label reads RIDERS GOING THIS WEEK.
+
 ## 2.41 · Surf goes live, and indoor plans for the days the weather says no
 
 - **Surf is a live sport.** `FX.rate('surf', …)` rates each hour from the marine model (wave height and period, swell direction
