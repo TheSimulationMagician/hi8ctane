@@ -23,10 +23,18 @@ window.HI8_TV = {
     { date: '2026-12-07', url: 'https://www.youtube.com/watch?v=bA72DkhCYeU', title: 'Road, roof, backcountry: the gaps', slug: 'snowboarding-gaps', sport: 'snow',
       channel: 'Slopechat',
       story: 'Slopechat goes through the history of extreme snowboarding gaps and sorts them into three kinds: the road gaps, the roof gaps and the backcountry features.\n\nIt follows how the tricks progressed at the legendary spots around the world, what makes each gap so hard to clear, and the legacy those spots left on the sport.' },
-    // lined up, one a week: each stays hidden until its Monday. Titles, credits and lines still to come.
-    { date: '2026-12-14', url: 'https://www.youtube.com/watch?v=Qehgf8ZMiDY', title: 'Episode 02', slug: 'episode-02', sport: 'other' },
-    { date: '2026-12-21', url: 'https://www.youtube.com/watch?v=US8bZN87vDg', title: 'Episode 03', slug: 'episode-03', sport: 'other' },
-    { date: '2026-12-28', url: 'https://www.youtube.com/watch?v=hMqESrYPSUY', title: 'Episode 04', slug: 'episode-04', sport: 'other' },
-    { date: '2027-01-04', url: 'https://www.youtube.com/watch?v=B-lIBtzmF3o', title: 'Episode 05', slug: 'episode-05', sport: 'other' }
+    // lined up, one a week: each stays hidden until its Monday
+    { date: '2026-12-14', url: 'https://www.youtube.com/watch?v=Qehgf8ZMiDY', title: 'Cannonball', slug: 'cannonball', sport: 'skate',
+      channel: 'Red Bull',
+      story: 'Red Bull\'s skate team in one full-length video, and it never lets up. It opens with Chloe and Yuto and builds all the way to Foy\'s ender.\n\nNo brakes, high stakes. Put it on before a session and try to sit still.\n\nMusic: "Summon the Fire" The Comet Is Coming · "Oblivious" Jessica Lee Mayfield · "You Will Leave Me Behind" Circa 40 · "Sober Song" Nick Andre · "Unknown Road" Stolen Nova · "Try Me" Witch · "For a Little While" Langhorne Slim · "Organically Slidin" Larry June · "Routine 7" Slate · "Plain Tiger" Cocteau Twins · "You\'ve Got to Be Kidding" Drug Dealer · "Woman" Timbre Timbre' },
+    { date: '2026-12-21', url: 'https://www.youtube.com/watch?v=US8bZN87vDg', title: 'Herlings in the Oregon sand', slug: 'herlings-oregon-sand', sport: 'mx',
+      rider: 'Jeffrey Herlings', by: 'Dirt Shark', place: 'Oregon, USA',
+      story: 'Fresh off his sixth MXGP world title, Jeffrey "The Bullet" Herlings swaps the GP paddock for the dunes of the Pacific Northwest on his Honda HRC CRF450R.\n\nNo gate drops, no lap times to chase. Just the king of sand, wide open on the dunes and sand tracks of Oregon.' },
+    { date: '2026-12-28', url: 'https://www.youtube.com/watch?v=hMqESrYPSUY', title: 'WTF ft. Brandon Semenuk', slug: 'wtf-brandon-semenuk', sport: 'mtb',
+      rider: 'Brandon Semenuk', by: 'ö Clever',
+      story: 'ö Clever kicks off a new series with Brandon Semenuk: a few days of riding, friends, and whatever happens along the way. No set plan.\n\nStick with it. The title starts to make sense about halfway through.' },
+    { date: '2027-01-04', url: 'https://www.youtube.com/watch?v=B-lIBtzmF3o', title: 'Craig Anderson: Moments', slug: 'craig-anderson-moments', sport: 'surf',
+      rider: 'Craig Anderson', by: 'Quiksilver',
+      story: 'A collection of moments from Quiksilver\'s Craig Anderson, surfing his way around the globe in that trademark style.\n\nHe works closely with Haydenshapes Surfboards and keeps pushing what his surfing can do. Watch the lines.' }
   ]
 };
