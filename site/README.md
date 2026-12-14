@@ -217,13 +217,22 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **LEVEL UP THIS WEEK.** Under the sessions: your rank, points, streak and stats (or how the points work, for a
   visitor), and three quests from your rides and the real forecast: keep (or start) the streak with the best ride this
   week, try a sport you haven't ridden where it's best this week, and drive a crew that has no driver (or start one).
-- **Rider cards as a surf-poster collectible (our own design):** the rider's cartoon in an arched window over a sunset
-  with a striped sun, a wave for the water sports (peaks for snow, dunes for skate, MTB and MX), the name on a
-  surfboard, their home spot and years riding, their own line in brush script, rides / spots / drives as a heat
-  scoreboard, the rank and an XP bar, and SERIES 01 with five wave marks for the rank. The frame shows the rank too:
-  three sea blues, a sunset frame for Sender and a foil frame for Legend (a still sheen, no animation). Everything on
-  the card is the rider's own or counted from real rides; home, years and line show only where the card is public or
-  you're in the crew. On a phone the fan closes up so the front card reads at full size.
+- **Rider cards, pro-spec (our own design):** a chamfered carbon card whose rim is the rank's lens tint (three sea
+  blues, sun, sunset, prism), the rider's cartoon over a swell chart in a viewfinder, the sport's foreground (a wave,
+  peaks for snow, dunes for skate, MTB and MX), the 3D rank badge, the name in condensed italics, home spot and years
+  riding, the rider's own line, a spec sheet of rides / spots / drives with meters, an XP meter, and a stripe code from
+  the plate. Everything on it is the rider's own or counted from real rides; home, years and line only where the card
+  is public or you're in the crew. The front card tilts under a mouse or pen with a glare that follows (nothing moves
+  on its own; off with reduced motion). On a phone the fan closes up so the front card reads at full size.
+- **The 3D kit (`site/3d/`, rendered by `design/3d/`):** five rank badges (on the cards, the quests, the rank ladder,
+  the card panel), a chrome-and-sun 8 on the card stage (not on phones) and an XP coin on every points tag. The stage
+  is a swell chart instead of the sunburst.
+- **One step ahead:** every START A CREW opens the short version, filled in with the best window and spot (the whole
+  form is one tap away; with no good window ahead it opens the whole form as before). Signed in, the cover's button is
+  your best ride this week, one tap (a crew going soon beats an empty window). Ranking up shows your new badge once.
+  The joined message says what the ride is worth.
+- **Lighter:** a 1,107-line block of `app.css` was in the file twice (98 KB); the first copy is gone, and the page and
+  five sheets render the same on a phone and a desktop.
 - **Momentum everywhere:** the points a ride earns sit on the ride buttons (the session cards, TODAY, the globe's card,
   the quests; pink when it's a sport new to you), and the tickers, the last call and the cover say ride more, level
   up, try something new.
