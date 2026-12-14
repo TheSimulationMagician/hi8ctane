@@ -217,8 +217,13 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **LEVEL UP THIS WEEK.** Under the sessions: your rank, points, streak and stats (or how the points work, for a
   visitor), and three quests from your rides and the real forecast: keep (or start) the streak with the best ride this
   week, try a sport you haven't ridden where it's best this week, and drive a crew that has no driver (or start one).
-- **Rider cards as a 90s Saturday-morning cartoon:** rounded TV-screen cards on a sunburst, cartoon name lettering,
-  a level star, the sport in a POW splat, rides / spots / drives as game bars and an XP bar, all from real rides.
+- **Rider cards as a surf-poster collectible (our own design):** the rider's cartoon in an arched window over a sunset
+  with a striped sun, a wave for the water sports (peaks for snow, dunes for skate, MTB and MX), the name on a
+  surfboard, their home spot and years riding, their own line in brush script, rides / spots / drives as a heat
+  scoreboard, the rank and an XP bar, and SERIES 01 with five wave marks for the rank. The frame shows the rank too:
+  three sea blues, a sunset frame for Sender and a foil frame for Legend (a still sheen, no animation). Everything on
+  the card is the rider's own or counted from real rides; home, years and line show only where the card is public or
+  you're in the crew. On a phone the fan closes up so the front card reads at full size.
 - **Momentum everywhere:** the points a ride earns sit on the ride buttons (the session cards, TODAY, the globe's card,
   the quests; pink when it's a sport new to you), and the tickers, the last call and the cover say ride more, level
   up, try something new.

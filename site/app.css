@@ -3360,51 +3360,64 @@ html[data-wind] .wicov { position: relative; overflow: hidden; display: grid; co
 .wccst { position: relative; height: 620px; background-color: #2F758B; background-image: radial-gradient(rgba(255,255,255,.17) 1px, transparent 1.3px), linear-gradient(135deg, #4592AA 0%, #2F758B 48%, #1C4C63 100%); background-size: 6px 6px, 100% 100%; border: 3px solid #10232E; box-shadow: 9px 9px 0 #10232E; overflow: hidden; }
 .wccfl { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #1C4C63; border-top: 3px solid #10232E; }
 .wccft { position: absolute; left: 18px; right: 18px; bottom: 22px; display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: #F3EFE3; }
-.wccs1 { position: absolute; left: 20px; top: 22px; z-index: 12; padding: 7px 14px; background: #E0115B; color: #fff; border: 3px solid #10232E; box-shadow: 4px 4px 0 #10232E; transform: rotate(-4deg); font: 400 26px/1.2 'Kaushan Script', 'Brush Script MT', cursive; }
+.wccs1 { position: absolute; left: 20px; top: 22px; z-index: 12; padding: 7px 14px; background: #F7F5EE; color: #10232E; border: 3px solid #10232E; box-shadow: 4px 4px 0 #10232E; transform: rotate(-4deg); font: 400 26px/1.2 'Kaushan Script', 'Brush Script MT', cursive; }
 .wccs2 { position: absolute; right: 20px; top: 30px; z-index: 12; padding: 7px 14px; background: #FFE14D; color: #10232E; border: 3px solid #10232E; box-shadow: 4px 4px 0 #10232E; transform: rotate(3deg); font: 400 15px/1.2 var(--word); }
 .wccdk { position: absolute; left: 0; right: 0; top: 40px; bottom: 64px; }
 .wccdeck { position: absolute; inset: 0; transform: scale(var(--ccs, 1)); transform-origin: 50% 50%; }
 .wccc { position: absolute; left: 50%; top: 50%; width: 226px; height: 332px; margin: -166px 0 0 -113px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; color: #10232E; font: inherit; transition: transform .45s cubic-bezier(.2,.8,.2,1); filter: saturate(.85) brightness(.92); }
 .wccc.on { filter: none; }
-.wpc { position: relative; height: 100%; box-sizing: border-box; padding: 10px; border: 4px solid #10232E; border-radius: 20px; box-shadow: 7px 7px 0 #10232E; overflow: hidden; color: #10232E;
-  background-color: var(--cb, #2F758B); background-image: radial-gradient(rgba(255,255,255,.16) 1.1px, transparent 1.5px); background-size: 7px 7px; }
-.wpc .ray { position: absolute; inset: -40%; z-index: 0; background: repeating-conic-gradient(from 0deg at 50% 40%, rgba(255,255,255,.13) 0 9deg, transparent 9deg 18deg); pointer-events: none; }
-.wpc > * { position: relative; z-index: 1; }
-.wpc .pct { display: flex; align-items: center; justify-content: space-between; }
-.wpc .hi8b { padding: 1px 9px 3px; background: #FFE14D; border: 2.5px solid #10232E; border-radius: 12px 4px 12px 4px; box-shadow: 2px 2px 0 #10232E; font: 400 15px/1 var(--word); transform: rotate(-6deg); }
-.wpc .pct .mono { padding: 2px 6px; background: #10232E; color: #F3EFE3; border-radius: 6px; font-size: 8.5px; font-weight: 700; letter-spacing: .6px; }
-.wpc .pic { position: relative; margin-top: 8px; height: 122px; border: 3.5px solid #10232E; border-radius: 16px / 22px; box-shadow: inset 0 0 0 3px #fff, 3px 3px 0 #10232E; overflow: hidden; display: flex; align-items: center; justify-content: center; transform: rotate(-1.5deg); background-image: radial-gradient(rgba(16,35,46,.16) 1.2px, transparent 1.6px); background-size: 7px 7px; }
-.wpc .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.wpc .pcq { display: flex; flex-direction: column; align-items: center; font: 400 64px/1 var(--big); color: #10232E; }
-.wpc .pcq small { margin-top: 4px; font: 700 9px/1 var(--mono); letter-spacing: 1px; }
-.wpc .pow { position: absolute; left: 2px; top: 120px; z-index: 3; filter: drop-shadow(2px 2px 0 #10232E); transform: rotate(-10deg); }
-.wpc .pow i { display: grid; place-items: center; width: 70px; height: 46px; background: #E0115B; color: #fff; font: 400 10.5px/1 var(--word); font-style: normal; text-shadow: 1px 1px 0 #10232E; clip-path: polygon(50% 0, 61% 22%, 86% 6%, 80% 34%, 100% 44%, 80% 58%, 92% 86%, 64% 76%, 50% 100%, 38% 76%, 10% 90%, 20% 60%, 0 48%, 20% 34%, 12% 8%, 38% 22%); }
-.wpc .lvl { position: absolute; right: 4px; top: 28px; z-index: 3; filter: drop-shadow(2px 2px 0 #10232E); transform: rotate(8deg); }
-.wpc .lvl i { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 6px; width: 54px; height: 52px; background: #FFE14D; font: 700 7px/1 var(--mono); font-style: normal; clip-path: polygon(50% 0, 63% 30%, 98% 35%, 72% 57%, 79% 91%, 50% 74%, 21% 91%, 28% 57%, 2% 35%, 37% 30%); }
-.wpc .lvl b { font: 400 17px/1 var(--big); }
-.wpc .pcb { position: absolute; right: 8px; top: 132px; z-index: 3; padding: 2px 8px; background: #F3EFE3; border: 2.5px solid #10232E; border-radius: 999px; font: 400 10px/1.3 var(--word); transform: rotate(6deg); }
-.wpc .ttl { margin-top: 10px; text-align: center; }
-.wpc .ttl span { display: inline-block; max-width: 100%; padding: 0 5px 5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 26px/1.05 var(--word); letter-spacing: .5px; color: #FFE14D;
-  -webkit-text-stroke: 1.6px #10232E; paint-order: stroke fill; text-shadow: 2px 2px 0 #10232E, 3px 3px 0 #10232E, 4px 4px 0 #E0115B; transform: rotate(-3deg) skewX(-6deg); }
-.wpc .rk { width: fit-content; margin: 2px auto 0; padding: 2px 10px; background: #F3EFE3; border: 2px solid #10232E; border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
-.wpc .pcs { margin-top: 7px; padding: 5px 7px; display: grid; gap: 3px; background: rgba(16,35,46,.82); border: 2px solid #10232E; border-radius: 10px; }
-.wpc .pcb2 { display: grid; grid-template-columns: 42px minmax(0, 1fr) 22px; align-items: center; gap: 5px; color: #F3EFE3; }
-.wpc .pcb2 .mono { font-size: 7.5px; font-weight: 700; letter-spacing: .8px; }
-.wpc .sg { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
-.wpc .sg i { height: 6px; border-radius: 1px; background: rgba(255,255,255,.18); }
-.wpc .sg i.on { background: #FFE14D; }
-.wpc .pcb2 b { font: 400 12px/1 var(--big); text-align: right; }
-.wpc .pcx { position: relative; margin-top: 5px; height: 14px; background: #F3EFE3; border: 2px solid #10232E; border-radius: 999px; overflow: hidden; }
-.wpc .pcx i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #E0115B, #FF7A9E 60%, #FFB36B); }
-.wpc .pcx span { position: relative; display: block; text-align: center; font-size: 8px; font-weight: 700; line-height: 10px; color: #10232E; }
-.wpc .pcf { margin-top: 12px; padding: 7px 6px; border-radius: 10px; background: rgba(16,35,46,.82); color: #F3EFE3; font-size: 8.5px; font-weight: 700; letter-spacing: .6px; text-align: center; }
+/* 2.43 rider card: a surf-poster collectible. The frame shows the rank (sea blue up to a sunset and a foil frame),
+   the art is a sunset with a wave, peaks or dunes for the sport, and the name sits on a surfboard. */
+.wpc { position: relative; height: 100%; box-sizing: border-box; padding: 6px; border: 3px solid #10232E; border-radius: 16px; box-shadow: 6px 6px 0 #10232E; overflow: hidden; color: #10232E; background: #4592AA; }
+.wpc.r2 { background: #2F758B; }
+.wpc.r3 { background: #1C4C63; }
+.wpc.r4 { background: linear-gradient(160deg, #FFE14D 0%, #FFB36B 55%, #FF8FA8 100%); }
+.wpc.r5 { background: linear-gradient(135deg, #DCEEF4 0%, #FFE14D 22%, #F7F5EE 40%, #CDE9F2 58%, #FFB36B 78%, #F7F5EE 100%); }
+.wpc .wpi { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 5px 6px 5px; background: #F7F5EE; border: 2px solid #10232E; border-radius: 10px; }
+.wpc .pct { display: flex; align-items: center; gap: 6px; height: 16px; }
+.wpc .hi8b { padding: 0 6px 1px; background: #FFE14D; border: 2px solid #10232E; border-radius: 9px 3px 9px 3px; font: 400 11px/1.2 var(--word); transform: rotate(-5deg); }
+.wpc .pct .mono { font-size: 7px; font-weight: 700; letter-spacing: 1.2px; }
+.wpc .pct .no { margin-left: auto; }
+.wpc .art { position: relative; flex: 1 1 auto; min-height: 96px; margin-top: 5px; border: 2.5px solid #10232E; border-radius: 50% 50% 6px 6px / 70px 70px 6px 6px; overflow: hidden; background: linear-gradient(180deg, #DCEEF4 0%, #FBE7A1 46%, #FFB36B 78%, #FF9F87 100%); }
+.wpc[data-scene="snow"] .art { background: linear-gradient(180deg, #CDE9F2 0%, #EAF5F8 55%, #FBE7A1 100%); }
+.wpc[data-scene="land"] .art { background: linear-gradient(180deg, #FBE7A1 0%, #FFD27A 50%, #FFB36B 100%); }
+.wpc .art::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 52%, rgba(255,255,255,.22) 0 7deg, transparent 7deg 14deg); }
+.wpc .sun { position: absolute; left: 50%; top: 14%; width: 138px; height: 138px; margin-left: -69px; border-radius: 50%; background: linear-gradient(180deg, #FFE14D 0%, #FFC65A 55%, #FFB36B 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 56%, transparent 56% 61%, #000 61% 70%, transparent 70% 75%, #000 75% 84%, transparent 84% 89%, #000 89%);
+  mask-image: linear-gradient(180deg, #000 0 56%, transparent 56% 61%, #000 61% 70%, transparent 70% 75%, #000 75% 84%, transparent 84% 89%, #000 89%); }
+.wpc[data-scene="snow"] .sun { background: #FFF6CC; }
+.wpc .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.wpc .fg { position: absolute; left: -1px; right: -1px; bottom: -1px; width: calc(100% + 2px); height: auto; display: block; }
+.wpc .pcq { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 18px; font: 400 58px/1 var(--big); color: #10232E; }
+.wpc .pcq small { margin-top: 3px; padding: 2px 6px; background: #F7F5EE; border: 2px solid #10232E; border-radius: 6px; font: 700 8px/1 var(--mono); letter-spacing: 1px; }
+.wpc .stk { position: absolute; right: 6px; bottom: 16px; display: flex; align-items: center; gap: 3px; padding: 2px 6px 2px 4px; background: #F7F5EE; border: 2px solid #10232E; border-radius: 999px; box-shadow: 2px 2px 0 #10232E; font: 700 7.5px/1.2 var(--mono); letter-spacing: .8px; transform: rotate(7deg); }
+.wpc .pcb { padding: 0 5px; background: #FFE14D; color: #10232E; border: 2px solid #10232E; border-radius: 4px; font: 400 8px/1.3 var(--word); letter-spacing: .4px; transform: rotate(-3deg); }
+.wpc .brd { position: relative; z-index: 2; height: 30px; margin: -13px -2px 0; display: flex; align-items: center; justify-content: center; }
+.wpc .brd svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wpc .brd span { position: relative; max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 1px; font: 400 15.5px/1.1 'Bowlby One', var(--word); letter-spacing: .4px; }
+.wpc .rl { margin-top: 3px; text-align: center; font-size: 7px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wpc .sig { margin-top: 2px; text-align: center; font: 400 11px/1.15 'Kaushan Script', 'Brush Script MT', cursive; color: #1C4C63; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wpc .heat { margin-top: 5px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.wpc .heat span { display: flex; flex-direction: column; align-items: center; padding: 3px 0 2px; background: #10232E; color: #F7F5EE; border-radius: 5px; font: 700 6.5px/1 var(--mono); letter-spacing: 1px; }
+.wpc .heat b { font: 400 19px/1.05 var(--big); color: #FFE14D; letter-spacing: .5px; }
+.wpc .xpr { margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+.wpc .xpr .rk { padding: 1px 6px; border: 2px solid #10232E; border-radius: 999px; background: #10232E; color: #FFE14D; font: 400 8px/1.3 var(--word); letter-spacing: .5px; }
+.wpc .xpr .bar { position: relative; flex: 1; height: 12px; border: 2px solid #10232E; border-radius: 999px; background: #fff; overflow: hidden; }
+.wpc .xpr .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #FFE14D, #FFB36B); }
+.wpc .xpr .bar em { position: relative; display: block; text-align: center; font: 700 7px/8px var(--mono); font-style: normal; letter-spacing: .6px; }
+.wpc .ft { margin-top: 4px; display: flex; align-items: center; justify-content: space-between; font-size: 6.5px; font-weight: 700; letter-spacing: .9px; color: #2F758B; }
+.wpc .pips { display: flex; gap: 1px; }
+.wpc .pips svg { display: block; }
+.wpc .pcf { margin-top: 6px; padding: 8px 6px; border-radius: 6px; background: #10232E; color: #F7F5EE; font-size: 8px; font-weight: 700; letter-spacing: .6px; text-align: center; }
+/* the top two ranks: a still foil sheen across the card (no animation) */
+.wpc .foil { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 13px; background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.38) 42%, rgba(255,225,77,.22) 48%, rgba(205,233,242,.3) 54%, transparent 68%); mix-blend-mode: soft-light; }
 @media (max-width: 999px) {
   .wccw0 { padding: 56px 16px 64px; }
   .wccg { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .wccst { height: 520px; }
 }
 @media (max-width: 520px) {
-  .wccst { height: 540px; }
+  .wccst { height: 600px; }
   .wccdk { top: 118px; }
   .wccs1 { font-size: 21px; left: 12px; } .wccs2 { font-size: 12px; right: 10px; top: 70px; }
   .wccbg { gap: 4px; }
@@ -3524,7 +3537,7 @@ html[data-wind] .mapend { display: none; }
 html[data-wind] .mapsec { display: block; }
 .wendg.two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) {
-  .hl16::before, .hbtn16::after, .wipin .pulse, .wpc .holo, .tvf.on .tvp { animation: none; }
+  .hl16::before, .hbtn16::after, .wipin .pulse, .tvf.on .tvp { animation: none; }
   .wicov .misreg, .wtv .misreg { text-shadow: none; }
   .wccc, .wtvscr .tvf { transition: none; }
 }
@@ -3537,7 +3550,6 @@ html .lookbox.on { background: var(--yellow); }
 
 /* 2.43 · the ride game: a cartoon stage for the cards, the points on the ride buttons, this week's quests */
 .wccst { background-color: #2F758B; background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.3px), repeating-conic-gradient(from 0deg at 50% 46%, #3C88A2 0 8deg, #2F758B 8deg 16deg); background-size: 6px 6px, 100% 100%; }
-.wccbug { position: absolute; right: 18px; bottom: 82px; z-index: 12; padding: 4px 8px; border: 2px solid #F3EFE3; border-radius: 8px; background: rgba(16,35,46,.7); color: #F3EFE3; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
 .wccr { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
 .wccr .wqrk { font-size: 26px; } .wccr .mono { font-size: 11px; font-weight: 700; }
 .wb, .c19go { position: relative; }
