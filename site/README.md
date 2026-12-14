@@ -203,6 +203,26 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.43 · Sand, ocean, sunset, and the ride game
+
+- **Colours, 60-30-10 (approved).** Sand 60 (cream paper, pale sky), ocean 30 (the blues, with a navy ink #10232E
+  instead of black), sunset 10 (pink #E0115B for actions and anything live, sun yellow for highlights and selected
+  states). Lime stays only where it is data (the good verdict, the 9-14 kt wind band); mint and purple became ocean
+  tones; the clear TV is sky instead of teal. White on the new pink passes contrast (4.8:1; the old pink was 3.6:1).
+- **The ride game.** Points come only from real rides (`hi8_rider_stats`, plus `0035_ride_game.sql`): 100 a ride,
+  +50 when you drove, +50 for a crew you started, +150 for every sport after your first, +25 for every spot after your
+  first. Ranks: Grom 0, Local 300, Charger 800, Sender 1,500, Legend 2,500. The streak is weeks in a row with a ride
+  (0035, only you see yours); SHOWS UP is rides against no-shows. Before 0035 runs, the game leaves out the streak and
+  the new-sport bonus.
+- **LEVEL UP THIS WEEK.** Under the sessions: your rank, points, streak and stats (or how the points work, for a
+  visitor), and three quests from your rides and the real forecast: keep (or start) the streak with the best ride this
+  week, try a sport you haven't ridden where it's best this week, and drive a crew that has no driver (or start one).
+- **Rider cards as a 90s Saturday-morning cartoon:** rounded TV-screen cards on a sunburst, cartoon name lettering,
+  a level star, the sport in a POW splat, rides / spots / drives as game bars and an XP bar, all from real rides.
+- **Momentum everywhere:** the points a ride earns sit on the ride buttons (the session cards, TODAY, the globe's card,
+  the quests; pink when it's a sport new to you), and the tickers, the last call and the cover say ride more, level
+  up, try something new.
+
 ## 2.42 · The Wind Issue: the approved 2.42 mockup, live
 
 - **The front page is the 2.42 mockup** (the 2.18 A cover, the Lineup Issue's sections, then the new ones), with the app's

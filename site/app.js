@@ -508,7 +508,7 @@
   }
   function issueMid() {
     var reg = { amsterdam: 'NOORD-HOLLAND' }[S.city] || regionName().toUpperCase();
-    return marquee19(['THE BEACH KNOWS FIRST', 'LIVE FROM THE SPOT', 'REAL GUSTS, NOT GUESSES', 'ASK BEFORE YOU DRIVE']) +
+    return (WIND ? '<section class="wq" id="wiQuest" aria-label="The ride game"></section>' : '') + marquee19(['THE BEACH KNOWS FIRST', 'LIVE FROM THE SPOT', 'REAL GUSTS, NOT GUESSES', 'ASK BEFORE YOU DRIVE']) +
       '<section class="ch19" id="luChan" aria-labelledby="chTitle"><div class="w19">' +
         '<div class="ch19top"><div><div class="k19 lt"><i></i>NEW · SPOT CHANNELS · LIVE FROM THE BEACH</div><h2 class="h19 lt" id="chTitle">THE SPOT,<br><span class="yl">LIVE.</span></h2>' +
         '<p class="p19 lt">Every spot has its own live channel. Riders standing on the beach post what no forecast can see: the real gusts, the shore break, parking, who\'s out. Conditions change by the minute. Here you hear it first, from someone who\'s there.</p></div>' +
@@ -522,7 +522,7 @@
           '<div class="chk" id="chCheck"></div></div></div></section>' +
       '<div class="chk19" aria-hidden="true"></div>' +
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
-      (WIND ? marquee19(['RIDE ONCE', 'KEEP THE CARD', 'DRAWN FROM ONE SELFIE', 'SWAP CARDS', 'COLLECT YOUR CREW']) + '<section class="wcc" id="luCards" aria-label="Rider cards"></section>' +
+      (WIND ? marquee19(['RIDE MORE', 'LEVEL UP', 'KEEP THE STREAK', 'TRY A NEW SPORT', 'COLLECT YOUR CREW', 'GROM TO LEGEND']) + '<section class="wcc" id="luCards" aria-label="Rider cards"></section>' +
         '<div id="wiTkB"></div><section class="wtv" id="luTV" aria-label="Hi8 TV" hidden></section><div id="wiTrips" hidden></div>'
       : '<section class="cc19" id="luCards" aria-label="Rider cards"></section>');
   }
@@ -574,7 +574,7 @@
     return '<div class="c19c"><span class="cf sm ini" style="background:' + INI_BG[(m.who || 'R').charCodeAt(0) % 4] + '">' + esc(m.who || 'R') + '</span><span class="bub"><b>' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + ' · SPOT CHAT' + (m.here ? ' · ✓ AT THE SPOT' : '') + '</b>' + esc(m.body) + '</span></div>';
   }
   var luRT = 0;
-  function luRedraw() { if (!LINEUP || luRT) return; luRT = setTimeout(function () { luRT = 0; drawSessions(); lineupCard(); drawChan(); drawCardsB(); if (WIND) windDraw(); }, 150); }
+  function luRedraw() { if (!LINEUP || luRT) return; luRT = setTimeout(function () { luRT = 0; drawSessions(); lineupCard(); drawChan(); drawCardsB(); if (WIND) { windDraw(); drawQuestW(); } }, 150); }
 
   // ---- THE LINEUP frame: the day tabs, the hour you drag, the time
   function luControls(T, cur) {
@@ -881,7 +881,7 @@
           '<span class="in19f"><small>' + (p.interested ? p.interested + ' IN' : 'BE THE FIRST') + '</small><span class="' + (mine ? 'wh' : 'lm') + '">' + (mine ? "YOU'RE IN" : "I'M IN") + '</span></span></button>';
       }).join('') + '</div></div>';
   }
-  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); drawIndoor(); if (WIND) { windDraw(); drawTripsW(); drawEndW(); } }
+  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); drawIndoor(); if (WIND) { windDraw(); drawQuestW(); drawTripsW(); drawEndW(); } }
 
   // ---------------------------------------------------------------- 2.42 · the Wind Issue
   // The approved 2.42 mockup with the app's real data wherever the mockup had examples, and every part with nothing real
@@ -960,7 +960,7 @@
     });
     return out;
   }
-  function wiBtn(act, attrs, label) { return '<button type="button" class="jn wicbtn" data-act="' + act + '"' + attrs + '>' + esc(label) + '</button>'; }
+  function wiBtn(act, attrs, label, k) { return '<button type="button" class="jn wicbtn" data-act="' + act + '"' + attrs + '>' + esc(label) + (k ? xpTag(k) : '') + '</button>'; }
   // the card beside the pin (under the globe on a phone): the 2.18 cover's card, with what's real at that spot
   function wiCard(p, i, n) {
     var k = p.sport, t = wiHour(), day = t.slice(0, 10), here = p.city === S.city && !p.soon;
@@ -979,9 +979,9 @@
       var fs = fxSpot(p.id), ws = fs ? FX.windows(fs, day, k, p.spot, fxo(k)).filter(function (w) { return day !== S.today || w.to > S.nowH + 1; }) : [], w = ws[0];
       foot = c ? going + ' GOING · ' + (c.day === S.today ? 'TODAY' : FX.dayShort(c.day)) + ' ' + hm(c.start) : w ? 'BEST ' + pad(w.from) + '–' + pad(w.to) + (windy(k) ? ' · ' + w.w + ' KT' : '') : 'NOBODY GOING YET';
       btn = c && isMine ? wiBtn('crew', ' data-code="' + esc(c.code) + '"', 'OPEN MY CREW')
-        : c && (c.max - going) > 0 && suitRank(c) < 2 ? wiBtn('going', ' data-code="' + esc(c.code) + '"', 'I\'M IN')
+        : c && (c.max - going) > 0 && suitRank(c) < 2 ? wiBtn('going', ' data-code="' + esc(c.code) + '"', 'I\'M IN', k)
         : c ? wiBtn('crew', ' data-code="' + esc(c.code) + '"', 'SEE THE CREW')
-        : w ? wiBtn('startwin', ' data-spot="' + esc(p.id) + '" data-date="' + day + '" data-from="' + w.from + '" data-to="' + w.to + '"', 'START A CREW')
+        : w ? wiBtn('startwin', ' data-sport="' + k + '" data-spot="' + esc(p.id) + '" data-date="' + day + '" data-from="' + w.from + '" data-to="' + w.to + '"', 'START A CREW', k)
         : wiBtn('spotat', ' data-spot="' + esc(p.id) + '" data-date="' + day + '"', 'THE FORECAST');
     } else if (!p.soon) {
       var ws2 = p.sp ? FX.windows(p.sp, day, k, p.spot, fxo(k)).filter(function (w) { return day !== S.today || w.to > S.nowH + 1; }) : [], w2 = ws2[0];
@@ -1007,8 +1007,8 @@
     var sub = c ? g + (g === 1 ? ' RIDER' : ' RIDERS') + ' GOING · ' + (mine ? 'YOU\'RE IN' : 'YOU\'D BE #' + (g + 1)) + (c.seats_free > 0 ? ' · ' + c.seats_free + (c.seats_free === 1 ? ' SEAT' : ' SEATS') + ' LEFT' : '')
       : 'NOBODY GOING YET · YOU\'D BE #1';
     var btn = c && mine ? '<button class="jn" data-act="crew" data-code="' + esc(c.code) + '">MY CREW</button>'
-      : c ? '<button class="jn" data-act="going" data-code="' + esc(c.code) + '">I\'M IN</button>'
-      : '<button class="jn" data-act="startwin" data-spot="' + esc(w.spot.slug) + '" data-date="' + d + '" data-from="' + w.from + '" data-to="' + w.to + '">START IT</button>';
+      : c ? '<button class="jn" data-act="going" data-code="' + esc(c.code) + '">I\'M IN' + xpTag(S.sport) + '</button>'
+      : '<button class="jn" data-act="startwin" data-spot="' + esc(w.spot.slug) + '" data-date="' + d + '" data-from="' + w.from + '" data-to="' + w.to + '">START IT' + xpTag(S.sport) + '</button>';
     var html = '<span class="witl">' + lab + '</span><span class="witm"><b>' + esc(w.spot.name.toUpperCase()) + ' ' + on + ' · <span id="wiCd">' + (started ? 'ON NOW, UNTIL ' + pad(w.to) + ':00' : 'STARTS IN ' + wiCdText()) + '</span></b><span class="mono">' + esc(sub) + '</span></span>' + btn;
     el.hidden = false;
     if (el.innerHTML !== html) el.innerHTML = html;
@@ -1086,7 +1086,7 @@
       '<div class="wicol"><div class="wih"><div class="wikick mono"><i></i><span id="wiKick">THE WIND ISSUE</span></div>' +
         '<h1 class="wih1 misreg">IT\'S ON.<br><span class="hl16">YOU IN?</span></h1>' +
         '<p class="wilede">Every day Hi8 calls the best hours at your spot, finds the riders your level who are going and gets you a seat in the car. Free.</p>' +
-        '<div class="wicta"><button type="button" class="wb hbtn16" data-act="join">JOIN THE CREW, FREE</button><span class="mono">20 seconds to sign up. No feed, no spam. Just sessions.</span></div></div>' +
+        '<div class="wicta"><button type="button" class="wb hbtn16" data-act="join">JOIN THE CREW, FREE</button><span class="mono">20 seconds to sign up. Your first ride: +100 XP. No feed, no spam.</span></div></div>' +
         '<div class="wit"><div class="witoday" id="wiToday" hidden></div>' +
         '<div class="witoch"><span>INSIDE THIS ISSUE</span><span class="mono">TAP ONE · THE WORLD TURNS</span></div><div class="witoc" id="wiToc"></div>' +
         '<div class="wikey mono">WIND KEY' + key + '</div></div></div>' +
@@ -1096,14 +1096,99 @@
       '<div class="looking" id="looking" hidden></div><button id="heroGo" data-act="goingbest" tabindex="-1"></button><button id="heroMini" tabindex="-1" hidden></button></section></div>';
   }
 
-  // ---- RIDE ONCE. KEEP THE CARD.: your card and the open cards of riders going this week, fanned like the mockup
+  // ---- RIDE MORE: the ride game (2.43). Points come only from real rides (hi8_rider_stats, 0024 + 0035): 100 a ride,
+  // +50 when you drove, +50 for a crew you started, +150 for every sport after your first, +25 for every spot after
+  // your first (so a first ride is exactly 100). Ranks by
+  // points; the streak (weeks in a row with a ride) and your sports come from 0035 and only you see them. No rides, no
+  // points: nothing here is made up, and before 0035 runs the game simply leaves out the streak and the new-sport bonus.
+  var XPR = { ride: 100, drive: 50, start: 50, sport: 150, spot: 25 };
+  var RANKS = [[0, 'GROM'], [300, 'LOCAL'], [800, 'CHARGER'], [1500, 'SENDER'], [2500, 'LEGEND']];
+  function xpOf(st) { return st ? (st.sessions || 0) * XPR.ride + (st.drives || 0) * XPR.drive + (st.started || 0) * XPR.start + Math.max(0, (st.sports || 0) - 1) * XPR.sport + Math.max(0, (st.spots || 0) - 1) * XPR.spot : 0; }
+  function rankOf(xp) {
+    var i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++;
+    var from = RANKS[i][0], to = RANKS[i + 1] ? RANKS[i + 1][0] : null;
+    return { n: i + 1, name: RANKS[i][1], next: RANKS[i + 1] ? RANKS[i + 1][1] : null, to: to, pct: to ? Math.max(3, Math.round((xp - from) * 100 / (to - from))) : 100, left: to ? to - xp : 0 };
+  }
+  function myGame() { var p = S.prof || {}, st = p.stats || null, g = p.game || null; return { st: st, g: g, xp: xpOf(st), sports: g && g.sports ? g.sports : null }; }
+  function newSport(k) { var m = myGame(); return !!(signedIn() && m.sports && m.sports.length && m.sports.indexOf(k) < 0); }
+  function xpTag(k, extra) { var n = XPR.ride + (newSport(k) ? XPR.sport : 0) + (extra || 0); return '<i class="xp' + (newSport(k) ? ' n' : '') + '" aria-hidden="true">+' + n + ' XP</i>'; }
+  function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function wiProf() { if (WIND && signedIn() && !S.profP) loadProf().then(function () { drawCardsW(); drawQuestW(); windDraw(); }); }
+  // the best window in the next 7 days for a sport where you are (the real forecast)
+  function bestWeek(k) {
+    var b = null;
+    for (var i = 0; i < 7; i++) { var d = FX.addDays(S.today, i), w = stBest(k, d); if (w && (d !== S.today || w.to > S.nowH + 1) && (!b || w.score > b.score)) b = { w: w, date: d }; }
+    return b;
+  }
+  function qBtn(k, b, label, extra) {
+    var c = upcoming(k, 7).filter(function (x) { return x.day === b.date && x.spot === b.w.spot.slug; }).sort(byFit)[0];
+    return c ? '<button type="button" class="jn pk" data-act="going" data-code="' + esc(c.code) + '">' + label + xpTag(k, extra) + '</button>'
+      : '<button type="button" class="jn pk" data-act="startwin" data-sport="' + k + '" data-spot="' + esc(b.w.spot.slug) + '" data-date="' + b.date + '" data-from="' + b.w.from + '" data-to="' + b.w.to + '">' + label + xpTag(k, extra) + '</button>';
+  }
+  function qWhere(k, b) { return b ? esc(b.w.spot.name.toUpperCase()) + ' · ' + (b.date === S.today ? 'TODAY' : FX.dayShort(b.date)) + ' ' + pad(b.w.from) + '–' + pad(b.w.to) + (windy(k) ? ' · ' + b.w.w + ' KT' : '') : ''; }
+  // this week's three quests, from your rides and the forecast
+  function wiQuests() {
+    var signed = signedIn(), m = myGame(), st = m.st, g = m.g, rides = st ? st.sessions || 0 : 0, Q = [];
+    var k0 = S.sport, b0 = bestWeek(k0), done1 = !!(g && g.this_week > 0);
+    if (signed && g && g.weeks > 0) Q.push({ t: done1 ? 'STREAK SAFE · WEEK ' + g.weeks : 'KEEP THE STREAK', d: done1 ? 'You rode this week. Next week makes it ' + (g.weeks + 1) + '.' : 'Week ' + (g.weeks + 1) + ' starts with one ride. Here\'s the best one:', p: done1 ? 1 : 0, r: '+' + XPR.ride + ' XP', k: k0, b: b0, go: 'RIDE IT', done: done1 });
+    else if (signed && rides > 0) Q.push({ t: 'START A STREAK', d: 'Ride this week and next: two weeks in a row and your streak is on.', p: done1 ? 1 : 0, r: '+' + XPR.ride + ' XP', k: k0, b: b0, go: 'RIDE IT', done: done1 });
+    else Q.push({ t: 'YOUR FIRST RIDE', d: 'Every ride is ' + XPR.ride + ' points. This is the best one this week:', p: 0, r: '+' + XPR.ride + ' XP', k: k0, b: b0, go: 'I\'M IN' });
+    // a sport you haven't ridden, wherever it's best this week
+    var here = []; HI8.spotsOf(S.city).forEach(function (s) { (s.sports || []).forEach(function (k) { if (LIVE_SPORTS.indexOf(k) >= 0 && here.indexOf(k) < 0) here.push(k); }); });
+    var fresh = here.filter(function (k) { return m.sports ? m.sports.indexOf(k) < 0 : k !== S.sport; }), bk = null, bb = null;
+    fresh.forEach(function (k) { var b = bestWeek(k); if (b && (!bb || b.w.score > bb.w.score)) { bk = k; bb = b; } });
+    if (!bk && fresh.length) bk = fresh[0];
+    if (bk) Q.push({ t: 'TRY ' + sname(bk), d: (m.sports && m.sports.length ? 'A sport you haven\'t ridden yet, at its best this week. A new sport earns ' + XPR.sport + ' bonus points.' : 'Every sport after your first earns ' + XPR.sport + ' bonus points. This one is at its best this week:') + (bb ? '' : ' No good day yet: it shows here as soon as there is one.'), p: 0, r: '+' + (XPR.ride + (newSport(bk) ? XPR.sport : 0)) + ' XP', k: bk, b: bb, go: 'TRY IT', fresh: true });
+    // the car: drive a crew that has no driver yet, or start one
+    var noCar = upcoming(k0, 7).filter(function (c) { return !c.drivers && c.going > 0 && mineCodes().indexOf(c.code) < 0; })[0];
+    if (!signed) Q.push({ t: 'GET ON THE CARDS', d: 'One selfie, drawn as a cartoon, and riders see who\'s coming. Your rider card levels up with every ride.', p: 0, r: 'YOUR CARD', act: '<button type="button" class="jn pk" data-act="mycard">MAKE MY CARD</button>' });
+    else if (noCar) Q.push({ t: 'FILL THE CAR', d: 'The ' + (noCar.spot_name || '') + ' crew ' + dayRel(noCar.day).toLowerCase() + ' has no driver yet. Drive and split the fuel.', p: 0, r: '+' + (XPR.ride + XPR.drive) + ' XP', act: '<button type="button" class="jn pk" data-act="crew" data-code="' + esc(noCar.code) + '">I\'LL DRIVE</button>' });
+    else Q.push({ t: 'START A CREW', d: 'Pick the day, we bring the riders. Captains earn ' + XPR.start + ' bonus points.', p: 0, r: '+' + (XPR.ride + XPR.start) + ' XP', k: k0, b: b0, go: 'START IT', start: true });
+    return Q;
+  }
+  function drawQuestW() {
+    var el = $('#wiQuest'); if (!el) return;
+    wiProf();
+    var signed = signedIn(), m = myGame(), st = m.st, g = m.g, rk = rankOf(m.xp), pl = myPlate();
+    var hud;
+    if (signed && st) {
+      var shows = (st.sessions || 0) + (st.no_shows || 0) ? Math.round((st.sessions || 0) * 100 / ((st.sessions || 0) + (st.no_shows || 0))) + '%' : 'NEW';
+      var tile = function (n, l) { return '<span><b>' + n + '</b><span class="mono">' + l + '</span></span>'; };
+      hud = '<div class="mono wqhh"><span>PLAYER' + (pl ? ' · Nº ' + pad3(pl) : '') + '</span><span>SEASON 01</span></div><div class="wqhb">' +
+        '<div class="wqr"><span class="wqlv"><b>' + rk.n + '</b>LVL</span><span><span class="wqrk">' + rk.name + '</span><span class="mono">' + fmtN(m.xp) + ' XP' + (rk.next ? ' · ' + fmtN(rk.left) + ' TO ' + rk.next : ' · TOP RANK') + '</span></span></div>' +
+        '<div class="wqx" role="img" aria-label="' + rk.pct + '% of the way to the next rank"><i style="width:' + rk.pct + '%"></i></div>' +
+        '<div class="wqt">' + tile(st.sessions || 0, 'RIDES') + tile(st.sports || (g && g.sports ? g.sports.length : 0), 'SPORTS') + tile(st.spots || 0, 'SPOTS') + tile(st.drives || 0, 'DRIVES') +
+        (g ? tile(g.weeks || 0, (g.weeks === 1 ? 'WEEK' : 'WEEKS') + ' STREAK') : '') + tile(shows, 'SHOWS UP') + '</div></div>';
+    } else {
+      var rule = function (a, b) { return '<li><b>' + a + '</b><span>' + b + '</span></li>'; };
+      hud = '<div class="mono wqhh"><span>HOW YOU LEVEL UP</span><span>SEASON 01</span></div><div class="wqhb"><ul class="wqrl">' +
+        rule('+' + XPR.ride, 'every ride you show up for') + rule('+' + XPR.sport, 'every new sport after your first') + rule('+' + XPR.drive, 'every time you drive the crew') + rule('+' + XPR.start, 'every crew you start') + rule('+' + XPR.spot, 'every new spot after your first') + '</ul>' +
+        '<div class="wqrr">' + RANKS.map(function (r, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '><b>' + r[1] + '</b><span class="mono">' + fmtN(r[0]) + '</span></span>'; }).join('') + '</div>' +
+        (signed ? '' : '<button type="button" class="wb pk hbtn16" data-act="join">JOIN AND START AT GROM</button>') + '</div>';
+    }
+    var Q = wiQuests();
+    var cards = Q.map(function (q, i) {
+      var act = q.act || (q.b ? qBtn(q.k, q.b, q.go, q.start ? XPR.start : 0) : q.fresh ? '<button type="button" class="jn" data-act="sport" data-sport="' + q.k + '">SEE ' + esc(sname(q.k)) + '</button>' : '');
+      return '<article class="wqq' + (q.done ? ' done' : '') + (q.fresh ? ' fresh' : '') + '"><div class="wqqh"><span class="mono">QUEST ' + (i + 1) + '</span><span class="wqrw">' + esc(q.r) + '</span></div>' +
+        '<h3>' + esc(q.t) + '</h3><p>' + esc(q.d) + '</p>' + (q.b ? '<div class="mono wqw">' + qWhere(q.k, q.b) + '</div>' : '') +
+        '<div class="wqf"><span class="wqp" role="img" aria-label="' + (q.done ? 'Done' : 'Not done yet') + '"><i style="width:' + (q.done ? 100 : 0) + '%"></i></span><span class="mono">' + (q.done ? 'DONE ✓' : (q.p || 0) + '/1') + '</span>' +
+        (q.done ? '' : act) + '</div></article>';
+    }).join('');
+    var html = '<div class="wqw0"><div class="wqg"><div><div class="k19"><i></i>THE RIDE GAME · SEASON 01</div><h2 class="wch2">LEVEL UP<br><span class="hlg">THIS WEEK.</span></h2>' +
+      '<p class="wcp">Every ride earns points. Drive, start a crew or try a sport you\'ve never done and you earn more. Keep riding week after week and your streak grows. It\'s a game you play outside.</p>' +
+      '<div class="wqh">' + hud + '</div></div><div class="wqqs">' + cards + '</div></div></div>';
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  // ---- RIDE ONCE. KEEP THE CARD.: rider cards drawn like a 90s Saturday-morning cartoon, a character select. Your card
+  // and the public cards of riders going this week; the level, rank and bars come from their real rides.
   var CC_BG = ['#2F758B', '#1C4C63', '#3B7FA0', '#24566E', '#2F4FA0'], CC_PIC = ['#FFE14D', '#CDE9F2', '#F3EFE3', '#FFC9DA', '#FFFFFF'];
   var CC_LV = { rookie: 'LEARNING', regular: 'INDEPENDENT', ripper: 'RIPPER' };
   function wiDeck() {
-    var me = HI8.mine || {}, nx = myNext(), made = !!S.avatar, pl = myPlate(), st = me.stats || (S.prof && S.prof.stats) || null;
-    var mineCard = { me: true, made: made, img: made ? HI8.avatarUrl(S.avatar) : null, name: made || signedIn() ? String(me.name || me.first_name || 'YOU').toUpperCase() : 'YOUR CARTOON', plate: pl,
+    var me = HI8.mine || {}, nx = myNext(), made = !!S.avatar, pl = myPlate(), st = (S.prof && S.prof.stats) || me.stats || null;
+    var mineCard = { me: true, made: made, img: made ? HI8.avatarUrl(S.avatar) : null, name: made || signedIn() ? String(me.name || me.first_name || HI8.me().first_name || HI8.me().name || 'YOU').toUpperCase() : 'PLAYER 1', plate: pl,
       sport: nx ? nx.sport : S.sport, lv: CC_LV[lvSet(nx ? nx.sport : S.sport)] || '', stats: made ? st : null,
-      foot: nx ? 'NEXT RIDE · ' + String((HI8.spot(nx.spot) || {}).name || nx.spot_name || '').toUpperCase() + ' · ' + dayRel(nx.day) : made ? 'YOUR RIDER CARD' : 'DRAWN FROM ONE SELFIE', nx: nx };
+      foot: nx ? 'NEXT RIDE · ' + String((HI8.spot(nx.spot) || {}).name || nx.spot_name || '').toUpperCase() + ' · ' + dayRel(nx.day) : made ? 'YOUR RIDER CARD' : 'INSERT SELFIE TO PLAY', nx: nx };
     var others = wiOpenCards().sort(function (a, b) { return (b.k.together || 0) - (a.k.together || 0); }).slice(0, 4).map(function (x) {
       var k = x.k, c = x.c;
       return { k: k, c: c, img: HI8.avatarUrl(k.avatar), name: String(k.name || k.initials || 'RIDER').toUpperCase(), plate: k.plate, sport: c ? c.sport : null, lv: CC_LV[k.level] || 'RIDER', stats: k.stats || null, host: k.host,
@@ -1111,15 +1196,18 @@
     });
     return [mineCard].concat(others);
   }
+  function segs(v, max) { var n = v > 0 ? Math.max(1, Math.min(10, Math.round(v * 10 / max))) : 0, h = ''; for (var i = 0; i < 10; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return h; }
   function wiCardFace(x, i) {
-    var stats = x.stats ? '<div class="pcs"><span><b>' + (x.stats.sessions || 0) + '</b><span class="mono">RIDES</span></span><span><b>' + (x.stats.spots || 0) + '</b><span class="mono">SPOTS</span></span><span><b>' + (x.stats.drives || 0) + '</b><span class="mono">DRIVES</span></span></div>' : '';
-    var badge = x.host ? 'CAPTAIN' : x.stats && x.stats.sessions === 0 && !x.me ? 'FIRST RIDE!' : '';
-    return '<div class="wpc" style="background:' + CC_BG[i % 5] + '"><span class="chk" aria-hidden="true"></span>' +
-      '<div class="pct"><span class="r8" aria-label="Hi8"><i style="background:#FFFFFF;transform:rotate(-6deg)">H</i><i style="background:#FFE14D;transform:rotate(4deg)">I</i><i style="background:#E0115B;color:#FFFFFF;transform:rotate(-3deg)">8</i></span><span class="mono">Nº ' + (x.plate ? pad3(x.plate) : '???') + '</span></div>' +
-      '<div class="pic" style="background-color:' + CC_PIC[i % 5] + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?</span>') + (x.sport ? '<span class="stk">' + esc(sname(x.sport)) + '</span>' : '') + '</div>' +
-      (badge ? '<span class="pcb">' + badge + '</span>' : '') +
-      '<div class="nm"><span>' + esc(x.name) + '</span>' + (x.lv ? '<i>' + esc(x.lv) + '</i>' : '') + '</div>' + stats +
-      '<div class="pcf mono">' + esc(x.foot) + '</div><span class="holo" aria-hidden="true"></span></div>';
+    var st = x.stats, xp = xpOf(st), rk = rankOf(xp);
+    var bar = function (l, v, max) { return '<div class="pcb2"><span class="mono">' + l + '</span><span class="sg">' + segs(v, max) + '</span><b>' + v + '</b></div>'; };
+    var stats = st ? '<div class="pcs">' + bar('RIDES', st.sessions || 0, 30) + bar('SPOTS', st.spots || 0, 10) + bar('DRIVES', st.drives || 0, 10) + '</div>' +
+      '<div class="pcx"><i style="width:' + rk.pct + '%"></i><span class="mono">' + fmtN(xp) + ' XP</span></div>' : '<div class="pcf mono">' + esc(x.foot) + '</div>';
+    var badge = x.host ? 'CAPTAIN' : st && st.sessions === 0 && !x.me ? 'FIRST RIDE!' : '';
+    return '<div class="wpc" style="--cb:' + CC_BG[i % 5] + '"><span class="ray" aria-hidden="true"></span>' +
+      '<div class="pct"><span class="hi8b" aria-label="Hi8">Hi8</span><span class="mono">CH 8 · Nº ' + (x.plate ? pad3(x.plate) : '???') + '</span></div>' +
+      '<div class="pic" style="background-color:' + CC_PIC[i % 5] + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?<small>INSERT SELFIE</small></span>') + '</div>' +
+      (x.sport ? '<span class="pow"><i>' + esc(sname(x.sport)) + '</i></span>' : '') + (st ? '<span class="lvl"><i><b>' + rk.n + '</b>LVL</i></span>' : '') + (badge ? '<span class="pcb">' + badge + '</span>' : '') +
+      '<div class="ttl"><span>' + esc(x.name) + '</span></div><div class="rk mono">' + (st ? rk.name : x.me && !x.made ? 'PRESS START' : esc(x.lv || 'RIDER')) + '</div>' + stats + '</div>';
   }
   function wiDeckPos() {
     var el = $('#wccDeck'); if (!el) return;
@@ -1133,35 +1221,37 @@
     var w = el.parentNode.clientWidth; el.style.setProperty('--ccs', Math.min(1, Math.max(.6, (w - 20) / 560)).toFixed(3));
   }
   function wiDetail(D) {
-    var x = D[WI.cc.sel] || D[0], body, acts;
+    var x = D[WI.cc.sel] || D[0], body, acts, st = x.stats, rk = rankOf(xpOf(st));
+    var rank = st ? '<div class="wccr"><span class="wqlv"><b>' + rk.n + '</b>LVL</span><span class="wqrk">' + rk.name + '</span><span class="mono">' + fmtN(xpOf(st)) + ' XP</span></div>' : '';
     if (x.me) {
-      body = '<div class="wccn">' + esc(x.name) + '</div><div class="mono wccw"><b>' + (x.made ? 'YOUR CARTOON IS ON YOUR CARD' : signedIn() ? 'ADD YOUR CARTOON' : 'MAKE IT IN A MINUTE') + '</b><br>' +
-        (x.nx ? 'Next ride: ' + esc(dayRel(x.nx.day)) + ' · ' + esc((HI8.spot(x.nx.spot) || {}).name || x.nx.spot_name || '') + ' ' + esc(hm(x.nx.start)) : signedIn() ? 'No ride booked yet.' : 'A selfie, drawn as a cartoon. You choose who sees it.') + '</div>';
-      acts = '<button type="button" class="wb pk" data-act="mycard">' + (x.made ? 'EDIT MY CARD' : 'MAKE MY RIDER CARD') + '</button>' + (signedIn() ? '<button type="button" class="wb" data-act="me">MY CREWS</button>' : '');
+      body = '<div class="wccn">' + esc(x.name) + '</div>' + rank + '<div class="mono wccw"><b>' + (x.made ? 'YOUR CARD LEVELS UP WITH EVERY RIDE' : 'INSERT SELFIE TO PLAY') + '</b><br>' +
+        (x.nx ? 'Next ride: ' + esc(dayRel(x.nx.day)) + ' · ' + esc((HI8.spot(x.nx.spot) || {}).name || x.nx.spot_name || '') + ' ' + esc(hm(x.nx.start)) : x.made ? 'No ride booked yet: your quests are waiting.' : 'One selfie, drawn as a cartoon. You choose who sees it.') + '</div>';
+      acts = '<button type="button" class="wb pk" data-act="mycard">' + (x.made ? 'EDIT MY CARD' : 'MAKE MY RIDER CARD') + '</button>' + (signedIn() ? '<button type="button" class="wb" data-act="isnav" data-to="wiQuest">MY QUESTS</button>' : '');
     } else {
-      body = '<div class="wccn">' + esc(x.name) + '</div><div class="mono wccw"><b>' + esc(x.k.together ? 'RODE WITH YOU ' + x.k.together + (x.k.together === 1 ? ' TIME' : ' TIMES') : x.host ? 'CAPTAIN' : 'GOING THIS WEEK') + '</b><br>' +
+      body = '<div class="wccn">' + esc(x.name) + '</div>' + rank + '<div class="mono wccw"><b>' + esc(x.k.together ? 'RODE WITH YOU ' + x.k.together + (x.k.together === 1 ? ' TIME' : ' TIMES') : x.host ? 'CAPTAIN OF THIS CREW' : 'GOING THIS WEEK') + '</b><br>' +
         (x.c ? 'Next ride: ' + esc(dayRel(x.c.day)) + ' · ' + esc(x.c.spot_name || (HI8.spot(x.c.spot) || {}).name || '') + ' ' + esc(hm(x.c.start)) : '') + '</div>';
-      acts = x.c ? '<button type="button" class="wb pk" data-act="crew" data-code="' + esc(x.c.code) + '">' + (x.k.together ? 'RIDE AGAIN' : 'JOIN THEIR CREW') + '</button>' : '';
+      acts = x.c ? '<button type="button" class="wb pk" data-act="crew" data-code="' + esc(x.c.code) + '">' + (x.k.together ? 'RIDE AGAIN' : 'RIDE WITH ' + esc(x.name)) + xpTag(x.c.sport) + '</button>' : '';
     }
     var mates = signedIn() ? wiOpenCards().filter(function (y) { return y.k.together; }).slice(0, 8) : [];
-    var binder = mates.length ? '<div class="wccb"><div class="mono wccbh"><span>YOUR BINDER · ' + mates.length + ' OF 8</span><span>' + (mates.length < 8 ? (8 - mates.length) + ' MORE TO A FULL PAGE' : 'PAGE FULL') + '</span></div><div class="wccbg">' +
+    var binder = mates.length ? '<div class="wccb"><div class="mono wccbh"><span>YOUR CREW COLLECTION · ' + mates.length + ' OF 8</span><span>' + (mates.length < 8 ? (8 - mates.length) + ' MORE TO A FULL PAGE' : 'PAGE FULL') + '</span></div><div class="wccbg">' +
       mates.map(function (y) { return '<span class="wccbt"><span style="background-image:url(\'' + esc(HI8.avatarUrl(y.k.avatar)) + '\')"></span><span class="mono">' + esc(String(y.k.name || y.k.initials || '').toUpperCase()) + '</span></span>'; }).join('') +
       new Array(8 - mates.length + 1).join('<span class="wccbt e"><span>?</span><span class="mono">NEXT</span></span>') + '</div></div>' : '';
-    return '<div class="mono wcch"><span>RIDER CARD</span><span>' + esc([x.lv, x.plate ? '#' + pad3(x.plate) : ''].filter(Boolean).join(' · ') || 'NEW') + '</span></div><div class="wccdb">' + body + '</div>' +
+    return '<div class="mono wcch"><span>' + (x.me ? 'PLAYER 1' : 'RIDER SELECT') + '</span><span>' + esc([x.lv, x.plate ? 'Nº ' + pad3(x.plate) : ''].filter(Boolean).join(' · ') || 'NEW') + '</span></div><div class="wccdb">' + body + '</div>' +
       (acts ? '<div class="wcca">' + acts + '</div>' : '') + binder;
   }
   function drawCardsW() {
     var el = $('#luCards'); if (!el) return;
+    wiProf();
     var D = wiDeck(); if (WI.cc.sel >= D.length) WI.cc.sel = 0;
     if (!WI.cc.touched && !WI.cc.dealt && D.length > 1) { WI.cc.dealt = true; if (!D[0].made) WI.cc.sel = 1; }   // a rider's real card in front until you make yours
-    var deck = D.map(function (x, i) { return '<button type="button" class="wccc" data-act="wicc" data-i="' + i + '" aria-label="' + esc(x.name + (x.sport ? ', ' + sname(x.sport) : '') + (x.lv ? ', ' + x.lv : '')) + '">' + wiCardFace(x, i) + '</button>'; }).join('');
+    var deck = D.map(function (x, i) { return '<button type="button" class="wccc" data-act="wicc" data-i="' + i + '" aria-label="' + esc(x.name + (x.sport ? ', ' + sname(x.sport) : '') + (x.stats ? ', level ' + rankOf(xpOf(x.stats)).n : '')) + '">' + wiCardFace(x, i) + '</button>'; }).join('');
     var key = JSON.stringify([D.map(function (x) { return [x.name, x.img, x.plate, x.foot, x.lv, x.sport, x.stats]; })]);
     if (WI.cc.key !== key) {
       WI.cc.key = key; WI.cc.n = D.length;
       el.innerHTML = '<div class="wccw0"><div class="wccg"><div><div class="k19"><i></i>RIDER CARDS · SERIES 01</div><h2 class="wch2">RIDE ONCE.<br><span class="hlg">KEEP THE CARD.</span></h2>' +
-        '<p class="wcp">One selfie and you\'re drawn into the Hi8 world. See who\'s going before you say yes. Ride together and you swap cards. Every session fills your binder.</p><div class="wccd" id="wccD"></div></div>' +
-        '<div class="wccst"><div class="wccfl" aria-hidden="true"></div><div class="wccft mono" aria-hidden="true"><span>HI8 CREW CARDS · SERIES 01</span><span>WINTER 26/27</span></div>' +
-        '<span class="wccs1">Drawn from one selfie</span><span class="wccs2">SWAP CARDS AFTER EVERY RIDE.</span><div class="wccdk"><div class="wccdeck" id="wccDeck" role="group" aria-label="Rider cards">' + deck + '</div></div></div></div></div>';
+        '<p class="wcp">One selfie and you\'re a cartoon in the Hi8 world. Every ride adds to your card: your rides, your spots, your level. See who\'s going before you say yes, and collect the crew you ride with.</p><div class="wccd" id="wccD"></div></div>' +
+        '<div class="wccst"><div class="wccfl" aria-hidden="true"></div><div class="wccft mono" aria-hidden="true"><span>HI8 RIDER CARDS · SERIES 01</span><span>WINTER 26/27</span></div>' +
+        '<span class="wccbug mono" aria-hidden="true">Hi8 · CH 8</span><span class="wccs1">Drawn from one selfie</span><span class="wccs2">EVERY RIDE LEVELS YOU UP.</span><div class="wccdk"><div class="wccdeck" id="wccDeck" role="group" aria-label="Rider cards">' + deck + '</div></div></div></div></div>';
     }
     var d = $('#wccD'), dh = wiDetail(D); if (d && d.innerHTML !== dh) d.innerHTML = dh;
     wiDeckPos();
@@ -1272,13 +1362,14 @@
   function windEnd() {
     var perk = function (t, d) { return '<div class="wpk"><span>✓</span><span><b>' + t + '</b><span>' + d + '</span></span></div>'; };
     return '<section class="wend" id="end-sec" aria-label="Join"><div class="chk19" aria-hidden="true"></div><div class="wendw">' +
-      '<div class="wendh"><div><div class="k19 lt"><i></i>JOIN FREE · ABOUT 20 SECONDS</div><h2 class="wendt">SEE YOU<br><span>OUT THERE.</span></h2></div>' +
+      '<div class="wendh"><div><div class="k19 lt"><i></i>JOIN FREE · START AT GROM</div><h2 class="wendt">SEE YOU<br><span>OUT THERE.</span></h2></div>' +
       '<div class="wsts"><span class="wst y">LESS SCROLLING. MORE GOING.</span><span class="wst p scr19">Be in the session, not in the story.</span></div></div>' +
       '<div class="wendg"><div class="wbox" id="wiJoin"></div><div class="wbox" id="wiCall" hidden></div>' +
       '<div class="wbox"><div class="mono wbh"><span>WHAT YOU GET</span><span>€0,00</span></div><div class="wpks">' +
         perk('THE CALL', 'When and where it\'s good, before you check a forecast.') + perk('A CREW YOUR LEVEL', 'Riders like you, going the same day.') +
-        perk('A SEAT IN THE CAR', 'Lifts sorted, the fuel split.') + perk('YOUR RIDER CARD', 'Drawn from one selfie. Swap it after the ride.') + '</div></div></div></div>' +
-      marquee19(['LESS SCROLLING', 'MORE GOING', 'FILL THE CAR', 'ASK THE BEACH', 'SWAP CARDS', 'SEE YOU OUT THERE']) + '</section>';
+        perk('A SEAT IN THE CAR', 'Lifts sorted, the fuel split.') + perk('YOUR RIDER CARD', 'Drawn from one selfie. It levels up with every ride.') +
+        perk('A GAME YOU PLAY OUTSIDE', 'Points for every ride, bonus points for every new sport you try. Grom to Legend.') + '</div></div></div></div>' +
+      marquee19(['LESS SCROLLING', 'MORE GOING', 'RIDE MORE', 'LEVEL UP', 'TRY SOMETHING NEW', 'FILL THE CAR', 'SEE YOU OUT THERE']) + '</section>';
   }
   function drawEndW() {
     var j = $('#wiJoin'); if (!j) return;
@@ -2914,7 +3005,7 @@
       '<div class="c19r"><span>' + esc(when) + ' <b>' + esc(cond) + '</b></span>' + (vd ? '<span class="vd19 t-' + tone + '">' + esc(vd) + '</span>' : '') + '</div>' + cx +
       '<div class="c19g"><span class="cfs">' + faces19(c, 3) + (a.mine ? '' : you19()) + '</span><span>' + esc(gl) + '</span></div>' +
       (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + feedLine(slug) + (!c && !a.quiet ? ifGoes(k, a.date) : '') +
-      '<div class="c19f"><span>' + esc(seat) + '</span><button class="c19go" ' + attrs + '>' + esc(btn) + '</button></div></article>';
+      '<div class="c19f"><span>' + esc(seat) + '</span><button class="c19go" ' + attrs + '>' + esc(btn) + (WIND && /^(I'M IN|START A CREW|MAKE IT GO)$/.test(btn) ? xpTag(k) : '') + '</button></div></article>';
   }
   // the last card: nothing fits
   function adEnd() {
