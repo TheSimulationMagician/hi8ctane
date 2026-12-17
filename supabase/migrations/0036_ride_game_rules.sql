@@ -14,6 +14,9 @@
 --      points) until then. Set it when you add a trip, e.g. update plans set first_call_until = now() + interval
 --      '48 hours' where slug = '…'.
 --    Captain applications (Charger and up) and the Legend perks are on the website; they need nothing stored.
+-- 4. Page views. The front page is five pages now (RIDE, SPOTS, CREW, TRIPS, TV): hi8_track takes 'page', with the
+--    page's name, so we can see which ones riders use. Anonymous like every other event (a random id per browser),
+--    and off with the 'metrics' setting.
 -- The website works the same before this runs: no late cancels, no LOCALS switch, no first call.
 
 -- 1. who left, and when ----------------------------------------------------------------------------------------------
@@ -168,6 +171,18 @@ begin
       '  if p.first_call_until > now() and public.hi8_rider_xp(em) < 1500 then   -- 0036: first call' || chr(10) ||
       '    raise exception ''first_call'' using errcode = ''22023'', hint = ''First call: Senders (1,500 points) get this trip first. It opens to everyone soon.'';' || chr(10) ||
       '  end if;');
+  end if;
+end $$;
+
+-- 4. page views --------------------------------------------------------------------------------------------------------
+do $$
+declare d text;
+begin
+  select pg_get_constraintdef(oid) into d from pg_constraint where conrelid = 'public.events'::regclass and conname = 'events_name_check';
+  if d is not null and position('''page''' in d) = 0 then
+    if (length(d) - length(replace(d, '])', ''))) / 2 <> 1 then raise exception 'events_name_check changed shape: page not added'; end if;
+    alter table public.events drop constraint events_name_check;
+    execute 'alter table public.events add constraint events_name_check ' || replace(d, '])', ', ''page''::text])');
   end if;
 end $$;
 

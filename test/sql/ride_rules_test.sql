@@ -99,4 +99,14 @@ do $$ begin
   if not has_function_privilege('anon', 'public.hi8_crew_locals(uuid, text, boolean)', 'execute') then raise exception 'anon cannot call hi8_crew_locals'; end if;
   raise notice 'ride rules: access checks passed';
 end $$;
+
+-- page views: the five pages are counted like any other event (anonymous), and an unknown event is still dropped
+do $$ begin
+  perform set_config('request.headers', '{"x-forwarded-for": "10.9.9.9"}', true);
+  perform public.hi8_track('page', 'pagetest01', null, null, 'spots');
+  perform public.hi8_track('pagez', 'pagetest01', null, null, 'spots');
+  if (select count(*) from public.events where anon = 'pagetest01') <> 1 then raise exception 'page views: expected exactly 1 row'; end if;
+  if not exists (select 1 from public.events where anon = 'pagetest01' and name = 'page' and extra = 'spots') then raise exception 'page view not stored'; end if;
+  raise notice 'page views: 2 checks passed';
+end $$;
 rollback;

@@ -545,7 +545,7 @@
       if (!S.view) document.title = 'Hi8ctane · ' + { ride: 'ride together', spots: 'Spots', crew: 'Crew', trips: 'Trips', tv: 'TV' }[p];
       // what was drawn while it was hidden gets its size again: the map, the deck of cards, the TV
       setTimeout(function () { window.dispatchEvent(new Event('resize')); if (p === 'spots') fitMap(); if (p === 'crew') { drawCardsW(); wiDeckPos(); } }, 40);
-      if (was) track('page', null, p);
+      track('page', null, p);   // which pages riders use (0036 counts 'page'; anonymous, like every count)
     }
   }
   // a jump to something on another page opens that page first
