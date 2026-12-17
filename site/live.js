@@ -309,7 +309,7 @@
           SP.forEach(function (x) { fl['is_' + x] = x === c.sport; });
           shown.push(Object.assign({ spot: c.spot_name.toUpperCase(), when: dayN(c.day) + ' ' + c.start + ' · ' + c.going + ' GOING', hasSeat: st.mode === 'seat' && c.seats_free > 0,
             seat: hubObj && spot ? 'Seat about ' + H.fuelEach(hubObj, spot, 4) + ' each' : '', fit: fit, min: min == null ? '–' : String(min),
-            fs: "padding:1px 6px;border:2px solid #111111;font-family:'Archivo Black',sans-serif;font-size:10px;white-space:nowrap;background:" + (fit === 'YOUR LEVEL' ? '#C8FF3D' : '#FFE14D') + ';color:#111111' }, fl));
+            fs: "padding:1px 6px;border:2px solid #111111;font-family:'Archivo Black',sans-serif;font-size:10px;white-space:nowrap;background:" + (fit === 'YOUR LEVEL' ? '#C8FF3D' : '#FFA15A') + ';color:#111111' }, fl));
         });
         v.ms = shown;
         v.mN = shown.length + (shown.length === 1 ? ' CREW' : ' CREWS');
@@ -544,7 +544,7 @@
     s = h.r < 30 && (h.mm || 0) < 0.2 ? 8 : h.r < 60 ? 5 : 2; if (h.wet) s -= 2; return clamp(s);
   }
   var LBL = function (s) { return s >= 9 ? 'EPIC' : s >= 6 ? 'GOOD' : s >= 4 ? 'OK' : 'NO GO'; };
-  var WVC = { EPIC: ['#FF2D78', '#FFFFFF'], GOOD: ['#C8FF3D', '#111111'], OK: ['#FFE14D', '#111111'], 'NO GO': ['#E7E2D4', '#4A4538'] };
+  var WVC = { EPIC: ['#FF2D78', '#FFFFFF'], GOOD: ['#C8FF3D', '#111111'], OK: ['#FFA15A', '#111111'], 'NO GO': ['#E7E2D4', '#4A4538'] };
   var WDAY = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
   // the best two days for a city this week, from the real forecast, in the city page's "this week" format
   function cityWeek(city) {

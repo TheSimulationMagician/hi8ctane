@@ -98,7 +98,7 @@
       shadow: '#47402A', hi: '#FFFFFF', accent: '#5E5236', hsx: 0.55
     } : {
       land: '#123A63', water: '#0A1F3A', shallow: '#7FB8E8', foam: '#E6F4FF', wood: '#17426F', grass: '#14406C', farm: '#133C66', sand: '#1C4A78', wet: '#123E6A', rock: '#1E4C7C',
-      town: '#16426E', park: '#164270', road: 'rgba(255,225,77,.55)', minor: 'rgba(156,203,242,.28)', bldg: '#2A5D90', border: '#FFE14D', label: '#E6F4FF', halo: '#0A1F3A',
+      town: '#16426E', park: '#164270', road: 'rgba(255, 161, 90,.55)', minor: 'rgba(156,203,242,.28)', bldg: '#2A5D90', border: '#FFA15A', label: '#E6F4FF', halo: '#0A1F3A',
       shadow: '#04101F', hi: '#9CCBF2', accent: '#2A5D90', hsx: 0.9
     };
     var src = {

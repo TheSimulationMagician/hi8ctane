@@ -157,7 +157,7 @@
     var o = orient(G.v.lon, G.v.lat);
     // the sunset behind, the hard shadow
     var sx = cx - R * .62, sy = cy - R * .58, sg = c.createLinearGradient(0, sy - R * .55, 0, sy + R * .55);
-    sg.addColorStop(0, '#FFD27A'); sg.addColorStop(.5, '#F7953F'); sg.addColorStop(1, '#EC6F37');
+    sg.addColorStop(0, '#FFC08A'); sg.addColorStop(.5, '#F7953F'); sg.addColorStop(1, '#EC6F37');
     c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, R * .55, 0, TAU); c.fill();
     c.fillStyle = '#111111'; c.beginPath(); c.arc(cx + 12, cy + 12, R, 0, TAU); c.fill();
     // the sea

@@ -34,7 +34,7 @@
   "n": 3,
   "rim": "#1C4C63",
   "face": "#10232E",
-  "chev": "#FFE14D",
+  "chev": "#FFA15A",
   "chevMetal": 0,
   "faceMetal": 0.3,
   "rough": 0.22,
@@ -69,29 +69,5 @@
   "iri": 0.85,
   "yaw": -0.45,
   "pitch": 0.25
- },
- {
-  "out": "eight.png",
-  "size": 1024,
-  "scene": 1,
-  "rim": "#E8EEF0",
-  "face": "#FFE14D",
-  "faceMetal": 0,
-  "rough": 0.08,
-  "yaw": -0.42,
-  "pitch": 0.14
- },
- {
-  "out": "coin.png",
-  "size": 384,
-  "scene": 2,
-  "rim": "#FFC65A",
-  "face": "#FFE14D",
-  "chev": "#FFE14D",
-  "faceMetal": 1,
-  "chevMetal": 1,
-  "rough": 0.16,
-  "yaw": -0.5,
-  "pitch": 0.2
  }
 ]

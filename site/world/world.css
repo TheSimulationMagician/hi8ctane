@@ -9,16 +9,16 @@
 @font-face { font-family: 'Permanent Marker'; src: url(../fonts/PermanentMarker-E.woff) format('woff'); font-display: swap; }
 
 :root {
-  --ink: #10232E; --cream: #F3EFE3; --lime: #FFE14D; --pink: #E0115B; --yellow: #FFE14D; --mint: #CDE9F2; --orange: #FF8A3D; --sky: #7ED3E8;
+  --ink: #10232E; --cream: #F3EFE3; --lime: #FFA15A; --pink: #E0115B; --yellow: #FFA15A; --mint: #CDE9F2; --orange: #FF8A3D; --sky: #7ED3E8;
   --mono: 'Space Mono', ui-monospace, Menlo, monospace; --big: 'Anton', Impact, 'Arial Narrow', sans-serif; --word: 'Archivo Black', 'Arial Black', sans-serif;
   /* the look: daylight */
-  --bar: #10232E; --barInk: #F3EFE3; --chip: #F3EFE3; --chipInk: #10232E; --chipOn: #10232E; --chipOnInk: #FFE14D;
-  --card: #10232E; --cardInk: #F3EFE3; --sub: #B9B4A6; --accent: #FFE14D; --shadow: #E0115B; --head: #10232E; --headShadow: #F3EFE3;
+  --bar: #10232E; --barInk: #F3EFE3; --chip: #F3EFE3; --chipInk: #10232E; --chipOn: #10232E; --chipOnInk: #FFA15A;
+  --card: #10232E; --cardInk: #F3EFE3; --sub: #B9B4A6; --accent: #FFA15A; --shadow: #E0115B; --head: #10232E; --headShadow: #F3EFE3;
   --label: #10232E; --labelInk: #F3EFE3; --stem: #10232E;
 }
 body.topo {
-  --bar: #0E2A4A; --barInk: #E6F4FF; --chip: rgba(14, 42, 74, .88); --chipInk: #E6F4FF; --chipOn: #FFE14D; --chipOnInk: #0E2A4A;
-  --card: rgba(9, 28, 52, .94); --cardInk: #E6F4FF; --sub: #8FB4D8; --accent: #FFE14D; --shadow: #FF8A3D; --head: #E6F4FF; --headShadow: #0E2A4A;
+  --bar: #0E2A4A; --barInk: #E6F4FF; --chip: rgba(14, 42, 74, .88); --chipInk: #E6F4FF; --chipOn: #FFA15A; --chipOnInk: #0E2A4A;
+  --card: rgba(9, 28, 52, .94); --cardInk: #E6F4FF; --sub: #8FB4D8; --accent: #FFA15A; --shadow: #FF8A3D; --head: #E6F4FF; --headShadow: #0E2A4A;
   --label: #E6F4FF; --labelInk: #0E2A4A; --stem: #E6F4FF;
 }
 * { box-sizing: border-box; }
@@ -38,7 +38,7 @@ body.topo .map { background-color: #04080F; }
 .space .pin:not(.on) .bx { font-size: 0; padding: 4px; border-radius: 50%; border-width: 1.5px; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
 .space .pin .ft { display: none; }
 .regs button[data-act=globe] { background: #10232E; color: var(--lime); border-color: #10232E; }
-body.topo .regs button[data-act=globe] { background: #0E2A4A; color: #FFE14D; border-color: #E6F4FF; }
+body.topo .regs button[data-act=globe] { background: #0E2A4A; color: #FFA15A; border-color: #E6F4FF; }
 .regs button[data-act=globe][aria-pressed=true] { background: var(--lime); color: #10232E; }
 .veil { position: fixed; inset: 0; pointer-events: none; z-index: 1;
   background: linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,.32)); }
@@ -120,7 +120,7 @@ body.day .title b { color: #fff; text-shadow: 3px 3px 0 #10232E; }
 .pin.on .bx { font-size: 32px; padding: 4px 10px 3px; }
 .pin.on .st { height: 58px; }
 .pin.on .ft::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 22px; height: 10px; margin-left: -11px; border: 3px solid var(--pink); border-radius: 50%; animation: ring 1.6s ease-out infinite; }
-body.topo .pin.on .ft::after { border-color: #FFE14D; }
+body.topo .pin.on .ft::after { border-color: #FFA15A; }
 @keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(3); opacity: 0; } }
 .far .pin .nm { display: none; }
 .far .pin .st { height: 18px; }
