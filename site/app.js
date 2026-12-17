@@ -1126,7 +1126,7 @@
   }
   function myGame() { var p = S.prof || {}, st = p.stats || null, g = p.game || null; return { st: st, g: g, xp: xpOf(st), sports: g && g.sports ? g.sports : null }; }
   function newSport(k) { var m = myGame(); return !!(signedIn() && m.sports && m.sports.length && m.sports.indexOf(k) < 0); }
-  function xpTag(k, extra) { var n = XPR.ride + (newSport(k) ? XPR.sport : 0) + (extra || 0); return '<i class="xp' + (newSport(k) ? ' n' : '') + '" aria-hidden="true"><img src="3d/coin.webp" alt="" width="12" height="12">+' + n + ' XP</i>'; }
+  function xpTag(k, extra) { var n = XPR.ride + (newSport(k) ? XPR.sport : 0) + (extra || 0); return '<i class="xp' + (newSport(k) ? ' n' : '') + '" aria-hidden="true">+' + n + ' XP</i>'; }
   function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function wiProf() { if (WIND && signedIn() && !S.profP) loadProf().then(function () { drawCardsW(); drawQuestW(); windDraw(); }); }
   // the best window in the next 7 days for a sport where you are (the real forecast)
@@ -1211,66 +1211,48 @@
     });
     return [mineCard].concat(others);
   }
-  // ---- the card face (2.43): a pro-spec rider card. Chamfered carbon body with a rim in the rank's lens tint, the
-  // rider's cartoon over a swell chart in a viewfinder, the 3D rank badge, a spec sheet of real numbers and an XP meter.
-  // Everything on it is the rider's own: their cartoon, the sport of their ride, the home spot and years they filled
-  // in, their own line, and the rides, spots and drives Hi8 counted. No numbers are made up.
+  // ---- the card face (2.43): a 90s surf-contest card, the kind TV cut to before a heat. The frame is your rank's
+  // contest colour (white Grom, gold Local, blue Charger, red Sender, black Legend) with a hibiscus print, the art is a
+  // Hawaii sunset on a TV screen with your 3D rank badge, your name runs in the lower third, and your real rides, spots
+  // and drives are the heat scores. Everything on it is the rider's own: their cartoon, the sport of their ride, the
+  // home spot and years they filled in, their own line, and what Hi8 counted.
   var CC_SCENE = { snow: 'snow', skate: 'land', mx: 'land', mtb: 'land', boulder: 'land' };   // the water sports (and anything new) get the wave
   var CC_FG = {
-    sea: '<path d="M0 70V31c12-6 22 4 36 0s26-9 40-2 28 6 42 0 26-9 40-2 28 5 42 0V70z" fill="#1C4C63"/>' +
-      '<path d="M0 70V41C4 23 22 12 40 14c16 2 24 14 18 24-4 7-14 7-16 1-2-5 3-9 7-6-2-7-11-9-18-4-9 7-7 21 7 26 26 8 92-5 162-3V70z" fill="#10232E"/>' +
-      '<path d="M5 35c6-12 20-18 33-16M2 33c4-3 3-8 8-11M44 12c3-3 7-3 10 0" fill="none" stroke="#F7F5EE" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M84 61h26M128 58h30M168 62h22" stroke="#4592AA" stroke-width="1.5" stroke-linecap="round"/>',
-    snow: '<path d="M0 70V42l22-18 14 10 26-25 28 27 18-13 24 19 22-15 20 15 26-17V70z" fill="#1C4C63"/>' +
-      '<path d="M53 18l9-9 10 10-5-2-4 4-4-3zM143 30l7-6 8 7-4-1-3 3-3-2zM14 31l8-7 7 6-3-1-3 2z" fill="#F7F5EE"/>' +
-      '<path d="M0 70V55c30-8 60 4 100-2s70-6 100 0V70z" fill="#10232E"/>',
-    land: '<path d="M0 70V43c24-14 50-14 76-2s52 10 76-4 36-8 48-2V70z" fill="#1C4C63"/>' +
-      '<path d="M0 70V57c34-10 70-8 104 0s64 6 96-4V70z" fill="#10232E"/>' +
-      '<path d="M40 50c8-3 16-3 24 0M128 46c8-3 14-3 20 0" fill="none" stroke="#4592AA" stroke-width="1.5" stroke-linecap="round"/>'
+    sea: '<path d="M0 70V33c12-6 22 4 36 0s26-9 40-2 28 6 42 0 26-9 40-2 28 5 42 0V70z" fill="#2F758B" stroke="#10232E" stroke-width="2"/>' +
+      '<path d="M0 70V43C4 25 22 14 40 16c16 2 24 14 18 24-4 7-14 7-16 1-2-5 3-9 7-6-2-7-11-9-18-4-9 7-7 21 7 26 26 8 92-5 162-3V70z" fill="#1C4C63" stroke="#10232E" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M5 37c6-12 20-18 33-16" fill="none" stroke="#F7F5EE" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M84 62h26M128 59h30M168 63h22" stroke="#CDE9F2" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>',
+    snow: '<path d="M0 70V44l22-18 14 10 26-25 28 27 18-13 24 19 22-15 20 15 26-17V70z" fill="#CDE9F2" stroke="#10232E" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M53 20l9-9 10 10-5-2-4 4-4-3zM143 32l7-6 8 7-4-1-3 3-3-2z" fill="#FFFFFF" stroke="#10232E" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M0 70V56c30-8 60 4 100-2s70-6 100 0V70z" fill="#4592AA" stroke="#10232E" stroke-width="2.2"/>',
+    land: '<path d="M0 70V45c24-14 50-14 76-2s52 10 76-4 36-8 48-2V70z" fill="#EBD3A2" stroke="#10232E" stroke-width="2.2"/>' +
+      '<path d="M0 70V58c34-10 70-8 104 0s64 6 96-4V70z" fill="#C99B5A" stroke="#10232E" stroke-width="2.2"/>'
   };
-  // the swell chart behind the rider: contour lines, drawn once
-  var CC_TOPO = (function () {
-    var h = '<svg class="topo" viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#DCEEF4" stroke-width=".7">';
-    for (var k = 1; k <= 9; k++) {
-      var r = 9 * k, d = '';
-      for (var a = 0; a <= 48; a++) {
-        var t = a / 48 * Math.PI * 2, w = r * (1 + .13 * Math.sin(3 * t + k * .7) + .07 * Math.cos(5 * t - k));
-        d += (a ? 'L' : 'M') + (138 + w * 1.25 * Math.cos(t)).toFixed(1) + ' ' + (52 + w * Math.sin(t)).toFixed(1);
-      }
-      h += '<path d="' + d + 'Z" opacity="' + (k % 3 ? .22 : .42) + '"/>';
-    }
-    return h + '</g></svg>';
-  })();
+  // two palms on the horizon, Hawaii at sunset (drawn once; the card stage uses them too)
+  var CC_PALMS = '<svg class="palms" viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#10232E">' +
+    '<path d="M18 120c2-24 6-46 16-66l3 1c-9 20-12 42-13 65z"/><path d="M35 54c-8-8-20-10-30-4 9-2 19 0 27 7zM35 54c-2-11-10-19-21-21 8 5 15 12 18 22zM35 54c6-9 16-12 27-9-10 0-19 4-25 11zM35 54c9-3 19 1 25 9-8-5-17-6-25-6zM35 54c1-10 7-17 16-20-7 5-12 12-13 21z"/>' +
+    '<path d="M182 120c-1-20-4-38-11-54l-3 1c6 16 9 33 10 53z"/><path d="M170 66c6-7 16-8 24-3-7-1-15 0-21 6zM170 66c1-9 8-15 17-16-7 4-12 10-14 17zM170 66c-5-8-13-10-22-8 8 1 15 4 20 10zM170 66c-7-3-15-1-20 6 6-4 13-5 20-4z"/></g></svg>';
   var CC_MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  function segs(v, max) { var n = v > 0 ? Math.max(1, Math.min(10, Math.round(v * 10 / max))) : 0, h = ''; for (var i = 0; i < 10; i++) h += '<i' + (i < n ? ' class="on"' : '') + '></i>'; return h; }
-  // a stripe code at the foot, from the plate (a pattern, not a code anything reads)
-  function ccCode(pl) {
-    var s = 'HI8' + pad3(pl || 0), x = 0, h = '';
-    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); for (var j = 0; j < 4; j++) { var w = 1 + ((c >> j) & 1) + ((c >> (j + 3)) & 1); if (j % 2 === 0) h += '<rect x="' + x + '" width="' + w + '" height="10"/>'; x += w + 1; } }
-    return '<svg class="code" viewBox="0 0 ' + x + ' 10" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor">' + h + '</g></svg>';
-  }
   function wiCardFace(x, i) {
-    var st = x.stats, xp = xpOf(st), rk = rankOf(xp), r = st ? rk.n : 0, sc = CC_SCENE[x.sport] || 'sea';
+    var st = x.stats, xp = xpOf(st), rk = rankOf(xp), r = st ? rk.n : 1, sc = CC_SCENE[x.sport] || 'sea';
     var since = st && st.since ? CC_MON[Number(st.since.slice(5, 7)) - 1] + ' ' + st.since.slice(0, 4) : '';
     var bits = [x.home ? String(x.home).toUpperCase() : st && st.top_spot ? 'MOSTLY ' + String(st.top_spot).toUpperCase() : '',
       x.years != null ? x.years + (x.years === 1 ? ' YR' : ' YRS') + ' RIDING' : since ? 'Hi8 SINCE ' + since : ''].filter(Boolean);
-    var line = (bits.join(' // ').length > 32 ? bits.slice(0, 1) : bits).join(' // ') || (st ? rk.name + ' // ' + (x.lv || 'RIDER') : x.me && !x.made ? 'PRESS START' : x.lv || 'RIDER');
-    var badge = x.host ? 'CAPTAIN' : st && st.sessions === 0 && !x.me ? 'FIRST RIDE' : '';
-    var cell = function (l, v, max) { return '<span><em class="mono">' + l + '</em><b>' + v + '</b><span class="sg">' + segs(v, max) + '</span></span>'; };
-    var body = st ? '<div class="spec">' + cell('RIDES', st.sessions || 0, 30) + cell('SPOTS', st.spots || 0, 10) + cell('DRIVES', st.drives || 0, 10) + '</div>' +
+    var line = (bits.join(' · ').length > 30 ? bits.slice(0, 1) : bits).join(' · ') || (st ? rk.name + ' · ' + (x.lv || 'RIDER') : x.me && !x.made ? 'PRESS START' : x.lv || 'RIDER');
+    var badge = x.host ? 'CAPTAIN' : st && st.sessions === 0 && !x.me ? 'FIRST RIDE!' : '';
+    var box = function (l, v) { return '<span><b>' + v + '</b><em class="mono">' + l + '</em></span>'; };
+    var body = st ? '<div class="heat">' + box('RIDES', st.sessions || 0) + box('SPOTS', st.spots || 0) + box('DRIVES', st.drives || 0) + '</div>' +
       '<div class="xpr"><b>' + rk.name + '</b><span class="xpm"><i style="width:' + rk.pct + '%"></i></span><span class="mono">' + fmtN(xp) + ' XP</span></div>'
       : '<div class="pcf mono">' + esc(x.foot) + '</div>';
     var pl = x.plate ? pad3(x.plate) : '???';
-    return '<div class="wpx"><div class="wpc r' + r + '" data-scene="' + sc + '"><div class="wpi">' +
-      '<div class="pct"><span class="hi8b" aria-label="Hi8">Hi8</span><span class="mono pcl">' + (badge ? '<b>' + badge + '</b>' : 'RIDER CARD') + '<br>SERIES 01</span><span class="no" aria-label="Number ' + pl + '">' + pl + '</span></div>' +
-      '<div class="art">' + CC_TOPO + '<span class="glow" aria-hidden="true"></span>' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?<small class="mono">INSERT SELFIE</small></span>') +
-      '<svg class="fg" viewBox="0 0 200 70" aria-hidden="true">' + CC_FG[sc] + '</svg><span class="vf" aria-hidden="true"></span>' +
-      (x.sport ? '<span class="stk mono">' + icon19(x.sport, 9, '#10232E') + esc(sname(x.sport)) + '</span>' : '') + '</div>' +
-      (st ? '<img class="rkb" src="3d/rank' + r + '.webp" alt="" width="52" height="52">' : '') +
-      '<div class="nm"><span>' + esc(x.name) + '</span></div><div class="rl mono">' + esc(line) + '</div>' +
+    return '<div class="wpc j' + r + '" data-scene="' + sc + '"><div class="wpi">' +
+      '<div class="pct"><span class="hi8b" aria-label="Hi8">Hi8</span><span class="mono">' + (badge ? '<b>' + badge + '</b>' : 'RIDER CARD') + '</span><span class="mono no">Nº ' + pl + '</span></div>' +
+      '<div class="art"><span class="sun" aria-hidden="true"></span>' + CC_PALMS + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?<small class="mono">INSERT SELFIE</small></span>') +
+      '<svg class="fg" viewBox="0 0 200 70" aria-hidden="true">' + CC_FG[sc] + '</svg><span class="scan" aria-hidden="true"></span>' +
+      '<span class="tvb mono" aria-hidden="true">Hi8 TV</span>' + (st ? '<img class="rkb" src="3d/rank' + r + '.webp" alt="' + rk.name + '" width="48" height="48">' : '') + '</div>' +
+      '<div class="lt"><div class="lt1"><span>' + esc(x.name) + '</span></div><div class="lt2 mono">' + (x.sport ? icon19(x.sport, 9, '#10232E') + '<span>' + esc(sname(x.sport)) + '</span><i>·</i>' : '') + '<span>' + esc(line) + '</span></div></div>' +
       (x.tagline ? '<div class="sig">“' + esc(x.tagline) + '”</div>' : '') + body +
-      '<div class="ft mono">' + ccCode(x.plate) + '<span>Nº ' + pl + ' // S01 // WINTER 26/27</span></div></div>' +
-      (st && r >= 4 ? '<span class="foil" aria-hidden="true"></span>' : '') + '<span class="glr" aria-hidden="true"></span></div></div>';
+      '<div class="ft mono"><span>Hi8 RIDER CARDS · SERIES 01</span><span>WINTER 26/27</span></div></div></div>';
   }
   function wiDeckPos() {
     var el = $('#wccDeck'); if (!el) return;
@@ -1313,7 +1295,7 @@
       WI.cc.key = key; WI.cc.n = D.length;
       el.innerHTML = '<div class="wccw0"><div class="wccg"><div><div class="k19"><i></i>RIDER CARDS · SERIES 01</div><h2 class="wch2">RIDE ONCE.<br><span class="hlg">KEEP THE CARD.</span></h2>' +
         '<p class="wcp">One selfie and you\'re a cartoon in the Hi8 world. Every ride adds to your card: your rides, your spots, your level. See who\'s going before you say yes, and collect the crew you ride with.</p><div class="wccd" id="wccD"></div></div>' +
-        '<div class="wccst"><div class="wccfl" aria-hidden="true"></div><img class="wcc8" src="3d/eight.webp" alt="" aria-hidden="true" width="190" height="190"><div class="wccft mono" aria-hidden="true"><span>HI8 RIDER CARDS · SERIES 01</span><span>WINTER 26/27</span></div>' +
+        '<div class="wccst"><div class="wccfl" aria-hidden="true"></div><div class="wccpm" aria-hidden="true">' + CC_PALMS + '</div><div class="wccft mono" aria-hidden="true"><span>HI8 RIDER CARDS · SERIES 01</span><span>WINTER 26/27</span></div>' +
         '<span class="wccs1">Drawn from one selfie</span><span class="wccs2">EVERY RIDE LEVELS YOU UP.</span><div class="wccdk"><div class="wccdeck" id="wccDeck" role="group" aria-label="Rider cards">' + deck + '</div></div></div></div></div>';
     }
     var d = $('#wccD'), dh = wiDetail(D); if (d && d.innerHTML !== dh) d.innerHTML = dh;
@@ -1321,27 +1303,11 @@
   }
   // the deck deals itself, one card every 6 seconds, until you tap one
   setInterval(function () {
-    if (!WIND || WI.cc.touched || WI.cc.n < 2 || document.hidden || HW.still || document.querySelector('.wpx.tilt')) return;
+    if (!WIND || WI.cc.touched || WI.cc.n < 2 || document.hidden || HW.still) return;
     var el = $('#wccDeck'), r = el && el.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight) return;
     WI.cc.sel = (WI.cc.sel + 1) % WI.cc.n; var d = $('#wccD'); if (d) d.innerHTML = wiDetail(wiDeck()); wiDeckPos();
   }, 6000);
   window.addEventListener('resize', function () { if (WIND) { wiDeckPos(); wiTvScale(); } });
-  // the front card tilts under a mouse or pen, with a glare that follows it; nothing moves on its own, a finger still
-  // scrolls the page, and it's off for anyone who asks for less motion
-  (function () {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    function rest(w) { w.classList.remove('tilt'); w.style.removeProperty('--rx'); w.style.removeProperty('--ry'); var p = w.querySelector('.wpc'); if (p) p.style.removeProperty('--go'); }
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      var c = e.target.closest ? e.target.closest('.wccc.on') : null, cur = document.querySelector('.wpx.tilt');
-      if (cur && (!c || !c.contains(cur))) rest(cur);
-      var w = c && c.querySelector('.wpx'); if (!w) return;
-      var r = c.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)), p = w.querySelector('.wpc');
-      w.classList.add('tilt'); w.style.setProperty('--ry', ((x - .5) * 16).toFixed(1) + 'deg'); w.style.setProperty('--rx', ((.5 - y) * 14).toFixed(1) + 'deg');
-      p.style.setProperty('--gx', Math.round(x * 100) + '%'); p.style.setProperty('--gy', Math.round(y * 100) + '%'); p.style.setProperty('--go', '1');
-    }, { passive: true });
-    document.addEventListener('pointerleave', function () { var cur = document.querySelector('.wpx.tilt'); if (cur) rest(cur); });
-  })();
 
   // ---- HI8 TV: TUNE IN. GET OUT. The clear TV plays the published posts (muted, on a loop) when you press PLAY;
   // until then its screen shows each post's title card, and the posts still to come as premieres

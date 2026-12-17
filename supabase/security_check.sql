@@ -30,7 +30,9 @@ with expected_public_functions(name) as (values
   -- 0032: sign out other phones, a one-time code to sign in on another phone
   ('hi8_sign_out_others'), ('hi8_pair_make'), ('hi8_pair_claim'),
   -- 0033: the spot chat (the feed is public by design: one letter per rider, no names, no emails)
-  ('hi8_spot_feed'), ('hi8_spot_say'), ('hi8_spot_flag')
+  ('hi8_spot_feed'), ('hi8_spot_say'), ('hi8_spot_flag'),
+  -- 0036: a captain opens their crew to Locals and up (it checks the captain's key)
+  ('hi8_crew_locals')
 ), problems(problem, object) as (
   -- 1. every table has row level security on
   select 'table without row level security', n.nspname || '.' || c.relname
