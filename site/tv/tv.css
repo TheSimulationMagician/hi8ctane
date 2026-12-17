@@ -7,7 +7,7 @@
 @font-face { font-family: 'Shrikhand'; src: url(../fonts/Shrikhand-T.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Special Elite'; src: url(../fonts/SpecialElite-c.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Permanent Marker'; src: url(../fonts/PermanentMarker-E.woff) format('woff'); font-display: swap; }
-:root { --ink: #10232E; --cream: #F3EFE3; --paper: #F7F5EE; --lime: #FFE14D; --pink: #E0115B; --yellow: #FFE14D; --mint: #CDE9F2; --mute: #4A4538;
+:root { --ink: #10232E; --cream: #F3EFE3; --paper: #F7F5EE; --lime: #FFA15A; --pink: #E0115B; --yellow: #FFA15A; --mint: #CDE9F2; --mute: #4A4538;
   --mono: 'Space Mono', ui-monospace, Menlo, monospace; --big: 'Anton', Impact, 'Arial Narrow', sans-serif; --word: 'Archivo Black', 'Arial Black', sans-serif;
   --ht: radial-gradient(rgba(255,255,255,.17) 1px, transparent 1.3px) 0 0 / 6px 6px, linear-gradient(135deg, #4592AA, #2F758B 48%, #1C4C63); }
 * { box-sizing: border-box; min-width: 0; }
@@ -54,7 +54,7 @@ h1 span { background: linear-gradient(transparent 56%, var(--lime) 56%, var(--li
 .screen .play:hover .pbtn { background: var(--pink); color: #fff; transform: scale(1.05); }
 .screen.empty { display: flex; align-items: center; justify-content: center; background: var(--ht); }
 .bars { position: absolute; inset: 0; display: flex; opacity: .9; }
-.bars i { flex: 1; } .bars i:nth-child(1) { background: #F3EFE3; } .bars i:nth-child(2) { background: #FFE14D; } .bars i:nth-child(3) { background: #CDE9F2; } .bars i:nth-child(4) { background: #FFE14D; } .bars i:nth-child(5) { background: #E0115B; } .bars i:nth-child(6) { background: #2F758B; } .bars i:nth-child(7) { background: #10232E; }
+.bars i { flex: 1; } .bars i:nth-child(1) { background: #F3EFE3; } .bars i:nth-child(2) { background: #FFA15A; } .bars i:nth-child(3) { background: #CDE9F2; } .bars i:nth-child(4) { background: #FFA15A; } .bars i:nth-child(5) { background: #E0115B; } .bars i:nth-child(6) { background: #2F758B; } .bars i:nth-child(7) { background: #10232E; }
 .soon { position: relative; max-width: 440px; margin: 0 16px; padding: 18px 20px; background: var(--cream); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); text-align: center; }
 .soon b { font: 400 clamp(20px, 3vw, 30px)/1 var(--big); }
 .soon p { margin: 8px 0 0; font-size: 13px; }

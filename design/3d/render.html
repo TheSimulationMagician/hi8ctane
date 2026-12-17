@@ -1,0 +1,112 @@
+<!doctype html><html><body style="margin:0;background:#888"><canvas id="c"></canvas><script>
+// A small studio renderer: ray-marched shapes, metal and lacquer, a sunset studio for reflections. Renders one frame to PNG.
+const FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform int uScene; uniform int uN; uniform vec3 uRim, uFace, uChev; uniform float uIri, uRough, uYaw, uPitch, uChevMetal, uFaceMetal;
+out vec4 o;
+mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+float sdHex(vec2 p, float r){ const vec3 k=vec3(-0.866025404,0.5,0.577350269); p=abs(p); p-=2.0*min(dot(k.xy,p),0.0)*k.xy; p-=vec2(clamp(p.x,-k.z*r,k.z*r),r); return length(p)*sign(p.y); }
+float ext(float d2, float z, float h, float rr){ vec2 w=vec2(d2+rr, abs(z)-h+rr); return min(max(w.x,w.y),0.0)+length(max(w,0.0))-rr; }
+float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h); }
+float smin(float a, float b, float k){ float h=clamp(0.5+0.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+float chev2(vec2 p){
+  float d=1e5; float n=float(uN);
+  for(int i=0;i<5;i++){ if(i>=uN) break; float y=(float(i)-(n-1.)*0.5)*0.2;
+    d=min(d, min(sdSeg(p, vec2(-0.32,y-0.12), vec2(0.,y+0.07)), sdSeg(p, vec2(0.,y+0.07), vec2(0.32,y-0.12)))-0.058); }
+  return d;
+}
+// 2D eight: two rings
+float eight2(vec2 p){
+  float a=abs(length(p-vec2(0.,0.37))-0.27)-0.135;
+  float b=abs(length(p-vec2(0.,-0.33))-0.33)-0.15;
+  return min(a,b);
+}
+vec2 map(vec3 p){
+  p.xz*=rot(uYaw); p.yz*=rot(uPitch);
+  if(uScene==0){
+    vec2 q=p.xy*rot(0.5235988);
+    float body=ext(sdHex(q,0.8), p.z, 0.13, 0.06);
+    float rec=ext(sdHex(q,0.64), p.z-0.15, 0.08, 0.012);
+    body=max(body,-rec);
+    float ch=ext(chev2(p.xy), p.z-0.10, 0.05, 0.016);
+    if(ch<body) return vec2(ch, 2.);
+    float inRec=step(sdHex(q,0.645),0.)*step(p.z,0.105);
+    return vec2(body, inRec>0.5?1.:0.);
+  } else if(uScene==2){
+    float body=ext(length(p.xy)-0.8, p.z, 0.1, 0.05);
+    float rec=ext(length(p.xy)-0.64, abs(p.z)-0.13, 0.05, 0.01);
+    body=max(body,-rec);
+    vec2 q=p.xy/0.6; q.x+=q.y*0.15;
+    float e=ext(eight2(q)*0.6, abs(p.z)-0.07, 0.03, 0.01);
+    if(e<body) return vec2(e, 2.);
+    return vec2(body, 0.);
+  } else {
+    vec2 q=p.xy; q.x+=q.y*0.2;
+    float d=ext(eight2(q), p.z, 0.15, 0.05)*0.85;
+    return vec2(d, 0.);
+  }
+}
+vec3 nrm(vec3 p){ const vec2 e=vec2(0.0008,0.); return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x, map(p+e.yxy).x-map(p-e.yxy).x, map(p+e.yyx).x-map(p-e.yyx).x)); }
+vec3 env(vec3 d){
+  float y=d.y;
+  vec3 sky=mix(vec3(0.97,0.95,0.90), vec3(0.20,0.50,0.62), smoothstep(0.02,0.75,y));
+  vec3 gnd=mix(vec3(0.95,0.86,0.70), vec3(0.03,0.08,0.11), smoothstep(-0.01,-0.22,y));
+  vec3 c= y>0. ? sky : gnd;
+  c+=vec3(1.0,0.50,0.22)*exp(-abs(y-0.03)*11.0)*1.1;          // the sunset band on the horizon
+  c+=vec3(3.2)*smoothstep(0.93,0.975,dot(d,normalize(vec3(-0.55,0.55,0.75))));   // soft box, top left
+  c+=vec3(1.6,1.5,1.35)*smoothstep(0.90,0.96,dot(d,normalize(vec3(0.75,0.25,0.6))));  // fill, right
+  c+=vec3(0.9,1.0,1.1)*smoothstep(0.80,0.99,dot(d,normalize(vec3(0.0,0.95,0.2))))*0.8; // top
+  c*=1.-0.8*smoothstep(0.80,0.86,dot(d,normalize(vec3(0.95,0.05,0.3))));   // a black flag on the right, for contrast in the chrome
+  return c;
+}
+float shadow(vec3 ro, vec3 rd){ float r=1., t=0.02; for(int i=0;i<48;i++){ float h=map(ro+rd*t).x; r=min(r, 10.*h/t); t+=clamp(h,0.01,0.12); if(r<0.002||t>4.) break; } return clamp(r,0.,1.); }
+float ao(vec3 p, vec3 n){ float s=0., w=1.; for(int i=1;i<=5;i++){ float h=0.03*float(i); s+=w*(h-map(p+n*h).x); w*=0.7; } return clamp(1.-2.5*s,0.,1.); }
+vec3 iri(float c){ return 0.55+0.45*cos(6.2831*(vec3(0.0,0.33,0.67)+c*1.6+0.1)); }
+vec3 shade(vec3 p, vec3 rd, float m){
+  vec3 n=nrm(p); vec3 r=reflect(rd,n); float nv=clamp(dot(n,-rd),0.,1.);
+  vec3 base; float metal, rough;
+  if(m>1.5){ base=uChev; metal=uChevMetal; rough=0.12; }
+  else if(m>0.5){ base=uFace; metal=uFaceMetal; rough=uRough+0.12; }
+  else { base=uRim; metal=1.; rough=uRough; }
+  if(uScene>=1){ vec3 nn=n; nn.xz*=rot(uYaw); nn.yz*=rot(uPitch); if(nn.z>0.93 && (uScene==1 || m>1.5)){ base=uFace; metal=uFaceMetal; rough=0.08; } }
+  vec3 L=normalize(vec3(-0.5,0.8,0.6)); float sh=shadow(p+n*0.01,L); float oc=ao(p,n);
+  float dif=clamp(dot(n,L),0.,1.)*sh;
+  vec3 F0=mix(vec3(0.04), base, metal);
+  vec3 F=F0+(1.-F0)*pow(1.-nv,5.);
+  vec3 refl=mix(env(r), env(normalize(r+n)), clamp(rough*1.6,0.,1.));
+  if(uIri>0.){ refl*=mix(vec3(1.), iri(nv), uIri); }
+  vec3 h=normalize(L-rd); float spec=pow(clamp(dot(n,h),0.,1.), mix(400.,30.,rough))*sh*1.4;
+  vec3 diff=base*(1.-metal)*(dif*0.9+env(n)*0.45*oc);
+  return diff + refl*F*mix(oc,1.,0.5) + spec*mix(vec3(1.),base,metal);
+}
+vec3 aces(vec3 x){ return clamp(x*(2.51*x+0.03)/(x*(2.43*x+0.59)+0.14),0.,1.); }
+void main(){
+  vec3 acc=vec3(0.); float cov=0.;
+  for(int sy=0;sy<3;sy++) for(int sx=0;sx<3;sx++){
+    vec2 f=gl_FragCoord.xy+vec2(float(sx),float(sy))/3.-0.33;
+    vec2 uv=(2.*f-uRes)/uRes.y;
+    vec3 ro=vec3(0.,0.,6.); vec3 rd=normalize(vec3(uv*0.205,-1.));
+    float t=4., hit=0.; vec2 h;
+    for(int i=0;i<160;i++){ h=map(ro+rd*t); if(h.x<0.0004){ hit=1.; break; } t+=h.x*0.9; if(t>8.) break; }
+    if(hit>0.5){ acc+=pow(aces(shade(ro+rd*t, rd, h.y)), vec3(1./2.2)); cov+=1.; }
+  }
+  o=cov>0. ? vec4(acc/cov, cov/9.) : vec4(0.);
+}`;
+window.render = (P) => {
+  const c = document.getElementById('c'); c.width = P.size; c.height = P.size;
+  const g = c.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, alpha: true });
+  const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(x)); return x; };
+  const pr = g.createProgram();
+  g.attachShader(pr, sh(g.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr); g.useProgram(pr);
+  const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), g.STATIC_DRAW);
+  const loc = g.getAttribLocation(pr, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+  const U = (n) => g.getUniformLocation(pr, n);
+  g.uniform2f(U('uRes'), P.size, P.size); g.uniform1i(U('uScene'), P.scene); g.uniform1i(U('uN'), P.n || 0);
+  g.uniform3fv(U('uRim'), P.rim); g.uniform3fv(U('uFace'), P.face); g.uniform3fv(U('uChev'), P.chev || [1, 1, 1]);
+  g.uniform1f(U('uIri'), P.iri || 0); g.uniform1f(U('uRough'), P.rough || 0.2); g.uniform1f(U('uYaw'), P.yaw || 0); g.uniform1f(U('uPitch'), P.pitch || 0);
+  g.uniform1f(U('uChevMetal'), P.chevMetal == null ? 1 : P.chevMetal); g.uniform1f(U('uFaceMetal'), P.faceMetal == null ? 1 : P.faceMetal);
+  g.viewport(0, 0, P.size, P.size); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3); g.finish();
+  return c.toDataURL('image/png');
+};
+</script></body></html>
