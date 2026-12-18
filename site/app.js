@@ -257,7 +257,7 @@
       '<div class="bandmap" id="bandmap"><div class="globe" id="globe"></div><button class="globemap" data-act="tomap">THE LIVE MAP ↓</button></div></div>') +
       '<div class="ctx" id="ctx"><div class="sps" id="sports"></div><button class="ctxfrom" data-act="from" id="ctxFrom"></button></div>' +
       '<div class="pg">' +
-      (V === 1 ? '<section class="blk" id="crews"></section>' : '<section class="blk" id="sessions"></section>') + (LINEUP ? '<section class="tv19" id="luTV" aria-label="Hi8 TV" hidden></section>' + issueMid() : '') +
+      (V === 1 ? '<section class="blk" id="crews"></section>' : '<section class="blk" id="sessions"></section>') + (LINEUP ? issueWhy() + '<section class="tv19" id="luTV" aria-label="Hi8 TV" hidden></section>' + issueMid() : '') +
       '<section class="blk" id="live"></section>' +
       '<section class="blk" id="how">' + howHtml() + '</section>' +
       '<section class="blk more" id="more"><div class="sec2"><b>MORE</b><span>WHEN YOU WANT IT</span></div>' +
@@ -267,7 +267,7 @@
       '<details class="mo" id="moWhere"><summary><b>WHERE NEXT</b><span>Your town, other regions, trips</span></summary><div id="towns"></div><div id="where"></div></details>' +
       (passOn() ? '<details class="mo" id="moPass"><summary><b>THE HI8 PASS</b><span>Members pay ' + memberPct() + '% instead of ' + feePct() + '% on every ride</span></summary><div id="passSlot"></div></details>' : '') +
       '<details class="mo" id="moSoon"><summary><b>MORE SPORTS SOON</b><span>Get an email when yours opens</span></summary><div class="sps soonr" id="soonSports"></div></details>' +
-      '<a class="mo" href="tv/"><b>HI8 TV</b><span>Videos we love. Watch one, then go ride →</span></a>' +
+      '<a class="mo" href="tv/"><b>HI8 TV</b><span>Videos we love. Watch one, then go ride it with someone →</span></a>' +
       '<a class="mo" href="schools/"><b>FOR SCHOOLS + RENTAL SHOPS</b><span>We send you riders who already have a crew →</span></a>' +
       '</section>' +
       '<section class="blk mapsec" id="mapsec"><div class="sec2"><b>THE LIVE MAP</b><span>WIND · CREWS · WHO\'S THERE</span></div><div class="mapbox" id="mapslot"></div>' +
@@ -308,7 +308,7 @@
       ['#FFC2D6', '<path d="M5 21V3"/><path d="M5 4h13l-3 4.5 3 4.5H5"/>', 'Report', 'From every crew page, straight to our team. Only we see it.'],
       ['#FFFFFF', '<path d="M12 21.5S4.5 14.4 4.5 9a7.5 7.5 0 0 1 15 0c0 5.4-7.5 12.5-7.5 12.5z"/><path d="M9 9.2l2 2 4-4"/>', 'Check in at the spot', 'The crew sees who got there. Riders report how it really is.'],
       ['#E7E2D4', '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>', 'Pickup hubs, not addresses', 'Nobody sees where you live. Names and cars are for the crew. 18+.']];
-    return '<div class="sec2"><b>RIDING WITH STRANGERS?</b><span>HOW WE KEEP IT GOOD</span></div><div class="trust">' + cells.map(function (c) {
+    return '<div class="sec2"><b>RIDING WITH PEOPLE YOU DON\'T KNOW YET?</b><span>HOW WE KEEP IT GOOD</span></div><div class="trust">' + cells.map(function (c) {
       return '<div class="tr"><span class="bico" style="background:' + c[0] + '"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + c[1] + '</svg></span><span><b>' + c[2] + '</b><br>' + c[3] + '</span></div>';
     }).join('') + '</div>';
   }
@@ -316,7 +316,7 @@
     return '<div class="sec2"><b>HOW IT WORKS</b><span>NO APP · NO ACCOUNT UNTIL YOU GO</span></div><ol class="how3">' +
       '<li><i>1</i><span><b>We rate every spot,</b> hour by hour, for your level.</span></li>' +
       '<li><i>2</i><span><b>Tap I\'M GOING.</b> Drive and fill your car, take a seat, or meet there.</span></li>' +
-      '<li><i>3</i><span><b>Check in at the spot.</b> Ride together. The fuel is split and the driver never profits.</span></li></ol>';
+      '<li><i>3</i><span><b>Meet at the spot.</b> Ride together, stay for one after. The fuel is split and the driver never profits.</span></li></ol>';
   }
   function drawNight() {
     var el = $('#night'); if (!el) return;
@@ -480,8 +480,8 @@
       '<section class="hero ht" id="hero"><canvas class="herofx" id="heroFx" aria-hidden="true"></canvas>' +
       '<div class="kick"><span class="blink pdot"></span><span id="heroKick">THE LINEUP · EVERY SPOT, EVERY HOUR</span></div>' +
       '<h1 class="hl v19" id="heroHl">EVERY SPOT.<br><span>EVERY HOUR.</span></h1>' +
-      '<p class="lede0">Every spot, every hour, and the riders your level who are going. Drag the hour, tap a spot, say I\'M IN.</p>' +
-      '<div class="lucta"><button class="lujoin" data-act="join" id="luJoin">JOIN THE CREW, FREE</button><small id="luJoinNote">20 seconds to sign up. No feed, no spam. Just sessions.</small></div>' +
+      '<p class="lede0">Every spot, every hour, and the riders your level who are going. Say I\'M IN, share the ride, and meet them there.</p>' +
+      '<div class="lucta"><button class="lujoin" data-act="join" id="luJoin">FIND MY CREW, FREE</button><small id="luJoinNote">20 seconds to sign up. No feed, no spam. Just people to ride with.</small></div>' +
       '<div class="herowind wait" id="heroWind" aria-hidden="true"></div><div class="herostat" id="heroStat"></div><div class="looking" id="looking" hidden></div>' +
       '<div class="herocta"><button class="big join" id="heroGo" data-act="goingbest">I\'M GOING</button></div>' +
       '<button class="heromini" id="heroMini" data-act="tomap" aria-label="Open the live map" hidden></button></section>' +
@@ -517,10 +517,19 @@
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
       '<section class="cc19" id="luCards" aria-label="Rider cards"></section>';
   }
+  // 2.43 · why it exists, in one breath: we're all searching for the same thing
+  function issueWhy() {
+    return '<section class="mf19" aria-labelledby="mfTitle"><div class="w19 mf19g"><div><div class="k19"><i></i>WHY HI8CTANE</div>' +
+      '<h2 class="h19" id="mfTitle">WE\'RE ALL<br>SEARCHING FOR<br><span>THE SAME THING.</span></h2></div>' +
+      '<div class="mf19r"><span class="stk19 p scr mfst">Connection.</span>' +
+      '<p class="p19">The session that runs an hour longer because someone pushed you. The drive down with music and a forecast argument. The beer after, salty and stoked. You can\'t download that. But the people for it are going to the same spot as you this week.</p>' +
+      '<ul class="mf19l"><li><b>Riders, not followers.</b> Real people at your spot, at your level.</li><li><b>Strangers at the car park,</b> a crew by sunset.</li><li><b>Every crew you ride with stays.</b> Next time, one tap.</li></ul>' +
+      '<div class="mf19b"><button class="b19 pk" data-act="join">FIND MY CREW</button><button class="b19" data-act="isnav" data-to="sessions">SEE WHO\'S GOING</button></div></div></div></section>';
+  }
   function issueEnd() {
     return '<section class="end19"><div class="chk19" aria-hidden="true"></div><div class="end19i"><div class="see19">SEE YOU OUT THERE</div><div class="scr19">Be in the session, not in the story.</div>' +
-      '<button class="lujoin" data-act="join">JOIN THE CREW, FREE</button><small>20 seconds to sign up. No feed, no spam. Just sessions.</small></div>' +
-      marquee19(['LESS SCROLLING', 'MORE GOING', 'FILL THE CAR', 'ASK THE BEACH', 'SAY I\'M IN', 'SEE YOU OUT THERE']) + '</section>';
+      '<button class="lujoin" data-act="join">FIND MY CREW, FREE</button><small>20 seconds to sign up. No feed, no spam. Just people to ride with.</small></div>' +
+      marquee19(['LESS SCROLLING', 'MORE GOING', 'MEET YOUR CREW', 'FILL THE CAR', 'ASK THE BEACH', 'NEVER RIDE ALONE', 'SEE YOU OUT THERE']) + '</section>';
   }
 
   // ---- faces: the riders' own cartoons (made from their selfie) where their card is public; a drawn rider otherwise
@@ -651,7 +660,7 @@
     ((S.live && S.live.reports) || []).slice(0, 3).forEach(function (r) { var s = HI8.spot(r.spot); it.push(esc((s ? s.name : r.spot).toUpperCase()) + ': RIDERS SAY ' + esc(String(r.verdict).toUpperCase()) + ' · ' + esc(ago(r.at).toUpperCase())); });
     if (S.lookNow >= 2) it.push(S.lookNow + ' RIDERS LOOKING NOW');
     var tvl = tvLatest(); if (tvl) it.unshift('NEW ON HI8 TV · ' + esc(String(tvl.title).toUpperCase()));
-    if (it.length < 3) it = it.concat(['THE FORECAST FOR EVERY SPOT, EVERY HOUR', 'SAY I\'M IN · SHARE THE CAR · SPLIT THE FUEL']);
+    if (it.length < 3) it = it.concat(['THE FORECAST FOR EVERY SPOT, EVERY HOUR', 'SAY I\'M IN · SHARE THE CAR · MEET YOUR CREW']);
     var html = '<span class="tkl"><i></i>LIVE</span><div class="tkw"><div class="mqr" style="animation-duration:' + Math.max(30, it.length * 7) + 's">' + it.concat(it).map(function (t) { return '<span>' + t + '<i>★</i></span>'; }).join('') + '</div></div>';
     if (html !== TK) { TK = html; el.innerHTML = html; }
   }
@@ -789,13 +798,13 @@
       ['A CAPTAIN', 'ON EVERY CREW', 'Whoever starts it runs it. Rookie crews ride with an approved captain.']];
     el.innerHTML = '<div class="w19 st19g"><div><div class="sthead"><div><div class="k19"><i></i>START A CREW · ABOUT 10 SECONDS</div><h2 class="h19">YOUR CREW,<br><span>3 TAPS</span><br><span>AWAY.</span></h2></div>' +
       '<div class="sttimer"><small>CREW TIMER</small><b id="stTimer">00.0<i> s</i></b></div></div>' +
-      '<p class="p19">This is the real thing. Pick a sport, a day and how you get there. Hi8 picks the best spot and window and fills the car.</p>' +
+      '<p class="p19">This is the real thing. Pick a sport, a day and how you get there. Hi8 picks the best spot and window, fills the car, and riders near you join in.</p>' +
       '<div class="stp"><div class="stn"><i>1</i>WHAT ARE YOU RIDING?</div><div class="sttiles">' + tiles + '</div></div>' +
       '<div class="stp"><div class="stn"><i>2</i>WHEN? EACH DAY SHOWS ITS FORECAST</div><div class="stdays">' + days + '</div></div>' +
       '<div class="stp"><div class="stn"><i>3</i>HOW ARE YOU GETTING THERE?</div><div class="sthows">' + hows + '</div></div></div>' +
       '<div>' + pv + '<button class="stgo' + (all ? ' on' : '') + '" data-act="st19go">' + (all ? 'START MY CREW · WE\'LL PICK THE BEST' : 'PICK ' + left + ' MORE') + '</button>' +
       '<div class="strh"><b>WE HANDLE THE AWKWARD STUFF</b></div><div class="strules">' + rules.map(function (x) { return '<div><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div><p>' + x[2] + '</p></div>'; }).join('') + '</div>' +
-      '<p class="stfoot">Free. No app to install. Split the fuel with your driver.</p></div></div>';
+      '<p class="stfoot">Free. No app to install. Bring your gear, we bring the people.</p></div></div>';
     if (ST.t0) stTick();
   }
 
@@ -816,7 +825,7 @@
     var mine = card(S.avatar ? HI8.avatarUrl(S.avatar) : null, made ? (name || 'YOU') : 'YOUR CARTOON', made ? 'YOUR RIDER CARD' : 'DRAWN FROM ONE SELFIE', 'me');
     var fan = others.slice(0, 3).map(function (k, i) { return card(HI8.avatarUrl(k.avatar), (k.initials || 'RIDER') + (k.plate ? ' · #' + pad3(k.plate) : ''), (lv[k.level] || 'RIDER') + ' · GOING THIS WEEK', 'o' + i); }).join('');
     el.innerHTML = '<div class="w19 cc19g"><div class="cc19l"><div class="k19"><i></i>RIDER CARDS · YOUR PROFILE</div><h2 class="h19">YOUR CARD.<br><span>YOUR CREW.</span></h2>' +
-      '<p class="p19">Your profile is a rider card with your surfer cartoon, drawn from one selfie. See who is going before you join, and who you rode with after.</p>' + detail + '</div>' +
+      '<p class="p19">Your rider card is how people meet you before the beach: your cartoon from one selfie, your level, your spots. See who\'s going before you join, and keep everyone you rode with.</p>' + detail + '</div>' +
       '<div class="cc19r" aria-hidden="true"><div class="ccsc"><i class="ccsun"></i><i class="ccl1"></i><i class="ccl2"></i><i class="ccl3"></i><i class="ccl4"></i></div>' +
       '<span class="stk19 p scr ccst">Drawn from one selfie</span><div class="ccfan">' + mine + fan + '</div>' +
       '<div class="ccpack"><b>Hi8</b><span>CREW CARDS</span><small>ONE PACK PER RIDE</small><i>SOON</i></div></div></div>';
@@ -2110,12 +2119,12 @@
     var others = LIVE_SPORTS.filter(function (k) { return k !== S.sport && all.some(function (a) { return a.sport === k && !a.quiet && a.rank < 2; }); });
     var none = '<div class="nocrew"><b>No ' + esc(SPORT[S.sport].name.toLowerCase()) + ' window ' + (S.homeDay ? esc(dayRel(S.homeDay).toLowerCase()) : 'this week') + ' by the forecast.</b>' +
       (others.length ? 'There is a go for ' + others.map(function (k) { return '<button class="linkbtn" data-act="sport" data-sport="' + k + '">' + esc(SPORT[k].name) + '</button>'; }).join(' and ') + '. ' : '') +
-      'Say when you\'re free and you hear it first.</div>';
-    if (LINEUP) return '<div class="hbest s19"><div class="s19h"><div><div class="k19"><i></i>LIVE &amp; NEW SESSIONS · TAP I\'M IN</div><h2 class="h19">' +
+      'Say when you\'re free: when a crew fits, you hear it first.</div>';
+    if (LINEUP) return '<div class="hbest s19"><div class="s19h"><div><div class="k19"><i></i>WHO\'S GOING · TAP I\'M IN AND RIDE WITH THEM</div><h2 class="h19">' +
       (quiet ? 'NO GO ' + (S.homeDay ? esc(dayRel(S.homeDay)) : 'THIS WEEK') + '.<br><span>THE CLOSEST IT GETS.</span>' : 'THE BEST WAYS<br><span>TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)) : 'THIS WEEK') + '.</span>') + '</h2></div>' +
-      '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button></div>' + homeLive() + homeDays() +
+      '<button class="hbown" data-act="start">START YOUR OWN CREW<small>RIDERS NEAR YOU JOIN IN</small></button></div>' + homeLive() + homeDays() +
       (list.length ? adRail(list.slice(0, 9), 'going', 'homerail') : none) + '</div>';
-    return '<div class="hbest"><div class="hb-h"><b>' + (quiet ? 'NO GO ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK') + ' · THE CLOSEST IT GETS' : 'THE BEST WAYS TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK')) + '</b><span>' + (home() ? 'FROM ' + esc(home().name.toUpperCase()) + ' · ' : '') + 'BEST FIRST</span>' + homeLive() + '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button></div>' + homeDays() +
+    return '<div class="hbest"><div class="hb-h"><b>' + (quiet ? 'NO GO ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK') + ' · THE CLOSEST IT GETS' : 'THE BEST WAYS TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK')) + '</b><span>' + (home() ? 'FROM ' + esc(home().name.toUpperCase()) + ' · ' : '') + 'BEST FIRST</span>' + homeLive() + '<button class="hbown" data-act="start">START YOUR OWN CREW<small>RIDERS NEAR YOU JOIN IN</small></button></div>' + homeDays() +
       (list.length ? adRail(list.slice(0, 8), 'going', 'homerail') : none) + '</div>';
   }
   function drawSessions() {
@@ -3284,7 +3293,7 @@
       (crews.length ? '<div class="sec"><h2>CREWS HERE <small>' + crews.length + ' COMING UP</small></h2><div class="crews">' + crews.map(crewCard).join('') + '</div></div>' : '') + call + table +
       (reps.length ? '<div class="box"><h3>REPORTS · LAST HOURS</h3><div class="reports">' + reps.map(function (r) { return '<div class="rep"><span class="tag ' + (r.verdict === 'on' ? 'epic' : r.verdict === 'meh' ? 'ok' : 'no') + '">' + r.verdict.toUpperCase() + '</span><span>' + (r.kite ? 'on a ' + r.kite + ' m' : '') + (r.ground ? esc(r.ground) : '') + '</span><small>' + esc(ago(r.at)) + '</small></div>'; }).join('') + '</div></div>' : '') +
       (S.plans || []).filter(function (p) { return p.spot === spot.slug; }).map(function (p) { return '<div class="f"><button class="opt wide" data-act="plan" data-plan="' + esc(p.slug) + '"><span>PLAN: ' + esc(p.title.toUpperCase()) + '<small>' + esc(p.blurb.split('. ')[0]) + '.</small></span><span class="tag good">' + (p.interested ? p.interested + ' IN' : 'SEE IT') + '</span></button></div>'; }).join('') +
-      (crews.length ? '' : '<div class="sec"><h2>CREWS HERE <small>NONE YET</small></h2><p class="lede">Nobody has posted a crew here yet. Start one and everyone near you sees it.</p></div>') +
+      (crews.length ? '' : '<div class="sec"><h2>CREWS HERE <small>NONE YET</small></h2><p class="lede">Nobody has posted a crew here yet. Start one: riders near you see it and join you.</p></div>') +
       '<div class="f"><a class="big ghost" target="_blank" rel="noopener" href="' + esc(navUrls({ q: spot.maps || spot.name }).google) + '">DIRECTIONS</a></div>';
     var c0 = crews[0];
     return shell(esc(spot.name.toUpperCase()), body, c0 ? '<button class="big join" data-act="going" data-code="' + esc(c0.code) + '">JOIN ' + esc(String(c0.host).toUpperCase()) + '\'S CREW<small>' + esc(dayRel(c0.day) + ' ' + hm(c0.start)) + ' · ' + c0.going + ' going</small></button><button class="big ghost" data-act="startspot" data-spot="' + esc(spot.slug) + '" data-sport="' + esc(sport) + '" style="flex:0 0 34%">START ONE</button>'
@@ -3333,7 +3342,7 @@
       f.busy = false;
       if (out.key) HI8.saveMe(out);
       p.mine = { day: f.day || null, people: f.people }; p.interested = out.interested; drawTop(); drawPlans(); renderSheet(); loadPlans();
-      toast("You're in" + (out.plate ? ': founding plate #' + pad3(out.plate) : '') + '. We\'ll email you to sort the day with the others.', 6000);
+      toast("You're in" + (out.plate ? ': founding plate #' + pad3(out.plate) : '') + '. Your crew is waiting: we\'ll email you to sort the day together.', 6000);
     }, function (e) { f.busy = false; f.err = errText(e); renderSheet(); });
   }
   function loadPlans() {
