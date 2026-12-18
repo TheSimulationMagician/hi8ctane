@@ -91,8 +91,8 @@ export async function runAlerts(opts) {
       const cond = WINDY[r.sport] ? (w.wmin === w.wmax ? w.w : w.wmin + '–' + w.wmax) + ' kt ' + FX.compass(w.dir) + ', gusts ' + w.g + (w.shore ? ' · ' + shoreWord(w.shore) : '') + (w.kite ? ' · ' + w.kite + ' m kite' : '')
         : (w.ground ? w.ground + ' trails' : '') + ', ' + w.temp + '°C · ' + w.label;
       const others = Math.max(0, (watching[w.spot.slug] || 1) - 1);
-      const who = cr ? (cr.host + '\'s crew: ' + cr.going + ' going' + (cr.seats_free > 0 ? ', ' + cr.seats_free + ' seat' + (cr.seats_free > 1 ? 's' : '') + ' free' + (cr.hub_name ? ' from ' + cr.hub_name : '') : '') + '.')
-        : 'Nobody\'s going yet' + (others >= 2 ? ': ' + others + ' other riders watch this spot.' : '.') + ' Start it in one tap.';
+      const who = cr ? (cr.host + '\'s crew: ' + cr.going + ' going' + (cr.seats_free > 0 ? ', ' + cr.seats_free + ' seat' + (cr.seats_free > 1 ? 's' : '') + ' free' + (cr.hub_name ? ' from ' + cr.hub_name : '') : '') + '. Ride with them.')
+        : 'Nobody\'s going yet' + (others >= 2 ? ': ' + others + ' other riders watch this spot.' : '.') + ' Start it in one tap and ride it together.';
       const title = em + ' On · ' + w.spot.name + ' ' + when;
       const body = cond + '. ' + who;
       const rule = (r.min_kt != null ? r.min_kt + (r.max_kt != null ? '–' + r.max_kt : '+') + ' kt' : WINDY[r.sport] ? 'any good wind' : 'rated ' + (r.min_score >= 9 ? 'epic' : 'good') + ' or better') +

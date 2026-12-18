@@ -950,7 +950,7 @@
     hero.dataset.mine = c.code;
     if (kick) kick.textContent = 'YOUR CREW · ' + sport + ' · ' + c.going + ' GOING';
     h1.innerHTML = 'YOU\'RE GOING.<br><span>' + esc(dayRel(c.day)) + ' · ' + esc(name) + '</span>';
-    lede.innerHTML = mineLine(c) + '. Session ' + esc(hm(c.start)) + (c.end ? '–' + esc(hm(c.end)) : '') + '. ' + (c.going > 1 ? c.going + ' riders in.' : 'You\'re the only one in so far: share it.');
+    lede.innerHTML = mineLine(c) + '. Session ' + esc(hm(c.start)) + (c.end ? '–' + esc(hm(c.end)) : '') + '. ' + (c.going > 1 ? c.going + ' riders in. See you out there.' : 'You\'re the first one in. Share it: the best sessions start with one person saying go.');
   }
   // card-first B: on wide screens the dock is gone and its button sits in the masthead; the same button, mirrored
   function drawDock(L) {
@@ -2851,7 +2851,7 @@
       '<div class="when2" style="color:var(--mint);font-weight:400;margin-top:4px">' + esc(CREW_LEVELS[c.levels] || '') + (c.captain_until ? ' · captain needed' : ' · captain ' + esc(c.host) + (c.host_plate ? ' #' + pad3(c.host_plate) : '')) + '</div></div>';
     // just joined: the welcome sits in the page (2.24), not in a box floating over everything
     var welcome = member && C.welcome ? '<div class="box welcome" role="status"><h3>✓ YOU\'RE IN' + (C.welcome.plate ? ' <span class="tag">FOUNDING PLATE #' + pad3(C.welcome.plate) + '</span>' : '') + '</h3><p class="hint" style="margin:0">' +
-      esc(dayRel(c.day)) + ' · ' + esc(hm(c.meet_time || c.start)) + ' · ' + esc(hub && c.meet_time && c.me.getting !== 'own' ? 'pick-up ' + title(hub.name) : c.spot_name) + '. The crew sees you under WHO\'S GOING.</p></div>' : '';
+      esc(dayRel(c.day)) + ' · ' + esc(hm(c.meet_time || c.start)) + ' · ' + esc(hub && c.meet_time && c.me.getting !== 'own' ? 'pick-up ' + title(hub.name) : c.spot_name) + '. The crew can see you\'re in. Say hi in the chat: it\'s easier to meet people you\'ve already said hello to.</p></div>' : '';
     var offer = member && C.welcome && C.welcome.offer ? '<div class="box"><h3>MORE CREWS LIKE THIS?</h3><button class="opt" data-act="alert" data-sport="' + c.sport + '" data-on="true">EMAIL ME NEW ' + esc(SPORT[c.sport].name.toUpperCase()) + ' CREWS</button></div>' : '';
     var ended = c.past || c.ended || sessionEnded(c);
     // joining: just the form and the hours (2.24); the rest of the page comes after
@@ -3012,7 +3012,7 @@
     var kite = c.sport === 'kite', me = (c.members || []).filter(function (m) { return m.me; })[0], mine = me ? (c.reports || []).filter(function (r) { return r.name === me.name; })[0] : null;
     var nx = nextWindowAt(c.spot, c.sport, null);
     var again = nx ? '<div class="box"><h3>GO AGAIN <span class="tag ' + FX.tone(nx.score) + '">' + esc(nx.label) + '</span></h3><p class="hint" style="margin:0 0 8px">The next good window at ' + esc(c.spot_name) + ': <b>' + esc(dayRel(nx.date) + ' ' + pad(nx.from) + '–' + pad(nx.to)) + '</b>' + (kite ? ', ' + nx.w + ' kt ' + FX.compass(nx.dir) : '') + '.</p>' +
-      '<button class="big start" data-act="again" data-code="' + esc(c.code) + '" data-date="' + nx.date + '" data-from="' + nx.from + '" data-to="' + nx.to + '" style="width:100%">RUN IT AGAIN · SAME CREW SET-UP</button></div>' : '';
+      '<button class="big start" data-act="again" data-code="' + esc(c.code) + '" data-date="' + nx.date + '" data-from="' + nx.from + '" data-to="' + nx.to + '" style="width:100%">RIDE AGAIN · SAME CREW</button></div>' : '';
     var size = kite ? '<div class="row" style="margin-top:8px">' + [7, 9, 10, 12, 14].map(function (k) { return '<button class="opt sm" data-act="rkite" data-v="' + k + '" aria-pressed="' + (S.crew.rkite === k) + '">' + k + ' M</button>'; }).join('') + '</div>' : '';
     var btns = '<div class="row">' + [['on', 'ON', 'it worked'], ['meh', 'MEH', 'so-so'], ['off', 'OFF', 'it didn\'t']].map(function (v) { return '<button class="opt" data-act="report" data-v="' + v[0] + '" aria-pressed="' + !!(mine && mine.verdict === v[0]) + '">' + v[1] + '<small>' + v[2] + '</small></button>'; }).join('') + '</div>';
     if (mine) return '<div class="box" id="rateBox"><h3>HOW WAS IT? <span class="tag good">STAMPED ✓</span></h3><div class="rated">You said ' + esc(mine.verdict.toUpperCase()) + (mine.kite ? ' on a ' + mine.kite + ' m' : '') + '. It\'s on your rider card' + (S.card ? ': ' + S.card.sessions + ' session' + (S.card.sessions === 1 ? '' : 's') + ' so far' : '') + '.</div><p class="hint">Changed your mind? Tap another one.</p>' + btns + '</div>' + again;
