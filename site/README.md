@@ -217,6 +217,10 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
   ink #111, lime #C8FF3D, hot pink #FF2D78, sun yellow #FFE14D, mint #8DF5E8 and the halftone blues and teals, line
   for line as they were before it. What was built after it (pages, cards, the game) uses the same colours. The Charger
   badge has yellow chevrons again.
+- **The rider card: the Hi8 rider cam, die-cut (approved 20 Dec).** A camcorder viewfinder (REC, the date, the XP counter,
+  a slow zoom) cut out like a sticker, the name in the logo's ransom-note letters, a starburst with the rides, the rank
+  badge and the counts as LCD readouts. One design everywhere: the CREW deck, crew sheets, the card you tap open, the editor.
+  Tap your own card (or ⇄ SWAP CARDS) and it turns over to your swap QR; tap again to turn it back.
 - **Swap cards at events (0037).** CREW page, your card, SWAP CARDS · QR: a QR that lasts the evening, with where you
   are if you like ("Hi8 night Amsterdam"). The riders you meet scan it with their camera (`?m=CODE`) or type its 6
   letters. You're both in RIDERS YOU MET: their card joins your deck and crew collection, you see their next crew and
