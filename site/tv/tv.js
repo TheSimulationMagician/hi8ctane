@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   var SPORTS = { kite: ['KITE', '#2F758B'], wing: ['WING', '#6B3FA0'], surf: ['SURF', '#2BA3B5'], mtb: ['MTB', '#1A4FA0'], mx: ['MX', '#B5532B'],
-    wake: ['WAKE', '#2E9B82'], skate: ['SKATE', '#111111'], snow: ['SNOW', '#5A94AB'], other: ['MORE', '#4A4538'] };
+    wake: ['WAKE', '#2E9B82'], skate: ['SKATE', '#10232E'], snow: ['SNOW', '#5A94AB'], other: ['MORE', '#4A4538'] };
   var APP = { kite: 'kite', mtb: 'mtb', mx: 'mx' };
   var MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
   var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
