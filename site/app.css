@@ -2753,3 +2753,7 @@ div.in19c:active { transform: none; box-shadow: 6px 6px 0 #111; }
 .flbk .step b { background: none; border: 0; }
 .in19d { display: block; padding: 8px 14px 0; font-size: 12.5px; line-height: 1.45; color: #3F3A2E; }
 .flbk .step { background: none; border: 0; box-shadow: none; gap: 6px; }
+/* indoor plans and gyms get the same header as sessions and trips: the sport tile, then the place on its colour */
+.in19w { flex: none; }
+.in19w .wtcn span { font-size: 20px; line-height: 1.05; }
+.in19b { position: absolute; right: 10px; top: 10px; padding: 4px 7px; background: var(--yellow); color: #111; border: 2px solid #111; font: 700 10px/1 var(--mono); font-style: normal; letter-spacing: .5px; white-space: nowrap; }

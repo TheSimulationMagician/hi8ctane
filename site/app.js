@@ -940,7 +940,8 @@
   function inCard(p) {
         var k = p.kind, mine = !!p.mine, id = 'i:' + p.slug; FLIPM[id] = { slug: p.slug };
         var front = '<div class="in19c">' +
-          '<span class="in19h" style="background:' + (SCOL[k] || SCOL.other) + '">' + icon19(k, 30) + '<b>' + esc(sname(k)) + '</b>' + (p.badge ? '<em>' + esc(p.badge) + '</em>' : '') + '</span>' +
+          '<span class="wtch in19w"><span class="wtck" style="background:' + (SCOL[k] || SCOL.other) + '">' + icon19(k, 30) + '<span>' + esc(({ boulder: 'BOULDER', snow: 'SNOW', skydive: 'SKYDIVE' })[k] || sname(k).toUpperCase()) + '</span></span>' +
+            '<span class="wtcn" style="background-color:' + (SCOL[k] || SCOL.other) + '">' + (p.badge ? '<em class="in19b">' + esc(p.badge) + '</em>' : '') + '<span>' + esc(String(p.place || p.title).split('·')[0].trim().toUpperCase()) + '</span></span></span>' +
           '<span class="in19t">' + esc(p.title.toUpperCase()) + '</span><span class="in19p">' + esc(p.place) + '</span>' +
           (p.blurb ? '<span class="in19d">' + esc(p.blurb) + '</span>' : '') + (p.hours ? '<span class="in19o">' + esc(p.hours) + '</span>' : '') +
           '<span class="in19f"><small>' + (p.interested ? p.interested + ' IN' : 'BE THE FIRST') + '</small>' +
