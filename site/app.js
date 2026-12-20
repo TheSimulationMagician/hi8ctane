@@ -517,7 +517,7 @@
   var PGS = ['ride', 'spots', 'crew', 'trips', 'tv'], PGN = { ride: 'RIDE', spots: 'SPOTS', crew: 'CREW', trips: 'TRIPS', tv: 'TV' };
   var PGMAP = { wiCov: 'ride', luTick: 'ride', next: 'ride', ctx: 'ride spots', sessions: 'ride', moreRide: 'ride', 'end-sec': 'ride',
     mqSpots: 'spots', luChan: 'spots', moreSpots: 'spots', mapsec: 'spots', luCards: 'crew', mqCrew: 'crew', wiQuest: 'crew',
-    wiTrips: 'trips', luIn: 'trips', more: 'trips', wiTkB: 'tv', luTV: 'tv' };
+    wiTrips: 'trips', luIn: 'trips', wiBoulder: 'trips', more: 'trips', wiTkB: 'tv', luTV: 'tv' };
   var PGI = { ride: '<path d="M2 15c3 0 3-2.2 5-2.2s2 2.2 5 2.2 3-2.2 5-2.2 2 2.2 5 2.2"/><path d="M2 9.5c3 0 3-2.2 5-2.2s2 2.2 5 2.2 3-2.2 5-2.2 2 2.2 5 2.2"/>',
     spots: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     crew: '<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.4-5.5 5.5-5.5S14 16.7 14 20M14.5 14.8c3.4-.5 6 1.5 6.5 4.7"/>',
@@ -577,7 +577,7 @@
       '<div id="mqSpots">' + marquee19(['THE BEACH KNOWS FIRST', 'LIVE FROM THE SPOT', 'REAL GUSTS, NOT GUESSES', 'ASK BEFORE YOU DRIVE']) + '</div>' + chan +
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
       '<div id="wiTkB"></div><section class="wtv" id="luTV" aria-label="Hi8 TV" hidden></section>' +
-      '<div id="wiTrips" hidden></div><section class="in19" id="luIn" aria-label="Indoors" hidden></section>';
+      '<div id="wiTrips" hidden></div><section class="in19" id="luIn" aria-label="Indoors" hidden></section><section class="in19 bld" id="wiBoulder" aria-label="Bouldering" hidden></section>';
     return marquee19(['THE BEACH KNOWS FIRST', 'LIVE FROM THE SPOT', 'REAL GUSTS, NOT GUESSES', 'ASK BEFORE YOU DRIVE']) + chan +
       '<div class="chk19" aria-hidden="true"></div>' +
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
@@ -794,7 +794,12 @@
       (tot ? '<div class="ckm">' + bar(words.up, ck.n.up) + bar(words.as, ck.n.as) + bar(words.down, ck.n.down) + '</div>' : '') +
       '<div class="cksz"><span>' + esc(size[1]) + '</span><b>' + esc(size[0]) + '</b></div>' +
       '<div class="ckfa">' + facts.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
-      '<p class="ckn">Only riders at the spot can post a check. We check your location once and never keep it.</p></div>';
+      '<button type="button" class="ckflip" data-act="flip" data-id="chk:' + esc(s.slug) + '">⇄ ON THE SPOT? POST A CHECK</button></div>';
+    var cid = 'chk:' + s.slug, cback = '<div class="flbk ck">' + flipHead('ON THE SPOT? ONE TAP', 'HOW IS IT<br>RIGHT NOW?', s.name + ' · AGAINST ' + (r ? (kite ? Math.round(r.w) + ' KT' : now.v) + ' FORECAST' : 'THE FORECAST')).replace('%ID%', esc(cid)) +
+      '<div class="flos">' + opts.map(function (o) { return '<button type="button" class="flo" data-act="chcheck" data-v="' + o[0] + '"' + (CHN.busy ? ' disabled' : '') + '><b>' + o[1] + '</b><small>' + esc(o[0] === 'as forecast' ? 'THE FORECAST IS RIGHT' : o[0] === 'stronger' ? 'SIZE DOWN' : o[0] === 'lighter' ? 'BRING THE BIGGER KITE' : 'SAY IT HOW IT IS') + '</small></button>'; }).join('') +
+      '<button type="button" class="flo pri" data-act="chhead"><b>I\'M HEADING DOWN</b><small>THE OTHERS SEE YOU\'RE COMING</small></button></div>' +
+      '<p class="fls mono">Only riders at the spot can post a check. We check your location once and never keep it.</p></div>';
+    var ckEl = $('#chCheck'), ckFront = ckEl.innerHTML; ckEl.innerHTML = flipWrap(cid, ckFront, cback, 'flck');
   }
   function chSend(body, check) {
     var slug = CHN.slug; if (!slug) return;
@@ -920,7 +925,7 @@
   function isIndoor(p) { return p.indoor === true || (p.indoor == null && INDOOR.indexOf(p.kind) >= 0); }
   function drawIndoor() {
     var el = $('#luIn'), nav = $('#isnIn'); if (!el) return;
-    var P = (S.plans || []).filter(function (p) { return p.city === S.city && isIndoor(p); });
+    var P = (S.plans || []).filter(function (p) { return p.city === S.city && isIndoor(p) && !(WIND && p.kind === 'boulder'); });
     el.hidden = !P.length; if (nav) nav.hidden = !P.length;
     if (!P.length) { el.innerHTML = ''; return; }
     // the line under the headline reads the real forecast: nothing good outside today or tomorrow says so
@@ -929,16 +934,37 @@
       : 'For the days the forecast says no. Say you\'re in, pick a day, and we put you with the others going.';
     el.innerHTML = '<div class="w19"><div class="k19"><i></i>RAIN OR SHINE · ' + P.length + ' INDOOR PLAN' + (P.length > 1 ? 'S' : '') + ' NEAR ' + esc(String(cityObj(S.city).name || S.city).toUpperCase()) + '</div>' +
       '<h2 class="h19">NO WIND? NO WAVES?<br><span>GO INDOORS.</span></h2><p class="p19">' + esc(lede) + '</p>' +
-      '<div class="in19g">' + P.map(function (p) {
-        var k = p.kind, mine = !!p.mine;
-        return '<button class="in19c" data-act="plan" data-plan="' + esc(p.slug) + '" aria-label="' + esc(p.title + ' at ' + p.place) + '">' +
-          '<span class="in19h" style="background:' + (SCOL[k] || SCOL.other) + '">' + icon19(k, 30) + '<b>' + esc(sname(k)) + '</b>' + (p.badge ? '<em>' + esc(p.badge) + '</em>' : '') + '</span>' +
-          '<span class="in19t">' + esc(p.title.toUpperCase()) + '</span><span class="in19p">' + esc(p.place) + '</span>' +
-          (p.hours ? '<span class="in19o">' + esc(p.hours) + '</span>' : '') +
-          '<span class="in19f"><small>' + (p.interested ? p.interested + ' IN' : 'BE THE FIRST') + '</small><span class="' + (mine ? 'wh' : 'lm') + '">' + (mine ? "YOU'RE IN" : "I'M IN") + '</span></span></button>';
-      }).join('') + '</div></div>';
+      '<div class="in19g">' + P.map(inCard).join('') + '</div></div>';
   }
-  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); drawIndoor(); if (WIND) { windDraw(); drawQuestW(); drawTripsW(); drawEndW(); } }
+  // an indoor plan's card; I'M IN turns it over to the day and how many
+  function inCard(p) {
+        var k = p.kind, mine = !!p.mine, id = 'i:' + p.slug; FLIPM[id] = { slug: p.slug };
+        var front = '<div class="in19c">' +
+          '<span class="wtch in19w"><span class="wtck" style="background:' + (SCOL[k] || SCOL.other) + '">' + icon19(k, 30) + '<span>' + esc(({ boulder: 'BOULDER', snow: 'SNOW', skydive: 'SKYDIVE' })[k] || sname(k).toUpperCase()) + '</span></span>' +
+            '<span class="wtcn" style="background-color:' + (SCOL[k] || SCOL.other) + '">' + (p.badge ? '<em class="in19b">' + esc(p.badge) + '</em>' : '') + '<span>' + esc(String(p.place || p.title).split('·')[0].trim().toUpperCase()) + '</span></span></span>' +
+          '<span class="in19t">' + esc(p.title.toUpperCase()) + '</span><span class="in19p">' + esc(p.place) + '</span>' +
+          (p.blurb ? '<span class="in19d">' + esc(p.blurb) + '</span>' : '') + (p.hours ? '<span class="in19o">' + esc(p.hours) + '</span>' : '') +
+          '<span class="in19f"><small>' + (p.interested ? p.interested + ' IN' : 'BE THE FIRST') + '</small>' +
+          (mine ? '<button type="button" class="wh" data-act="plan" data-plan="' + esc(p.slug) + '">YOU\'RE IN</button>' : '<button type="button" class="lm" data-act="flip" data-id="' + esc(id) + '">I\'M IN</button>') +
+          '</span><button type="button" class="in19m" data-act="plan" data-plan="' + esc(p.slug) + '">MORE ›</button></div>';
+        return mine ? front : flipWrap(id, front, '<div class="in19c flbc">' + flipPlan(id, p) + '</div>', 'flin');
+  }
+  // 2.44 BOULDERING: its own sport. No forecast and no crews yet: every gym in Noord-Holland and Barcelona, and I'M IN
+  // on a gym (which day, how many) is how we count who wants to boulder where (0038).
+  var BLD = { c: null };
+  function drawBoulder() {
+    var el = $('#wiBoulder'); if (!el) return;
+    var G = (S.allPlans || []).filter(function (p) { return p.kind === 'boulder'; });
+    el.hidden = !G.length; if (!G.length) { el.innerHTML = ''; return; }
+    var nl = function (p) { return p.city === 'amsterdam'; }, cc = BLD.c || (S.city === 'barcelona' || S.city === 'tarifa' ? 'es' : 'nl');
+    var L = G.filter(function (p) { return cc === 'nl' ? nl(p) : !nl(p); }), n = G.reduce(function (t, p) { return t + (p.interested || 0); }, 0);
+    var tab = function (k, t, m) { return '<button type="button" class="bldt" data-act="bldc" data-c="' + k + '" aria-pressed="' + (cc === k) + '">' + t + ' <small>' + m + '</small></button>'; };
+    el.innerHTML = '<div class="w19"><div class="k19"><i></i>NEW SPORT · BOULDERING · ' + G.length + ' GYMS</div>' +
+      '<h2 class="h19">ROCK DAY?<br><span>BOULDER TOGETHER.</span></h2><p class="p19">No ropes, no partner needed, any weather. Say which gym and which day: when enough of you are in, we put you together. ' + (n ? n + ' rider' + (n === 1 ? ' is' : 's are') + ' in so far.' : 'Be the first in.') + '</p>' +
+      '<div class="bldtabs" role="group" aria-label="Country">' + tab('nl', 'NOORD-HOLLAND', G.filter(nl).length) + tab('es', 'BARCELONA', G.filter(function (p) { return !nl(p); }).length) + '</div>' +
+      '<div class="in19g">' + L.map(inCard).join('') + '</div></div>';
+  }
+  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); drawIndoor(); if (WIND) { windDraw(); drawQuestW(); drawTripsW(); drawBoulder(); drawEndW(); } }
 
   // ---------------------------------------------------------------- 2.42 · the Wind Issue
   // The approved 2.42 mockup with the app's real data wherever the mockup had examples, and every part with nothing real
@@ -1538,12 +1564,15 @@
     el.hidden = !T.length; if (!T.length) { el.innerHTML = ''; return; }
     var cards = T.map(function (p) {
       var k = p.kind, col = SCOL[k] || SCOL.other, mine = !!p.mine, inc = (p.includes || []).slice(0, 3).join(', ').toUpperCase(), fc = firstCall(p);
-      return '<div class="wtc"><div class="wtch"><div class="wtck" style="background:' + col + '">' + icon19(k, 30) + '<span>' + esc(sname(k)) + '</span></div>' +
+      var card = '<div class="wtc"><div class="wtch"><div class="wtck" style="background:' + col + '">' + icon19(k, 30) + '<span>' + esc(sname(k)) + '</span></div>' +
         '<div class="wtcn" style="background-color:' + col + '"><span>' + esc(String(p.place || p.title).toUpperCase()) + '</span></div></div>' +
         '<div class="wtcd"><span class="mono">' + esc(String(p.hours || (p.price_from != null ? 'FROM €' + Math.round(p.price_from) : p.title)).toUpperCase()) + '</span><span class="wtcb' + (fc ? ' fc' : '') + '">' + esc(fc ? 'FIRST CALL' : String(p.badge || 'CREW TRIP').toUpperCase()) + '</span></div>' +
         '<p>' + esc(p.blurb || p.title) + '</p>' +
         '<div class="wtcw mono">' + (fc && !mine ? (fc.you ? 'FIRST CALL: SENDERS FIRST, AND THAT\'S YOU' : 'SENDERS FIRST · OPENS TO ALL IN ' + fc.left) : (p.interested ? p.interested + (p.interested === 1 ? ' RIDER IS IN' : ' RIDERS ARE IN') : 'BE THE FIRST IN') + (p.price_from != null && p.hours ? ' · FROM €' + Math.round(p.price_from) : '')) + '</div>' +
-        '<div class="wtcf"><span class="mono">' + (inc ? esc(inc) + ':<br>' : '') + 'ALL ON THE TRIP PAGE</span><button type="button" class="wb" data-act="plan" data-plan="' + esc(p.slug) + '" style="background:' + (mine ? '#FFE14D' : '#8DF5E8') + '">' + (mine ? 'YOU\'RE IN' : fc && !fc.you ? 'SEE THE TRIP' : 'I\'M IN') + '</button></div></div>';
+        '<div class="wtcf"><span class="mono">' + (inc ? esc(inc) + ':<br>' : '') + 'ALL ON THE TRIP PAGE</span>' + (mine || (fc && !fc.you) ? '<button type="button" class="wb" data-act="plan" data-plan="' + esc(p.slug) + '" style="background:' + (mine ? '#FFE14D' : '#8DF5E8') + '">' + (mine ? 'YOU\'RE IN' : 'SEE THE TRIP') + '</button>'
+        : '<button type="button" class="wb" data-act="flip" data-id="t:' + esc(p.slug) + '" style="background:#8DF5E8">I\'M IN</button>') + '</div></div>';
+      var tid = 't:' + p.slug; FLIPM[tid] = { slug: p.slug };
+      return mine || (fc && !fc.you) ? card : flipWrap(tid, card, '<div class="wtc flbc">' + flipPlan(tid, p) + '</div>', 'flwtc');
     }).join('');
     var html = '<div class="chk19" aria-hidden="true"></div><section class="wtr" id="trip-sec" aria-label="Trips"><div class="wtrw"><div class="wtrh"><div><div class="k19"><i></i>CREW TRIPS · WINTER 26/27</div><h2 class="wch2">TRIPS OF<br><span class="hlg">THE MONTH.</span></h2>' +
       '<p class="wcp">Winter, sorted. Pick a trip, see who\'s already in, and we put you together with the others going. You just pack the board.</p></div>' +
@@ -3176,6 +3205,90 @@
   // 2.40 · the 2.18 session card (B): the sport's tile and the spot on halftone, the day and the number that decides it,
   // the conditions with the best window (the day's line, tap for hour by hour), who's going as their cartoons with a
   // YOU? seat, the spot chat's last word, the seats, one button.
+  // ---- FLIP (2.44): a card turns over to its next step, so the action happens on the card itself. One pattern for the
+  // rider card (SWAP), a session (how you get there = your I'M IN), your crew (who's going, the chat), the spot check
+  // (post one) and a trip or a gym (which day, how many). The side you can't see is inert.
+  var FLIP = {};      // id -> true when turned over
+  var FLIPM = {};     // id -> what the back acts on
+  function flipWrap(id, front, back, cls) {
+    var on = !!FLIP[id];
+    return '<div class="flp' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" data-flip="' + esc(id) + '"><div class="flpi"><div class="flf"' + (on ? ' inert' : '') + '>' + front + '</div>' +
+      '<div class="flb"' + (on ? '' : ' inert') + '>' + back + '</div></div></div>';
+  }
+  function flipEl(id) { var all = document.querySelectorAll('[data-flip]'); for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-flip') === id) return all[i]; return null; }
+  function flipSet(id, on) {
+    FLIP[id] = on == null ? !FLIP[id] : !!on;
+    var el = flipEl(id); if (!el) return;
+    el.classList.toggle('on', FLIP[id]);
+    var f = el.querySelector('.flf'), b = el.querySelector('.flb');
+    if (f) f.inert = FLIP[id]; if (b) b.inert = !FLIP[id];
+    var t = FLIP[id] ? b && b.querySelector('button,a') : f && f.querySelector('[data-act="flip"]');
+    if (t) setTimeout(function () { try { t.focus({ preventScroll: true }); } catch (e) {} }, 300);
+  }
+  function flipBack(id, html) { var el = flipEl(id), b = el && (el.querySelector('.flb > .flbc') || el.querySelector('.flb')); if (b) b.innerHTML = html; }
+  function flipHead(k, t, sub) { return '<div class="flh"><span class="mono">' + esc(k) + '</span><button type="button" class="flx" data-act="flip" data-id="' + '%ID%' + '" aria-label="Turn back">⇄ BACK</button></div><div class="flt">' + t + '</div>' + (sub ? '<div class="fls mono">' + esc(sub) + '</div>' : ''); }
+  // a session's back: how you get there. That tap is your I'M IN (or your START).
+  function flipGetting(id, k, sub, cost) {
+    var sm = cost ? seatMath(cost, 4) : null, seats = HI8.store.get('seats', 3);
+    var o = function (g, t, x) { return '<button type="button" class="flo" data-act="flipgo" data-id="' + esc(id) + '" data-g="' + g + '"><b>' + t + '</b><small>' + esc(x) + '</small></button>'; };
+    return '<div class="flbk">' + flipHead('HOW ARE YOU GETTING THERE?', 'ONE TAP<br>AND YOU\'RE IN.', sub).replace('%ID%', esc(id)) + '<div class="flos">' +
+      o('drive', 'I\'LL DRIVE', seats + ' SEAT' + (seats === 1 ? '' : 'S') + ' FOR OTHERS' + (sm ? ' · ~' + money(sm.share * 3) + ' FUEL BACK' : '') + ' · +' + XPR.drive + ' XP') +
+      o('seat', 'I NEED A SEAT', (sm ? '~' + money(sm.pay) + ' A SEAT, FUEL SPLIT' : 'A SEAT IN SOMEONE\'S CAR')) +
+      o('own', 'MEETING THERE', 'YOUR OWN WAY') + '</div><div class="flf2 mono">' + esc(xpLine(k)) + '</div></div>';
+  }
+  function xpLine(k) { return 'RIDE IT: +' + XPR.ride + ' XP' + (newSport(k) ? ' · NEW SPORT +' + XPR.sport : ''); }
+  // your crew's back: who's going and the last lines of the chat
+  var FLIPCHAT = {};
+  function flipCrew(id, c) {
+    var K = crewCards(c) || [], M = FLIPCHAT[c.code];
+    var who = K.length ? K.slice(0, 8).map(function (k) { return '<span class="flw">' + (k.avatar ? '<img src="' + esc(HI8.avatarUrl(k.avatar)) + '" alt="">' : '<i>' + esc(k.initials || '?') + '</i>') + '<b>' + esc(k.me ? 'YOU' : String(k.name || k.initials || 'RIDER').toUpperCase()) + '</b><small>' + esc(k.host ? 'CAPTAIN' : (LEVEL[k.level] || '').toUpperCase()) + '</small></span>'; }).join('') : '<span class="fls mono">' + c.going + ' GOING</span>';
+    var chat = M == null ? '<p class="flc mono"><span class="spin"></span></p>' : !M.length ? '<p class="flc mono">No messages yet. Say hi and sort the cars.</p>'
+      : M.slice(-3).map(function (m) { return '<p class="flc"><b>' + esc(m.kind !== 'msg' ? 'Hi8' : m.mine ? 'YOU' : String(m.name || '').toUpperCase()) + '</b> ' + esc(m.body) + '</p>'; }).join('');
+    return '<div class="flbk">' + flipHead('YOUR CREW · ' + dayRel(c.day) + ' ' + hm(c.start), esc(String(c.spot_name || '').toUpperCase())).replace('%ID%', esc(id)) +
+      '<div class="flwho">' + who + '</div><div class="flchat">' + chat + '</div>' +
+      '<div class="flos one"><button type="button" class="flo pri" data-act="crew" data-code="' + esc(c.code) + '"><b>OPEN THE CREW</b><small>CHAT, CARS, MEETING POINT</small></button></div></div>';
+  }
+  function flipCrewLoad(id, c) {
+    if (FLIPCHAT[c.code] || !signedIn()) { if (!signedIn()) FLIPCHAT[c.code] = []; return; }
+    HI8.withKey('hi8_messages', { p_code: c.code, p_after: 0 }, { noQueue: true }).then(function (m) { FLIPCHAT[c.code] = Array.isArray(m) ? m : []; flipBack(id, flipCrew(id, c)); },
+      function () { FLIPCHAT[c.code] = []; flipBack(id, flipCrew(id, c)); });
+  }
+  // a trip's or a gym's back: which day, how many, I'M IN
+  var FLIPPL = {};
+  function flipPlan(id, p) {
+    var f = FLIPPL[id] || (FLIPPL[id] = { day: null, people: 1, busy: false }), days = [];
+    for (var i = 0; i < 7; i++) days.push(FX.addDays(S.today, i));
+    var chip = function (d, t) { return '<button type="button" class="flch" data-act="flipday" data-id="' + esc(id) + '" data-day="' + (d || '') + '" aria-pressed="' + (f.day === d) + '">' + esc(t) + '</button>'; };
+    return '<div class="flbk">' + flipHead('WHICH DAY? HOW MANY?', esc(String(p.title || '').toUpperCase()), p.place).replace('%ID%', esc(id)) +
+      '<div class="flds">' + chip(null, 'ANY DAY') + days.map(function (d) { return chip(d, d === S.today ? 'TODAY' : FX.dayShort(d)); }).join('') + '</div>' +
+      '<div class="flpp"><span class="mono">HOW MANY OF YOU</span><span class="step"><button type="button" data-act="flippeople" data-id="' + esc(id) + '" data-d="-1" aria-label="Fewer">−</button><b>' + f.people + '</b><button type="button" data-act="flippeople" data-id="' + esc(id) + '" data-d="1" aria-label="More">+</button></span></div>' +
+      '<div class="flos one"><button type="button" class="flo pri" data-act="flipplan" data-id="' + esc(id) + '"' + (f.busy ? ' disabled' : '') + '><b>' + (f.busy ? '<span class="spin"></span>' : 'I\'M IN') + '</b><small>' + esc((p.interested ? p.interested + ' ALREADY IN · ' : '') + 'WE PUT YOU WITH THE OTHERS GOING') + '</small></button></div></div>';
+  }
+  function flipGo(id, g) {
+    var m = FLIPM[id]; if (!m) return;
+    HI8.store.set('getting', g);
+    if (m.type === 'start') { if (m.sport && m.sport !== S.sport) setSport(m.sport); newStart({ date: m.date, from: m.from, to: m.to, spot: m.spot, quick: true }); if (S.sf) S.sf.getting = g; flipSet(id, false); go('#start'); return; }
+    var lv = HI8.store.get('lv.' + m.sport, null);
+    if (!signedIn() || !lv || (m.levels === 'regular' && lv === 'rookie')) { S.flipGet = g; S.autoJoin = String(m.code).toUpperCase(); flipSet(id, false); openCrew(m.code); return; }
+    var el = flipEl(id), bs = el ? el.querySelectorAll('.flo') : []; for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+    var btn = el && el.querySelector('.flo[data-g="' + g + '"] b'); if (btn) btn.innerHTML = '<span class="spin"></span>';
+    HI8.withKey('hi8_join_crew', { p_code: m.code, p_level: lv, p_getting: g, p_seats: g === 'drive' ? HI8.store.get('seats', 3) : 0, p_car_with: null }, { noQueue: true }).then(function () {
+      track('join', m.code); FLIP[id] = false;
+      var how = g === 'drive' ? 'you drive' : g === 'seat' ? 'you\'re on the list for a seat' : 'you meet there';
+      toast("You're in: " + how + '. Ride it: +' + (XPR.ride + (g === 'drive' ? XPR.drive : 0)) + ' XP. <button class="opt" data-act="crew" data-code="' + esc(m.code) + '" style="margin-left:8px">OPEN</button>', 7000);
+      HI8.loadCrews(true).then(function () { drawSessions(); luRedraw(); }, noop); HI8.loadMine(true).catch(noop); loadLive();
+    }, function (e) { toast(errText(e), 5000); flipSet(id, false); S.flipGet = g; S.autoJoin = String(m.code).toUpperCase(); openCrew(m.code); });
+  }
+  function flipPlanGo(id) {
+    var m = FLIPM[id], f = FLIPPL[id], p = m && planBy(m.slug); if (!p || !f || f.busy) return;
+    if (!signedIn()) { S.pf = { slug: p.slug, day: f.day, people: f.people, busy: false, err: null }; flipSet(id, false); go('#plan/' + p.slug); return; }
+    f.busy = true; flipBack(id, flipPlan(id, p));
+    HI8.rpc('hi8_plan_interest', { p_plan: p.slug, p_day: f.day || null, p_people: f.people, p_note: null, p_source: src().source || 'flip', p_ref: src().ref || null, p_key: HI8.me().key }).then(function (out) {
+      f.busy = false; FLIP[id] = false; p.mine = { day: f.day || null, people: f.people }; p.interested = out.interested;
+      toast("You're in" + (f.day ? ' for ' + dayInLine(f.day) : '') + '. We\'ll put you with the others going.', 6000); loadPlans();
+    }, function (e) { f.busy = false; flipBack(id, flipPlan(id, p)); toast(errText(e), 5000); });
+  }
+
   function adCard19(a, i, act) {
     var c = a.c, w = a.w, k = a.sport, slug = c ? c.spot : w.spot.slug, spot = HI8.spot(slug), sp = fxSpot(slug);
     a.spotObj = spot;
@@ -3203,19 +3316,27 @@
       btn = 'START A CREW'; attrs = 'data-act="startwin" data-sport="' + k + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '" data-spot="' + esc(slug) + '"';
       gl = (lk ? lk.n + ' UP FOR IT · ' : '') + 'NOBODY YET · YOU\'D BE #1';
     }
-    var seat = '';
+    var seat = '', fid = null, back = '';
+    var fcost = hub && spot && spot.lat ? tripCost(hub, spot) : null;
+    if (c && !a.mine && /^(I'M IN|MAKE IT GO)$/.test(btn)) { fid = 's:' + c.code; FLIPM[fid] = { type: 'join', code: c.code, sport: k, levels: c.levels };
+      back = flipGetting(fid, k, name + ' · ' + dayRel(a.date) + ' ' + hm(c.start), fcost); attrs = 'data-act="flip" data-id="' + esc(fid) + '"'; }
+    else if (!c && !a.quiet && btn === 'START A CREW') { fid = 'w:' + k + ':' + slug + ':' + w.date + ':' + w.from; FLIPM[fid] = { type: 'start', sport: k, date: w.date, from: w.from, to: w.to, spot: slug };
+      back = flipGetting(fid, k, 'START IT · ' + name + ' · ' + dayRel(w.date) + ' ' + pad(w.from) + ':00', fcost); attrs = 'data-act="flip" data-id="' + esc(fid) + '"'; }
+    else if (c && a.mine) { fid = 'm:' + c.code; FLIPM[fid] = { type: 'mine', c: c }; back = flipCrew(fid, c); }
     if (c) { var cost = hub && spot ? tripCost(hub, spot) : null, sm = cost && c.seats_free > 0 ? seatMath(cost, 4) : null;
       seat = c.seats_free > 0 ? c.seats_free + ' SEAT' + (c.seats_free > 1 ? 'S' : '') + (hub ? ' FROM ' + hub.name.toUpperCase() : '') + (sm ? ' · ' + money(sm.pay) : '') : c.drivers ? 'CAR FULL' : 'NO DRIVER YET'; }
     else if (min && hub) seat = min + ' MIN FROM ' + hub.name.toUpperCase();
     var warn = f && windy(k) && f.shore === 'onshore' ? 'Onshore' + (f.g - f.w >= 8 ? ', gusts to ' + f.g + ' kt' : '') + ': choppy' : f && /gusty/.test((f.why || []).join(' ')) ? 'Gusty: ' + f.w + ' kt, gusts ' + f.g : '';
-    return '<article class="ad c19' + (a.mine ? ' mine' : '') + (a.rank >= 2 ? ' off' : '') + (best ? ' best' : '') + '" data-date="' + a.date + '" aria-label="' + esc(SPORT[k].name + ', ' + name + ', ' + dayRel(a.date) + (best ? ', the best pick' : '')) + '">' +
+    var card = '<article class="ad c19' + (a.mine ? ' mine' : '') + (a.rank >= 2 ? ' off' : '') + (best ? ' best' : '') + '" data-date="' + a.date + '" aria-label="' + esc(SPORT[k].name + ', ' + name + ', ' + dayRel(a.date) + (best ? ', the best pick' : '')) + '">' +
       (best ? '<span class="k2best" aria-hidden="true">★ BEST PICK</span>' : '') + (a.mine ? '<div class="k2on" aria-hidden="true"></div>' : '') +
       '<div class="c19h"><div class="c19t" style="background:' + (SCOL[k] || '#1F7A6B') + '">' + icon19(k, 30) + '<span>' + esc(sname(k)) + '</span></div>' +
         '<div class="c19n a-' + k + '">' + (c && c.live ? '<span class="rib19">LIVE</span>' : '') + '<h3>' + esc(name) + '</h3></div></div>' +
       '<div class="c19r"><span>' + esc(when) + ' <b>' + esc(cond) + '</b></span>' + (vd ? '<span class="vd19 t-' + tone + '">' + esc(vd) + '</span>' : '') + '</div>' + cx +
       '<div class="c19g"><span class="cfs">' + faces19(c, 3) + (a.mine ? '' : you19()) + '</span><span>' + esc(gl) + '</span></div>' +
       (warn ? '<div class="k2w">' + esc(warn) + '</div>' : '') + (c && a.rank < 2 ? whyFit(c, 'scwhy k2fit') : '') + feedLine(slug) + (!c && !a.quiet ? ifGoes(k, a.date) : '') +
-      '<div class="c19f"><span>' + esc(seat) + '</span><button class="c19go" ' + attrs + '>' + esc(btn) + (WIND && /^(I'M IN|START A CREW|MAKE IT GO)$/.test(btn) ? xpTag(k) : '') + '</button></div></article>';
+      '<div class="c19f"><span>' + esc(seat) + '</span>' + (a.mine && fid ? '<button class="c19go c19w" data-act="flip" data-id="' + esc(fid) + '" aria-label="Who\'s going and the chat">⇄ WHO\'S GOING</button>' : '') +
+      '<button class="c19go" ' + attrs + '>' + esc(btn) + (WIND && /^(I'M IN|START A CREW|MAKE IT GO)$/.test(btn) ? xpTag(k) : '') + '</button></div></article>';
+    return fid ? flipWrap(fid, card, '<div class="ad c19 flbc">' + back + '</div>', 'flad') : card;
   }
   // the last card: nothing fits
   function adEnd() {
@@ -3555,7 +3676,7 @@
   // the join form, opened from I'M IN or straight from I'M GOING on a session
   function openJoin() {
         var c = S.crew.data, me = c.me;
-        S.jf = { level: me ? me.level : HI8.store.get('lv.' + c.sport, 'regular'), getting: me ? me.getting : null, seats: me && me.getting === 'drive' ? me.seats : 3, err: null, busy: false };
+        S.jf = { level: me ? me.level : HI8.store.get('lv.' + c.sport, 'regular'), getting: me ? me.getting : S.flipGet || null, seats: me && me.getting === 'drive' ? me.seats : HI8.store.get('seats', 3), err: null, busy: false }; S.flipGet = null;
         renderSheet(); setTimeout(function () { var el = $('#joinForm'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 40);
   }
   // what the car costs and what a seat saves, for anyone who isn't driving
@@ -4081,7 +4202,7 @@
   }
 
   // ---- A PLAN: a day out, "I'm in", with the others going
-  function planBy(slug) { return (S.plans || []).concat(S.trips || []).filter(function (p) { return p.slug === slug; })[0] || null; }
+  function planBy(slug) { return (S.plans || []).concat(S.trips || [], S.allPlans || []).filter(function (p) { return p.slug === slug; })[0] || null; }
   function sheetPlan() {
     var p = planBy(S.pf.slug), f = S.pf;
     if (!p) return shell('PLAN', S.plans ? '<div class="err">That plan isn\'t on any more.</div>' : '<div class="sec"><div class="skel"></div></div>', '', true);
@@ -4129,7 +4250,7 @@
   }
   function loadPlans() {
     if (!HI8.live) return Promise.resolve();
-    HI8.rpc('hi8_plans', { p_city: null, p_key: HI8.me().key || null }).then(function (P) { S.trips = (P || []).filter(function (p) { return p.trip; }); drawWhere(); if (WIND) drawTripsW(); }, noop);
+    HI8.rpc('hi8_plans', { p_city: null, p_key: HI8.me().key || null }).then(function (P) { S.allPlans = P || []; S.trips = S.allPlans.filter(function (p) { return p.trip; }); drawWhere(); if (WIND) { drawTripsW(); drawBoulder(); } }, noop);
     return HI8.rpc('hi8_plans', { p_city: S.city, p_key: HI8.me().key || null }).then(function (P) { S.plans = P || []; drawPlans(); if (S.view === 'plan' || S.view === 'me') renderSheet(); }, function () { S.plans = S.plans || []; });
   }
 
@@ -5313,13 +5434,19 @@
         if (ci === WI.cc.sel && D0[ci] && D0[ci].me && D0[ci].made && signedIn()) { hcFlip(); break; }
         if (WI.cc.flip) WI.cc.flip = false; WI.cc.sel = ci; drawCardsW(); break; }
       case 'hcflip': hcFlip(); break;
+      case 'flip': { var fm = FLIPM[d.id]; flipSet(d.id); if (FLIP[d.id] && fm && fm.type === 'mine') flipCrewLoad(d.id, fm.c); break; }
+      case 'flipgo': flipGo(d.id, d.g); break;
+      case 'flipday': { var fp = FLIPPL[d.id]; if (fp) { fp.day = d.day || null; var pp = planBy((FLIPM[d.id] || {}).slug); if (pp) flipBack(d.id, flipPlan(d.id, pp)); } break; }
+      case 'flippeople': { var fq = FLIPPL[d.id]; if (fq) { fq.people = Math.max(1, Math.min(12, fq.people + Number(d.d))); var pq = planBy((FLIPM[d.id] || {}).slug); if (pq) flipBack(d.id, flipPlan(d.id, pq)); } break; }
+      case 'flipplan': flipPlanGo(d.id); break;
+      case 'bldc': BLD.c = d.c; drawBoulder(); break;
       case 'tvw': WI.tv.on = !WI.tv.on; drawTVW(); break;
       case 'tvch': WI.tv.ch = d.k; WI.tv.i = 0; drawTVW(); break;
       case 'wisp': WI.sp = d.v; drawEndW(); break;
       case 'wiplace': WI.city = d.v; drawEndW(); break;
       case 'wicall': wiCall(); break;
-      case 'chcheck': chSend('Check: ' + d.v + (d.v === 'as forecast' ? '' : ' than forecast'), true); break;
-      case 'chhead': chSend('Heading down now.'); break;
+      case 'chcheck': FLIP['chk:' + CHN.slug] = false; chSend('Check: ' + d.v + (d.v === 'as forecast' ? '' : ' than forecast'), true); break;
+      case 'chhead': FLIP['chk:' + CHN.slug] = false; chSend('Heading down now.'); break;
       case 'chsend': { var ci = $('#chIn'), cv = ci ? ci.value.trim() : ''; if (cv) chSend(cv); else if (ci) ci.focus(); break; }
       case 'st19': { ST[d.k] = d.v; if (!ST.t0) ST.t0 = Date.now(); if (ST.sp && ST.d && ST.how && !ST.t1) ST.t1 = Date.now(); drawStartB(); break; }
       case 'st19go': {
