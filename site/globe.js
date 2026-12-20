@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var RAD = Math.PI / 180, TAU = 2 * Math.PI;
-  var COL = { kite: '#2F758B', wing: '#6B3FA0', surf: '#2BA3B5', sup: '#2E9B82', mtb: '#1A4FA0', mx: '#B5532B', windsurf: '#2F758B' };
+  var COL = { kite: '#1F7A6B', wing: '#6B3FA0', surf: '#2BA3B5', sup: '#2E9B82', mtb: '#1A4FA0', mx: '#B5532B', windsurf: '#1F7A6B' };
   var ICON = {
     kite: '<path d="M4 13 C4 7 10 3 16 4 C20 5 21 8 20 11"/><path d="M4 13 L14 21"/><path d="M20 11 L14 21"/>',
     mtb: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16 L10 9 H15 L18 16"/><path d="M10 9 L12 16 L15 9"/>',
@@ -80,7 +80,7 @@
       '<div class="gcard" id="gcard" hidden></div><p class="gnote" aria-hidden="true">DRAG TO SPIN · TAP A SPOT</p>';
     G.cv = el.querySelector('.gcv'); G.ctx = G.cv.getContext('2d'); G.pins = el.querySelector('.gpins'); G.card = el.querySelector('.gcard');
     G.pins.innerHTML = G.spots.map(function (s, i) {
-      return '<button type="button" class="gpin' + (s.soon ? ' soon' : '') + '" data-i="' + i + '" style="background:' + (COL[s.sport] || '#2F758B') + '" aria-label="' + esc(s.name + (s.soon ? ', coming soon' : '')) + '">' +
+      return '<button type="button" class="gpin' + (s.soon ? ' soon' : '') + '" data-i="' + i + '" style="background:' + (COL[s.sport] || '#1F7A6B') + '" aria-label="' + esc(s.name + (s.soon ? ', coming soon' : '')) + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (ICON[s.sport] || ICON.kite) + '</g></svg></button>';
     }).join('');
     G.pins.addEventListener('click', function (e) { var b = e.target.closest('.gpin'); if (b) select(Number(b.getAttribute('data-i')), true); });
@@ -157,12 +157,12 @@
     var o = orient(G.v.lon, G.v.lat);
     // the sunset behind, the hard shadow
     var sx = cx - R * .62, sy = cy - R * .58, sg = c.createLinearGradient(0, sy - R * .55, 0, sy + R * .55);
-    sg.addColorStop(0, '#FFC08A'); sg.addColorStop(.5, '#F7953F'); sg.addColorStop(1, '#EC6F37');
+    sg.addColorStop(0, '#FFD27A'); sg.addColorStop(.5, '#F7953F'); sg.addColorStop(1, '#EC6F37');
     c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, R * .55, 0, TAU); c.fill();
     c.fillStyle = '#111111'; c.beginPath(); c.arc(cx + 12, cy + 12, R, 0, TAU); c.fill();
     // the sea
     var og = c.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
-    og.addColorStop(0, '#4FA0B8'); og.addColorStop(.6, '#2F758B'); og.addColorStop(1, '#1C4C63');
+    og.addColorStop(0, '#4FA0B8'); og.addColorStop(.6, '#1F7A6B'); og.addColorStop(1, '#1C4C63');
     c.fillStyle = og; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
     c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip();
     var pat = c.createPattern(G.dots, 'repeat'); if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().scale(1 / (G.dots.width / 7)));

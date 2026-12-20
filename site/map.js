@@ -207,7 +207,7 @@
     }
 
     // the 2.7 verdict colours: EPIC pink, GOOD lime, OK yellow, NO GO sand
-    var TONE = { epic: '#FF2D78', good: '#C8FF3D', ok: '#FFA15A', no: '#E7E2D4', none: '#C9C4B6', dark: '#5C6672' };
+    var TONE = { epic: '#FF2D78', good: '#C8FF3D', ok: '#FFE14D', no: '#E7E2D4', none: '#C9C4B6', dark: '#5C6672' };
     var INK = { epic: '#FFFFFF' };
     // where each marker and its label go: markers that would overlap move apart a little; a label goes right of
     // its marker, or left, whichever is clear (and loses its second line when neither is)
@@ -306,13 +306,13 @@
           ctx.font = '700 9.5px "Space Mono", ui-monospace, monospace';
           var tw2 = ctx.measureText(tag).width + 10, tx = x - tw2 / 2; ty = y + r + 5;
           ctx.fillStyle = '#111111'; ctx.fillRect(tx + 2, ty + 2, tw2, 15);
-          ctx.fillStyle = seat ? '#FF2D78' : '#FFA15A'; ctx.fillRect(tx, ty, tw2, 15);
+          ctx.fillStyle = seat ? '#FF2D78' : '#FFE14D'; ctx.fillRect(tx, ty, tw2, 15);
           ctx.strokeStyle = '#111111'; ctx.lineWidth = 1.5; ctx.strokeRect(tx, ty, tw2, 15);
           ctx.fillStyle = seat ? '#FFFFFF' : '#111111'; ctx.textAlign = 'center'; ctx.fillText(tag, x, ty + 8); ctx.textAlign = 'left';
           if (s.crews > 1) { // and how many crews, in the corner
             var bx = x + r - 1, by = y - r - 1;
             ctx.fillStyle = '#111111'; ctx.fillRect(bx - 8, by - 8, 17, 17);
-            ctx.fillStyle = '#FFA15A'; ctx.fillRect(bx - 6.5, by - 6.5, 14, 14);
+            ctx.fillStyle = '#FFE14D'; ctx.fillRect(bx - 6.5, by - 6.5, 14, 14);
             ctx.fillStyle = '#111111'; ctx.font = '400 11px Anton, Impact, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(s.crews), bx + 0.5, by + 1); ctx.textAlign = 'left';
           }
         }

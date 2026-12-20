@@ -203,7 +203,7 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
-## 2.43 · Five pages, golden hour, and the ride game
+## 2.43 · Five pages, the 2.42 colours, the ride game and card swaps
 
 - **Five pages instead of one long one.** The front page was 19.4 phone screens. It is now RIDE (the cover, the
   sessions, why riders use Hi8, the 3-tap sign-up: 3.9 screens), SPOTS (the spot channels, the live map, the week
@@ -213,10 +213,17 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
   the back button works, and a link or button to something on another page opens that page first. Nothing was
   removed: the 3-tap start stays built but off the front (every START A CREW opens the short start), and tomorrow's
   call box at the end is gone because the cover and the first session card already say the same.
-- **Colours: golden hour (60-30-10 kept).** Sand 60, ocean 30, sunset 10, as approved, with the sun yellow #FFE14D
-  replaced by apricot #FFA15A (and its light tints #FFC79B, #FFE3CC, #FFEEDF) for highlights, selected states, the Hi8
-  chip and the 14-19 kt wind band. Pink #E0115B stays for actions and anything live; lime stays only as data. Navy on
-  apricot is 8.2:1; apricot text goes on navy only, never on the ocean blues (2.6:1).
+- **Colours: back to 2.42 (20 Dec 2026).** The 60-30-10 test (sand, ocean, sunset, then apricot) is undone: black
+  ink #111, lime #C8FF3D, hot pink #FF2D78, sun yellow #FFE14D, mint #8DF5E8 and the halftone blues and teals, line
+  for line as they were before it. What was built after it (pages, cards, the game) uses the same colours. The Charger
+  badge has yellow chevrons again.
+- **Swap cards at events (0037).** CREW page, your card, SWAP CARDS · QR: a QR that lasts the evening, with where you
+  are if you like ("Hi8 night Amsterdam"). The riders you meet scan it with their camera (`?m=CODE`) or type its 6
+  letters. You're both in RIDERS YOU MET: their card joins your deck and crew collection, you see their next crew and
+  join in one tap, and from any crew you're in, TELL THE RIDERS YOU MET emails each of them once. Someone without a
+  rider number sees whose QR it is (first name and cartoon) and is added as soon as they join or start a crew. REMOVE
+  removes it for both. Showing your QR shares your card and Instagram name, never your email or phone. The QR is made
+  on the phone (`site/qr.js`, no outside service).
 - **The ride game.** Points come only from real rides (`hi8_rider_stats`, 0035, 0036): 100 a ride, +50 when you
   drove, +50 for a crew you started, +150 for every sport after your first, +25 for every spot after your first;
   -100 for a no-show (the captain marks it) and -50 for leaving in the last 3 hours before a crew that still went

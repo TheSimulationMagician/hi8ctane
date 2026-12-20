@@ -8,5 +8,5 @@ studio (metal, lacquer, a sunset studio for the reflections) in `render.html`, r
 Then trim, square and save as WebP (192 px) into `site/3d/`. Change a colour or an angle in `kit.json` and render
 again. A 3D artist can replace any of them with the same file name and size.
 
-The colours follow the card frames: GROM and LOCAL in sea blues, CHARGER deep blue with apricot chevrons (#FFA15A),
+The colours follow the card frames: GROM and LOCAL in sea blues, CHARGER deep blue with sun yellow chevrons (#FFE14D),
 SENDER the sunset, LEGEND foil. The chrome 8 and the XP coin of the first 2.43 test are gone: only the badges stayed.
