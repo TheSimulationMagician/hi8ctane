@@ -1,0 +1,73 @@
+[
+ {
+  "out": "rank1.png",
+  "size": 512,
+  "scene": 0,
+  "n": 1,
+  "rim": "#4592AA",
+  "face": "#2F758B",
+  "chev": "#F7F5EE",
+  "chevMetal": 1,
+  "faceMetal": 0.5,
+  "rough": 0.28,
+  "yaw": -0.45,
+  "pitch": 0.25
+ },
+ {
+  "out": "rank2.png",
+  "size": 512,
+  "scene": 0,
+  "n": 2,
+  "rim": "#2F758B",
+  "face": "#1C4C63",
+  "chev": "#F7F5EE",
+  "chevMetal": 1,
+  "faceMetal": 0.5,
+  "rough": 0.26,
+  "yaw": -0.45,
+  "pitch": 0.25
+ },
+ {
+  "out": "rank3.png",
+  "size": 512,
+  "scene": 0,
+  "n": 3,
+  "rim": "#1C4C63",
+  "face": "#10232E",
+  "chev": "#FFE14D",
+  "chevMetal": 0,
+  "faceMetal": 0.3,
+  "rough": 0.22,
+  "yaw": -0.45,
+  "pitch": 0.25
+ },
+ {
+  "out": "rank4.png",
+  "size": 512,
+  "scene": 0,
+  "n": 4,
+  "rim": "#FFC65A",
+  "face": "#EF7B3B",
+  "chev": "#F7F5EE",
+  "chevMetal": 1,
+  "faceMetal": 0,
+  "rough": 0.14,
+  "yaw": -0.45,
+  "pitch": 0.25
+ },
+ {
+  "out": "rank5.png",
+  "size": 512,
+  "scene": 0,
+  "n": 5,
+  "rim": "#F2F4F5",
+  "face": "#10232E",
+  "chev": "#F2F4F5",
+  "chevMetal": 1,
+  "faceMetal": 0.2,
+  "rough": 0.08,
+  "iri": 0.85,
+  "yaw": -0.45,
+  "pitch": 0.25
+ }
+]

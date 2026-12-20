@@ -203,6 +203,63 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.43 · Five pages, the 2.42 colours, the ride game and card swaps
+
+- **Five pages instead of one long one.** The front page was 19.4 phone screens. It is now RIDE (the cover, the
+  sessions, why riders use Hi8, the 3-tap sign-up: 3.9 screens), SPOTS (the spot channels, the live map, the week
+  ahead and the best window: 4.4), CREW (rider cards and the ride game: 4.2), TRIPS (crew trips, days out, indoors:
+  3.1) and TV (1.7). Tabs in the header on a desktop, a bar at the bottom on a phone with the one thing to do now in
+  the middle. Each page has its own address (`?p=spots`, `?p=crew`, `?p=trips`, `?p=tv`; RIDE is the plain address),
+  the back button works, and a link or button to something on another page opens that page first. Nothing was
+  removed: the 3-tap start stays built but off the front (every START A CREW opens the short start), and tomorrow's
+  call box at the end is gone because the cover and the first session card already say the same.
+- **Colours: back to 2.42 (20 Dec 2026).** The 60-30-10 test (sand, ocean, sunset, then apricot) is undone: black
+  ink #111, lime #C8FF3D, hot pink #FF2D78, sun yellow #FFE14D, mint #8DF5E8 and the halftone blues and teals, line
+  for line as they were before it. What was built after it (pages, cards, the game) uses the same colours. The Charger
+  badge has yellow chevrons again.
+- **The rider card: the Hi8 rider cam, die-cut (approved 20 Dec).** A camcorder viewfinder (REC, the date, the XP counter,
+  a slow zoom) cut out like a sticker, the name in the logo's ransom-note letters, a starburst with the rides, the rank
+  badge and the counts as LCD readouts. One design everywhere: the CREW deck, crew sheets, the card you tap open, the editor.
+  Tap your own card (or ⇄ SWAP CARDS) and it turns over to your swap QR; tap again to turn it back.
+- **Swap cards at events (0037).** CREW page, your card, SWAP CARDS · QR: a QR that lasts the evening, with where you
+  are if you like ("Hi8 night Amsterdam"). The riders you meet scan it with their camera (`?m=CODE`) or type its 6
+  letters. You're both in RIDERS YOU MET: their card joins your deck and crew collection, you see their next crew and
+  join in one tap, and from any crew you're in, TELL THE RIDERS YOU MET emails each of them once. Someone without a
+  rider number sees whose QR it is (first name and cartoon) and is added as soon as they join or start a crew. REMOVE
+  removes it for both. Showing your QR shares your card and Instagram name, never your email or phone. The QR is made
+  on the phone (`site/qr.js`, no outside service).
+- **The ride game.** Points come only from real rides (`hi8_rider_stats`, 0035, 0036): 100 a ride, +50 when you
+  drove, +50 for a crew you started, +150 for every sport after your first, +25 for every spot after your first;
+  -100 for a no-show (the captain marks it) and -50 for leaving in the last 3 hours before a crew that still went
+  (not after a plan change, not if it was called off, not if you came back). Never below 0. Ranks and what they open:
+  Grom 0 (join and start crews, your card), Local 300 (LOCALS crews), Charger 800 (apply to captain), Sender 1,500
+  (first call on new crew trips), Legend 2,500 (the foil card, first invites to Hi8 nights). The server checks LOCALS
+  and first call with the same sum (`hi8_rider_xp`). SHOWS UP is rides against no-shows and late cancels.
+- **LOCALS crews (0036).** A captain can make an independent crew LOCALS on the crew sheet; riders new to it need the
+  Local rank. Its card says LOCALS, and a rider below Local sees SEE THE CREW instead of an I'M IN that would fail.
+- **First call on trips (0036).** A trip with `first_call_until` takes I'M IN only from Senders until then; its card
+  says FIRST CALL and when it opens to everyone, and the trip sheet says so instead of a form the server would refuse.
+- **LEVEL UP THIS WEEK.** Your rank, points, streak, stats, what the next rank opens and the ladder (or how the points
+  work, for a visitor), APPLY TO CAPTAIN from Charger up, and three quests from your rides and the real forecast.
+- **Rider cards: a 90s surf-contest card, the kind TV cut to before a heat (our own design).** The frame is the rank's
+  colour, the same as its 3D badge (sea blues, then the sunset, then foil), with a hibiscus print; the art is a Hawaii
+  sunset on a TV screen with palms, the rider's cartoon, the sport's foreground (a wave, peaks, dunes) and the 3D rank
+  badge; the name runs in a lower third; rides, spots and drives are the heat scores; then the rank and an XP meter.
+  Home spot and years riding only where the card is public or you're in the crew. Nothing on it moves on its own.
+- **The five 3D rank badges (`site/3d/`, rendered by `design/3d/`)** on the cards, the HUD, the ladder, the card panel
+  and the rank-up message. The chrome 8 and the XP coin of the first test are gone.
+- **No decisions to make.** One best ride, the same on the cover, the bar at the bottom and NO PLANNING: a crew going
+  in the next few sessions beats an empty window, and the forecast is never against it. A visitor taps I'M IN on it
+  and signs up inside the join (name and email); with no crew to join, the cover is the sign-up. Every START A CREW
+  opens the short start, filled in with the best window and spot. Ranking up shows your new badge once; the joined
+  message says what the ride is worth.
+- **Why riders use it**, at the end of RIDE: eight tiles (no planning, never ride alone, someone counts on you, split
+  the car, ride a level up, the same faces, doors open, a game you play outside), each a tap to the thing it promises.
+- **Counting what works.** Opening a page is counted like the other events (anonymous, `hi8_track('page')`, 0036), so
+  we can see which pages riders use. The privacy page says so.
+- **Lighter:** a 1,107-line block of `app.css` was in the file twice (98 KB); the first copy is gone. The weekend
+  proposal's `.wk` style no longer repaints the week table.
+
 ## 2.42 · The Wind Issue: the approved 2.42 mockup, live
 
 - **The front page is the 2.42 mockup** (the 2.18 A cover, the Lineup Issue's sections, then the new ones), with the app's

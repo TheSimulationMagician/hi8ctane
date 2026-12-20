@@ -22,14 +22,14 @@
 @font-face { font-family: 'Shrikhand'; src: url(../fonts/Shrikhand-T.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Special Elite'; src: url(../fonts/SpecialElite-c.woff) format('woff'); font-display: swap; }
 @font-face { font-family: 'Permanent Marker'; src: url(../fonts/PermanentMarker-E.woff) format('woff'); font-display: swap; }
-:root { --ink: #10232E; --cream: #F3EFE3; --pink: #E0115B; --lime: #FFE14D; --yellow: #FFE14D; --mint: #CDE9F2; --mute: #4A4538;
+:root { --ink: #111; --cream: #F3EFE3; --pink: #FF2D78; --lime: #C8FF3D; --yellow: #FFE14D; --mint: #8DF5E8; --mute: #4A4538;
   --big: 'Anton', Impact, sans-serif; --word: 'Archivo Black', 'Arial Black', sans-serif; --mono: 'Space Mono', ui-monospace, monospace; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--cream); color: var(--ink); font: 400 15px/1.55 var(--mono); }
 a { color: var(--ink); }
 .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 32px; }
-.ht { background-color: #2F758B; background-image: radial-gradient(rgba(255,255,255,.17) 1px, transparent 1.3px), linear-gradient(135deg, #4592AA 0%, #2F758B 48%, #1C4C63 100%); background-size: 6px 6px, 100% 100%; }
+.ht { background-color: #1F7A6B; background-image: radial-gradient(rgba(255,255,255,.17) 1px, transparent 1.3px), linear-gradient(135deg, #4592AA 0%, #1F7A6B 48%, #1C4C63 100%); background-size: 6px 6px, 100% 100%; }
 
 /* top bar */
 .top { background: var(--ink); color: var(--cream); border-bottom: 3px solid var(--ink); }
@@ -39,14 +39,14 @@ a { color: var(--ink); }
 .top .back:hover { background: var(--cream); color: var(--ink); }
 .ransom { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
 .ransom span { display: inline-block; padding: 1px 3px; margin: 0 -1px; font-size: 19px; line-height: 1; clip-path: polygon(0 4%, 96% 0, 100% 92%, 3% 100%); }
-.ransom .r1 { background: #fff; color: #10232E; font-family: var(--word); transform: rotate(-6deg); }
-.ransom .r2 { background: var(--yellow); color: #10232E; font-family: var(--big); transform: rotate(4deg); }
+.ransom .r1 { background: #fff; color: #111; font-family: var(--word); transform: rotate(-6deg); }
+.ransom .r2 { background: var(--yellow); color: #111; font-family: var(--big); transform: rotate(4deg); }
 .ransom .r3 { background: var(--pink); color: #fff; font-family: 'Bowlby One', var(--word); font-size: 25px; transform: rotate(-3deg); }
 .ransom .r4 { background: #35677D; color: #fff; font-family: 'Special Elite', monospace; transform: rotate(5deg); }
-.ransom .r5 { background: #fff; color: #10232E; font-family: 'Shrikhand', Georgia, serif; transform: rotate(-4deg); }
-.ransom .r6 { background: var(--lime); color: #10232E; font-family: var(--word); transform: rotate(3deg); }
-.ransom .r7 { background: #10232E; color: var(--lime); font-family: var(--big); transform: rotate(-5deg); outline: 1px solid #444; }
-.ransom .r8 { background: var(--mint); color: #10232E; font-family: 'Permanent Marker', var(--word); transform: rotate(6deg); }
+.ransom .r5 { background: #fff; color: #111; font-family: 'Shrikhand', Georgia, serif; transform: rotate(-4deg); }
+.ransom .r6 { background: var(--lime); color: #111; font-family: var(--word); transform: rotate(3deg); }
+.ransom .r7 { background: #111; color: var(--lime); font-family: var(--big); transform: rotate(-5deg); outline: 1px solid #444; }
+.ransom .r8 { background: var(--mint); color: #111; font-family: 'Permanent Marker', var(--word); transform: rotate(6deg); }
 
 /* hero: the pitch on the left, the form on the right */
 .hero { color: #fff; border-bottom: 3px solid var(--ink); }
