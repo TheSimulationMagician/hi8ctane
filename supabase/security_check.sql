@@ -74,6 +74,9 @@ with expected_public_functions(name) as (values
   from (values ('0032_security.sql', 'public.hi8_pair_make(uuid)'), ('0033_spot_chat.sql', 'public.hi8_spot_say(uuid, text, text, double precision, double precision)')) m(file, fn)
   where to_regprocedure(m.fn) is null
   union all
+  select 'migration not run yet', '0034_surf_indoor.sql'
+  where not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'plans' and column_name = 'indoor')
+  union all
   -- 7. settings the website can read hold no secrets
   select 'secret-looking setting readable by the website', s.key
   from public.app_settings s

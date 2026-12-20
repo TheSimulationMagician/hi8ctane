@@ -203,6 +203,22 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.41 · Surf goes live, and indoor plans for the days the weather says no
+
+- **Surf is a live sport.** `FX.rate('surf', …)` rates each hour from the marine model (wave height and period, swell direction
+  against the beach) and the wind (glassy, offshore and clean, or onshore and blown out). Too big for your level caps it, like
+  the kite caps: rookie over 1.5 m, regular over 2.5 m, ripper over 4 m (`FX.SURF`, placeholder values a surf coach signs off).
+  Cards, the map, the lineup and the week show the waves (`1.2 m · 9 s`) where kite shows the wind. Reports after a surf
+  session ask ON / MEH / OFF only (no ground buttons).
+- **Switched on by migration 0034**, which moves surf from `soon_sports` to `live_sports`. Until it runs, the website keeps
+  surf on "soon" (`surfGate`), so nobody can start a crew the server would refuse.
+- **INDOORS** on the home page (B), after Hi8 TV: "No wind? No waves? Go indoors." Indoor plans for the city (bouldering, indoor
+  snow, a wind tunnel), the same I'M IN flow as the other plans. When the forecast has nothing good for your sport today or
+  tomorrow, the line under the headline says so. A masthead link (INDOORS) appears when there are indoor plans.
+- **Migration 0034** adds the plan kinds `boulder` and `skydive`, a `plans.indoor` flag, six indoor plans (Beest Boulders, Monk,
+  Indoor Skydive Roosendaal; Sharma Climbing BCN, Bloc District, Windoor Realfly) and marks SnowWorld Amsterdam indoor.
+  No prices: fill them in the Table Editor (plans > price_from, price_note).
+
 ## 2.40 · B, the whole Lineup Issue, live
 
 - **The front page is the 2.18 Lineup Issue, section by section, with real data** (`?hero=globe` still shows the globe):
