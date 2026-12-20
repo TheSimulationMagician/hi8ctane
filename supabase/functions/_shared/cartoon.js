@@ -86,6 +86,8 @@ export async function cartoon(body, env, deps) {
   const j = await r.json().catch(() => null);
   if (!r.ok) {
     const code = j && j.error && (j.error.code || j.error.type);
+    // the reason goes to the function's log (Supabase > Edge Functions > cartoon > Logs), never to the rider
+    console.error('cartoon: OpenAI said', r.status, code || '', (j && j.error && j.error.message) || '');
     if (code === 'moderation_blocked' || /safety|moderation/i.test((j && j.error && j.error.message) || '')) throw bad('not_drawn', 'We couldn\'t draw that one. Try a clear selfie of just you.');
     throw bad('draw_failed', 'The drawing didn\'t work. Try again in a minute.', 502);
   }
