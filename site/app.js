@@ -271,7 +271,7 @@
       '<section class="blk" id="how">' + howHtml() + '</section>' +
       '<section class="blk more" id="more"><div class="sec2"><b>MORE</b><span>WHEN YOU WANT IT</span></div>' +
       (WIND ? '' : '<details class="mo" id="moWeek"><summary><b>THE WEEK AHEAD</b><span>Every sport, every day, and the best window</span></summary><section class="blk" id="week"></section><section class="blk" id="best"></section></details>') +
-      (WIND ? '' : '<details class="mo" id="moSafe"><summary><b>SAFETY AND THE SPLIT</b><span>The buddy rule, riding with people you don\'t know yet, the fuel</span></summary><section class="blk" id="buddy">' + buddyHtml() + '</section><section class="blk" id="save"></section><section class="blk" id="trust">' + trustHtml() + '</section></details>') +
+      (WIND ? '' : '<details class="mo" id="moSafe"><summary><b>SAFETY AND THE SPLIT</b><span>The buddy rule, new faces, the fuel split</span></summary><section class="blk" id="buddy">' + buddyHtml() + '</section><section class="blk" id="save"></section><section class="blk" id="trust">' + trustHtml() + '</section></details>') +
       '<details class="mo" id="moPlans"><summary><b>DAYS OUT</b><span>Plans with our partners</span></summary><section class="blk" id="plans"></section></details>' +
       '<details class="mo" id="moWhere"><summary><b>WHERE NEXT</b><span>Your town, other regions, trips</span></summary><div id="towns"></div><div id="where"></div></details>' +
       (passOn() ? '<details class="mo" id="moPass"><summary><b>THE HI8 PASS</b><span>Members pay ' + memberPct() + '% instead of ' + feePct() + '% on every ride</span></summary><div id="passSlot"></div></details>' : '') +
@@ -282,7 +282,7 @@
       '<section class="blk mapsec" id="mapsec"><div class="sec2"><b>THE LIVE MAP</b><span>WIND · CREWS · WHO\'S THERE</span></div><div class="mapbox" id="mapslot"></div>' +
       '<div class="mapend"><span>SEE YOU OUT THERE.</span><i class="looking" id="looking2" hidden></i><button class="sygo" data-act="top">FIND MY NEXT SESSION ↑</button></div></section>' +
       (WIND ? '<section class="blk wkx" id="moreSpots"><div id="moWeek"><section class="blk" id="week"></section><section class="blk" id="best"></section></div></section>' +
-        '<section class="blk more" id="moreRide">' + '<details class="mo" id="moSafe"><summary><b>SAFETY AND THE SPLIT</b><span>The buddy rule, riding with people you don\'t know yet, the fuel</span></summary><section class="blk" id="buddy">' + buddyHtml() + '</section><section class="blk" id="save"></section><section class="blk" id="trust">' + trustHtml() + '</section></details>' + '</section>' : '') +
+        '<section class="blk more" id="moreRide">' + '<details class="mo" id="moSafe"><summary><b>SAFETY AND THE SPLIT</b><span>The buddy rule, new faces, the fuel split</span></summary><section class="blk" id="buddy">' + buddyHtml() + '</section><section class="blk" id="save"></section><section class="blk" id="trust">' + trustHtml() + '</section></details>' + '</section>' : '') +
       (LINEUP ? issueEnd() : '') + '</div>' +
       '<div class="credits">Forecast: Open-Meteo (CC BY 4.0): a local model for the first days (KNMI HARMONIE in the Netherlands, Météo-France AROME in Catalonia, ECMWF’s 9 km run in Tarifa), then ECMWF, ICON and GFS, compared hour by hour for the "models agree" line. Waves and water temperature: Open-Meteo Marine. Coastlines: Natural Earth. A model forecast, not a beach sensor: every session is your own call. 18+.<br>' +
       '<a href="tv/">Hi8 TV</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="schools/">Schools + rental shops</a> · <a href="B27-City.dc.html">Other cities</a> · <a href="world/">The world</a> · hi8ctane.com</div>' +
@@ -1289,7 +1289,7 @@
       foot: nx ? 'NEXT RIDE · ' + String((HI8.spot(nx.spot) || {}).name || nx.spot_name || '').toUpperCase() + ' · ' + dayRel(nx.day) : made ? 'YOUR RIDER CARD' : 'INSERT SELFIE TO PLAY', nx: nx };
     var others = wiOpenCards().sort(function (a, b) { return (b.k.together || 0) - (a.k.together || 0); }).slice(0, 4).map(function (x) {
       var k = x.k, c = x.c;
-      return { k: k, c: c, img: HI8.avatarUrl(k.avatar), name: String(k.name || k.initials || 'RIDER').toUpperCase(), plate: k.plate, sport: c ? c.sport : null, lv: CC_LV[k.level] || 'RIDER', stats: k.stats || null, host: k.host, home: k.home, years: k.years, tagline: k.tagline,
+      return { k: k, c: c, img: HI8.avatarUrl(k.avatar), name: String(k.name || (k.plate ? 'RIDER #' + pad3(k.plate) : 'RIDER')).toUpperCase(), plate: k.plate, sport: c ? c.sport : null, lv: CC_LV[k.level] || 'RIDER', stats: k.stats || null, host: k.host, home: k.home, years: k.years, tagline: k.tagline,
         foot: k.together ? 'RODE WITH YOU ' + k.together + '×' : c ? 'GOING · ' + String(c.spot_name || (HI8.spot(c.spot) || {}).name || '').toUpperCase() + ' · ' + dayRel(c.day) : 'GOING THIS WEEK' };
     });
     var seen = others.map(function (o) { return o.plate; });
@@ -1326,7 +1326,8 @@
     var st = x.stats, xp = xpOf(st), rk = rankOf(xp), r = st ? rk.n : 1, sc = CC_SCENE[x.sport] || 'sea';
     var since = st && st.since ? CC_MON[Number(st.since.slice(5, 7)) - 1] + ' ' + st.since.slice(0, 4) : '';
     var bits = [x.home ? String(x.home).toUpperCase() : st && st.top_spot ? 'MOSTLY ' + String(st.top_spot).toUpperCase() : '',
-      x.years != null ? x.years + (x.years === 1 ? ' YR' : ' YRS') + ' RIDING' : since ? 'Hi8 SINCE ' + since : ''].filter(Boolean);
+      x.years != null ? x.years + (x.years === 1 ? ' YR' : ' YRS') : since ? 'Hi8 SINCE ' + since : ''].filter(Boolean);
+    if (bits.length === 1 && x.years != null && !x.home) bits[0] += ' RIDING';   // the line fits on the card without "…"
     var line = (bits.join(' · ').length > 30 ? bits.slice(0, 1) : bits).join(' · ') || (st ? rk.name + ' · ' + (x.lv || 'RIDER') : x.me && !x.made ? 'PRESS START' : x.lv || 'RIDER');
     var badge = x.host ? 'CAPTAIN' : st && st.sessions === 0 && !x.me ? 'FIRST RIDE!' : '';
     var box = function (l, v) { return '<span><b>' + v + '</b><em class="mono">' + l + '</em></span>'; };
@@ -1336,7 +1337,7 @@
     var pl = x.plate ? pad3(x.plate) : '???';
     return '<div class="wpc j' + r + '" data-scene="' + sc + '"><div class="wpi">' +
       '<div class="pct"><span class="hi8b" aria-label="Hi8">Hi8</span><span class="mono">' + (badge ? '<b>' + badge + '</b>' : 'RIDER CARD') + '</span><span class="mono no">Nº ' + pl + '</span></div>' +
-      '<div class="art"><span class="sun" aria-hidden="true"></span>' + CC_PALMS + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?<small class="mono">INSERT SELFIE</small></span>') +
+      '<div class="art"><span class="sun" aria-hidden="true"></span>' + CC_PALMS + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?<small class="mono">' + (x.me ? 'INSERT SELFIE' : 'NO CARD YET') + '</small></span>') +
       '<svg class="fg" viewBox="0 0 200 70" aria-hidden="true">' + CC_FG[sc] + '</svg><span class="scan" aria-hidden="true"></span>' +
       '<span class="tvb mono" aria-hidden="true">Hi8 TV</span>' + (st ? '<img class="rkb" src="3d/rank' + r + '.webp" alt="' + rk.name + '" width="48" height="48">' : '') + '</div>' +
       '<div class="lt"><div class="lt1"><span>' + esc(x.name) + '</span></div><div class="lt2 mono">' + (x.sport ? icon19(x.sport, 9, '#111') + '<span>' + esc(sname(x.sport)) + '</span><i>·</i>' : '') + '<span>' + esc(line) + '</span></div></div>' +
@@ -2576,7 +2577,7 @@
     var sp = fxSpot(good.spot.slug), info = FX.dayInfo(sp, good.date) || {}, m = good.models, kite = S.sport === 'kite';
     var stat = function (k, v, s) { return v == null || v === '' ? '' : '<div class="st"><span>' + k + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; };
     var stats = kite ? [stat('WIND', good.w + ' KT', FX.compass(good.dir)), stat('GUSTS', good.g + ' KT', '+' + Math.max(0, good.g - good.w)), (good.kite ? (kgSet() ? '<button class="st st-kg" data-act="kg" aria-label="Your kite: ' + good.kite + ' metres for ' + kg() + ' kilos. Change your weight"><span>YOUR KITE</span><b>' + good.kite + ' M</b><small>' + kg() + ' KG · CHANGE</small></button>'
-        : '<button class="st st-kg" data-act="kg" aria-label="Kite size about ' + kiteRange(good.w) + ' metres. Set your weight for yours"><span>KITE</span><b>' + kiteRange(good.w) + ' M</b><small>SET YOUR WEIGHT</small></button>') : ''),
+        : '<button class="st st-kg" data-act="kg" aria-label="Kite size about ' + kiteRange(good.w) + ' metres. Set your weight for yours"><span>KITE</span><b>' + kiteRange(good.w) + ' M</b><small>YOUR WEIGHT ›</small></button>') : ''),
       stat('WAVES', info.wave != null ? info.wave + ' M' : '', info.period ? info.period + ' S' : ''), stat('WATER', info.sst != null ? info.sst + '°C' : '', info.sst != null ? (info.sst < 15 ? '4/3 + boots' : info.sst < 18 ? '4/3 wetsuit' : info.sst < 21 ? '3/2 wetsuit' : 'shorty') : ''),
       stat('RAIN', info.pop != null ? info.pop + '%' : '', info.cloud != null ? 'cloud ' + info.cloud + '%' : '')]
       : [stat('GROUND', (good.ground || '').toUpperCase(), 'rain 24 h: ' + ((rowAt(good.spot.slug, good.date + 'T' + pad(good.from) + ':00') || {}).r24 || 0) + ' mm'), stat('TEMP', info.tmin != null ? (info.tmin === info.tmax ? info.tmax : info.tmin + '-' + info.tmax) + '°' : '', ''),
@@ -3665,15 +3666,15 @@
   }, true);
   function cardName(k) { return k.name || 'Rider' + (k.plate ? ' #' + pad3(k.plate) : ''); } // outside the crew: no names (privacy page)
   function cardStats(k) { return k.stats || { sessions: 0, spots: 0, drives: 0, started: 0 }; }
+  function kFace(k, sport) {
+    return { me: !!k.me, made: k.made !== false, img: k.avatar ? HI8.avatarUrl(k.avatar) : null, name: String(cardName(k)).toUpperCase(), plate: k.plate, sport: sport,
+      lv: CC_LV[k.level] || 'RIDER', stats: k.stats || null, home: k.home, years: k.years, tagline: k.tagline, host: k.host,
+      foot: k.me ? 'YOUR RIDER CARD' : k.stats ? 'GOING' : 'CARD FOR THEIR CREWS' };
+  }
   function miniCard(k) {
-    var st = cardStats(k), tag = k.me ? 'YOU' : k.together ? 'RODE WITH YOU ' + k.together + '×' : k.host ? 'CAPTAIN' : st.sessions === 0 && k.stats ? 'FIRST SESSION' : '';
-    var none = k.made === false && !k.avatar;
-    return '<button class="rc' + (k.me ? ' me' : '') + '" data-act="rcard" data-member="' + esc(k.member_id) + '" aria-label="' + esc(cardName(k)) + '\'s rider card">' +
-      '<span class="rc-top"><b>' + (k.plate ? '#' + pad3(k.plate) : '') + '</b><i>' + esc((LEVEL[k.level] || '').toUpperCase()) + '</i></span>' +
-      '<span class="rc-av a-' + esc(S.crew && S.crew.data ? S.crew.data.sport : S.sport) + (none ? ' none' : '') + '">' + (none ? '<span class="ini">?</span>' : cardAv(k, 96)) + '</span>' +
-      '<span class="rc-name">' + esc(cardName(k)) + '</span>' +
-      (k.stats ? '<span class="rc-st"><span><em>' + st.sessions + '</em>RIDES</span><span><em>' + st.spots + '</em>SPOTS</span><span><em>' + st.drives + '</em>DRIVES</span></span>' : '<span class="rc-st closed">' + (k.made === false ? 'NO CARD YET' : 'CARD FOR THEIR CREWS') + '</span>') +
-      (tag ? '<span class="rc-tag' + (k.together ? ' tog' : '') + '">' + esc(tag) + '</span>' : '') + '</button>';
+    var tag = k.me ? 'YOU' : k.together ? 'RODE WITH YOU ' + k.together + '×' : '';
+    return '<button class="rc2' + (k.me ? ' me' : '') + '" data-act="rcard" data-member="' + esc(k.member_id) + '" aria-label="' + esc(cardName(k)) + '\'s rider card">' +
+      '<span class="rc2s">' + wiCardFace(kFace(k, S.crew && S.crew.data ? S.crew.data.sport : S.sport), 0) + '</span>' + (tag ? '<span class="rc2t' + (k.together ? ' tog' : '') + '">' + esc(tag) + '</span>' : '') + '</button>';
   }
   function cardsStrip(c) {
     var K = S.crew.cards;
@@ -3692,12 +3693,8 @@
     var facts = [['LEVEL', (LEVEL[k.level] || '–').toUpperCase()], ['YEARS RIDING', k.years != null ? String(k.years) : null], ['HOME SPOT', k.home ? k.home.toUpperCase() : null],
       ['RIDES MOST AT', st.top_spot ? st.top_spot.toUpperCase() : null], ['ON HI8CTANE SINCE', since]].filter(function (x) { return x[1]; });
     return '<div class="bcard-over" role="dialog" aria-modal="true" aria-label="' + esc(cardName(k)) + '\'s rider card"><div class="bcard">' +
-      '<div class="bcard-shine" aria-hidden="true"></div>' +
-      '<div class="bcard-top"><b>' + (k.plate ? '#' + pad3(k.plate) : 'RIDER') + '</b><span>' + (k.plate && k.plate <= 100 ? 'FOUNDING<br>RIDER' : esc(SPORT[sp].name.toUpperCase()) + '<br>RIDER') + '</span></div>' +
-      '<div class="bcard-art a-' + esc(sp) + '">' + cardAv(k, 180) + (k.host ? '<span class="bcard-stamp">CAPTAIN</span>' : '') + '</div>' +
-      '<div class="bcard-name">' + esc(cardName(k)) + (k.me ? ' <small>YOU</small>' : '') + '</div>' +
-      (k.tagline ? '<div class="bcard-line">“' + esc(k.tagline) + '”</div>' : '') +
-      (k.stats ? '<div class="bcard-stats"><span><em>' + st.sessions + '</em>RIDES</span><span><em>' + st.spots + '</em>SPOTS</span><span><em>' + st.drives + '</em>DRIVES</span><span><em>' + st.started + '</em>CREWS<br>STARTED</span></div>' : '') +
+      '<div class="bcard-face"><div class="bcard-fs">' + wiCardFace(kFace(k, sp), 0) + '</div></div>' +
+      (k.stats ? '<div class="bcard-facts"><span>CREWS STARTED</span><b>' + st.started + '</b></div>' : '') +
       (k.together ? '<div class="bcard-tog">YOU\'VE RIDDEN TOGETHER ' + k.together + (k.together === 1 ? ' TIME' : ' TIMES') + '</div>' : '') +
       // 2.30: reliability, from the no-shows captains mark (only once there's something to go on)
       (k.stats && st.no_shows != null && st.sessions + st.no_shows >= 3 ? '<div class="bcard-rel' + (st.no_shows ? ' some' : '') + '">SHOWED UP ' + st.sessions + ' OF ' + (st.sessions + st.no_shows) + '</div>' : '') +
@@ -3709,7 +3706,7 @@
   function myCardPreview(p) {
     var st = p.stats || {};
     var k = { made: p.card_public != null || !!S.avatar, member_id: 'me', name: (HI8.mine && (HI8.mine.name || HI8.mine.first_name)) || (myPlate() ? 'Rider #' + myPlate() : 'You'), plate: myPlate(), avatar: S.avatar, level: HI8.store.get('lv.' + S.sport, 'regular'), me: true, stats: st, tagline: p.tagline };
-    return '<div class="rcards solo">' + miniCard(k).replace('data-act="rcard"', 'data-act="noop" tabindex="-1"') + '<p class="hint" style="margin:0;align-self:center">This is your card on every crew you join.' + (p.card_public == null ? ' Not made yet: riders see a “?” for now.' : p.card_public === false ? ' Riders outside your crews see just your initials and level.' : ' Riders deciding to join see it with your cartoon, without your name: that\'s for your crew.') + '</p></div>';
+    return '<div class="rcards solo">' + miniCard(k).replace('data-act="rcard"', 'data-act="noop" tabindex="-1"').replace('<span class="rc2t">YOU</span>', '') + '<p class="hint" style="margin:0;align-self:center">This is your card on every crew you join.' + (p.card_public == null ? ' Not made yet: riders see a “?” for now.' : p.card_public === false ? ' Riders outside your crews see just your initials and level.' : ' Riders deciding to join see it with your cartoon, without your name: that\'s for your crew.') + '</p></div>';
   }
 
   // ---- 2.23 on a crew page: the forecast dropped, how was it, go again

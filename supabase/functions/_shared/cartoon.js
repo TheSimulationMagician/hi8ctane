@@ -9,7 +9,8 @@
 // deps: { fetch, uuid } (the tests pass fakes)
 
 export const PROMPT = [
-  'Redraw the person in this photo as a salty surfer: a gritty 90s surf-magazine comic portrait with an anime edge. Head and shoulders, facing the viewer, centred, with space around the head.',
+  'Redraw the person in this photo as a salty surfer: a gritty 90s surf-magazine comic portrait with an anime edge. Head and shoulders, facing the viewer, centred, the whole head and hair inside the picture with clear space above the hair.',
+  'Draw the face at eye level, as if the camera were straight in front of the eyes: even when the selfie was taken from below or above, correct the angle, so no looking down at the viewer and no view up the nose or under the chin.',
   'Realistic proportions, not chibi, not big-eyed. Sharp, angular, straight-edged linework: squared jaw and chin, faceted cheekbones, hair drawn as sharp spiky clumps and shards.',
   'Thick black ink outlines, hard-cut cel shadows with hatching, halftone dots, a sharp anime catch-light in the eyes, warm late-afternoon sunlight from one side.',
   'Fresh out of the sea after a long session: hair wet at the ends, salt-stiff and tousled, bleached lighter at the tips by sun and saltwater; a few drops of seawater on the skin and a little dried salt spray on the cheekbones; sun-tanned skin with a light flush across the nose and cheeks, faint freckles; squinting slightly into the sun with a relaxed half-smile.',
