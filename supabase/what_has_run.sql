@@ -1,4 +1,4 @@
--- Which database updates (migrations 0013 to 0032) has this Supabase project had?
+-- Which database updates (migrations 0013 to 0034) has this Supabase project had?
 -- Paste into Supabase > SQL Editor and press Run. It only reads; it changes nothing.
 -- Every "no" is a file to run, in number order, from supabase/migrations/.
 select m.file, case when m.done then 'yes' else 'NO: run it' end as has_run
@@ -21,6 +21,8 @@ from (values
   ('0028_autopilot.sql',     to_regclass('public.spot_notes') is not null),
   ('0029_one_step_ahead.sql', to_regprocedure('public.hi8_lifts()') is not null),
   ('0030_spot_truth.sql',     to_regclass('public.spot_reports') is not null),
-  ('0032_security.sql',       to_regclass('public.pair_codes') is not null)
+  ('0032_security.sql',       to_regclass('public.pair_codes') is not null),
+  ('0033_spot_chat.sql',      to_regclass('public.spot_messages') is not null),
+  ('0034_surf_indoor.sql',    exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'plans' and column_name = 'indoor'))
 ) as m(file, done)
 order by m.file;

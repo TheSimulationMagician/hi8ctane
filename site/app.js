@@ -11,15 +11,18 @@
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var noop = function () {};
-  // 2.39 · two front pages to try side by side. B, the Lineup Issue (the default): the live map beside the masthead, and
-  // the headline is the map's verdict for the hour you pick. A, the Wind Issue: the globe (?hero=globe). The pick holds
-  // for the visit; on the test site a small switch sits in the corner.
+  // 2.42 · the front page is the Wind Issue (the 2.18 A cover, approved as the 2.42 mockup): the globe with the real wind
+  // at the spots, then the Lineup Issue's sections (2.40) and the new ones (cards, the clear TV, trips, the last call).
+  // ?hero=lineup keeps 2.40 B (the live map beside the masthead), ?hero=globe the 2.38 calm globe. The pick holds for the
+  // visit. The Wind Issue runs on B's machinery, so it also sets data-hero="lineup" and adds data-wind for its own look.
   var HERO = (function () {
     var q = (location.search.match(/[?&]hero=(\w+)/) || [])[1], v = q;
     try { if (q) sessionStorage.setItem('hi8hero', q); else v = sessionStorage.getItem('hi8hero'); } catch (e) { /* private mode: the URL decides */ }
-    return v === 'globe' || v === 'a' ? 'globe' : 'lineup';
+    return v === 'globe' || v === 'a' ? 'globe' : v === 'lineup' || v === 'b' ? 'lineup' : 'wind';
   })();
-  document.documentElement.setAttribute('data-hero', HERO);
+  var WIND = HERO === 'wind';
+  document.documentElement.setAttribute('data-hero', WIND ? 'lineup' : HERO);
+  if (WIND) document.documentElement.setAttribute('data-wind', '');
 
   // ---------------------------------------------------------------- words
   var SPORT = { kite: { name: 'Kite', em: '🪁' }, mtb: { name: 'MTB', em: '🚵' }, mx: { name: 'MX', em: '🏍️' }, wing: { name: 'Wing', em: '🪽' }, surf: { name: 'Surf', em: '🏄' }, sup: { name: 'SUP', em: '🛶' }, windsurf: { name: 'Windsurf', em: '🏄' },
@@ -249,7 +252,7 @@
       '<div class="when" id="when"></div></div><div class="mapcard" id="mapcard" hidden></div></section>' +
       '<main class="panel" id="panel">' +
       '<section class="blk nextw" id="next" hidden></section>' +
-      (LINEUP ? issueCover() + '<div class="tk19" id="luTick" aria-label="What\'s on"></div>' :
+      (LINEUP ? (WIND ? windCover() : issueCover()) + '<div class="tk19" id="luTick" aria-label="What\'s on"></div>' :
       '<div class="band" id="band"><section class="hero ht" id="hero"><canvas class="herofx" id="heroFx" aria-hidden="true"></canvas>' +
       '<div class="kick"><span class="blink pdot"></span><span id="heroKick">LIVE CREWS · KITE · MTB · MX</span></div>' +
       '<h1 class="hl v19" id="heroHl">IT\'S ON.<br><span>YOU IN?</span></h1>' +
@@ -260,7 +263,7 @@
       '<div class="bandmap" id="bandmap"><div class="globe" id="globe"></div><button class="globemap" data-act="tomap">THE LIVE MAP ↓</button></div></div>') +
       '<div class="ctx" id="ctx"><div class="sps" id="sports"></div><button class="ctxfrom" data-act="from" id="ctxFrom"></button></div>' +
       '<div class="pg">' +
-      (V === 1 ? '<section class="blk" id="crews"></section>' : '<section class="blk" id="sessions"></section>') + (LINEUP ? '<section class="tv19" id="luTV" aria-label="Hi8 TV" hidden></section><section class="in19" id="luIn" aria-label="Indoors" hidden></section>' + issueMid() : '') +
+      (V === 1 ? '<section class="blk" id="crews"></section>' : '<section class="blk" id="sessions"></section>') + (LINEUP ? (WIND ? '' : '<section class="tv19" id="luTV" aria-label="Hi8 TV" hidden></section>') + '<section class="in19" id="luIn" aria-label="Indoors" hidden></section>' + issueMid() : '') +
       '<section class="blk" id="live"></section>' +
       '<section class="blk" id="how">' + howHtml() + '</section>' +
       '<section class="blk more" id="more"><div class="sec2"><b>MORE</b><span>WHEN YOU WANT IT</span></div>' +
@@ -370,7 +373,7 @@
   // The masthead's sky is the hour on the map, by that day's real sunrise and sunset: dawn, midday, dusk, dark. The
   // striped sun rises and sets with it and the stars come out after dark. The headline is the verdict at the best spot
   // at that hour (IT'S ON / AT 14:00.), so dragging the hour rewrites it. The live map sits in THE LINEUP frame.
-  var LINEUP = HERO === 'lineup';
+  var LINEUP = HERO === 'lineup' || WIND;
   var LU_SKY = [ // dawn, morning, late morning, midday, afternoon, sunset, dark: top-left, bottom-right, sun glow, sun height (%)
     [[36, 71, 94], [233, 163, 143], [255, 179, 138], 84], [[41, 94, 121], [159, 208, 224], [255, 231, 168], 52], [[45, 104, 132], [111, 179, 203], [255, 244, 200], 30],
     [[47, 106, 132], [59, 127, 154], [255, 247, 214], 22], [[43, 93, 120], [214, 160, 110], [255, 211, 138], 40], [[58, 46, 94], [255, 122, 89], [255, 154, 91], 70], [[30, 27, 66], [120, 52, 112], [255, 79, 123], 122]];
@@ -437,6 +440,7 @@
     }
   }
   function lineupHead() {
+    if (WIND) { windDraw(); return; }
     if (!LINEUP) return;
     var hero = $('#hero'), h1 = $('#heroHl'), kick = $('#heroKick'), T = times(), t = T[S.hi]; if (!hero || !h1 || !t) return;
     luSky(t); luControls(T, t.slice(0, 10)); lineupCard();
@@ -472,11 +476,11 @@
   }
   function sname(k) { return ((SPORT[k] || { name: k }).name || k).toUpperCase(); }
   function issueStrip() {
-    return '<div class="iss" role="note"><span>HI8CTANE · ISSUE Nº 01 · WINTER 26/27</span><b>★ THE LINEUP · EVERY SPOT, EVERY HOUR ★</b><span>NOORD-HOLLAND · BARCELONA · TARIFA · €0,00 FOR RIDERS</span></div>';
+    return '<div class="iss" role="note"><span>HI8CTANE · ISSUE Nº 01 · WINTER 26/27</span><b>' + (WIND ? '★ THE WIND ISSUE ★' : '★ THE LINEUP · EVERY SPOT, EVERY HOUR ★') + '</b><span>NOORD-HOLLAND · BARCELONA · TARIFA · €0,00 FOR RIDERS</span></div>';
   }
   function issueNav() {
     return '<nav class="isn" aria-label="On this page"><button data-act="isnav" data-to="sessions">CREWS</button><button data-act="isnav" data-to="week">THE WEEK</button>' +
-      '<button data-act="isnav" data-to="bandmap">LIVE MAP</button><button data-act="isnav" data-to="luIn" id="isnIn" hidden>INDOORS</button><a href="tv/">HI8 TV</a><a href="schools/">FOR SCHOOLS &amp; SHOPS</a></nav>';
+      '<button data-act="isnav" data-to="' + (WIND ? 'mapsec' : 'bandmap') + '">LIVE MAP</button><button data-act="isnav" data-to="luIn" id="isnIn" hidden>INDOORS</button><a href="tv/">HI8 TV</a><a href="schools/">FOR SCHOOLS &amp; SHOPS</a></nav>';
   }
   function issueCover() {
     return '<div class="band lu" id="band">' + luSkyHtml() +
@@ -518,9 +522,12 @@
           '<div class="chk" id="chCheck"></div></div></div></section>' +
       '<div class="chk19" aria-hidden="true"></div>' +
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
-      '<section class="cc19" id="luCards" aria-label="Rider cards"></section>';
+      (WIND ? marquee19(['RIDE ONCE', 'KEEP THE CARD', 'DRAWN FROM ONE SELFIE', 'SWAP CARDS', 'COLLECT YOUR CREW']) + '<section class="wcc" id="luCards" aria-label="Rider cards"></section>' +
+        '<div id="wiTkB"></div><section class="wtv" id="luTV" aria-label="Hi8 TV" hidden></section><div id="wiTrips" hidden></div>'
+      : '<section class="cc19" id="luCards" aria-label="Rider cards"></section>');
   }
   function issueEnd() {
+    if (WIND) return windEnd();
     return '<section class="end19"><div class="chk19" aria-hidden="true"></div><div class="end19i"><div class="see19">SEE YOU OUT THERE</div><div class="scr19">Be in the session, not in the story.</div>' +
       '<button class="lujoin" data-act="join">JOIN THE CREW, FREE</button><small>20 seconds to sign up. No feed, no spam. Just sessions.</small></div>' +
       marquee19(['LESS SCROLLING', 'MORE GOING', 'FILL THE CAR', 'ASK THE BEACH', 'SAY I\'M IN', 'SEE YOU OUT THERE']) + '</section>';
@@ -567,7 +574,7 @@
     return '<div class="c19c"><span class="cf sm ini" style="background:' + INI_BG[(m.who || 'R').charCodeAt(0) % 4] + '">' + esc(m.who || 'R') + '</span><span class="bub"><b>' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + ' · SPOT CHAT' + (m.here ? ' · ✓ AT THE SPOT' : '') + '</b>' + esc(m.body) + '</span></div>';
   }
   var luRT = 0;
-  function luRedraw() { if (!LINEUP || luRT) return; luRT = setTimeout(function () { luRT = 0; drawSessions(); lineupCard(); drawChan(); drawCardsB(); }, 150); }
+  function luRedraw() { if (!LINEUP || luRT) return; luRT = setTimeout(function () { luRT = 0; drawSessions(); lineupCard(); drawChan(); drawCardsB(); if (WIND) windDraw(); }, 150); }
 
   // ---- THE LINEUP frame: the day tabs, the hour you drag, the time
   function luControls(T, cur) {
@@ -804,6 +811,7 @@
 
   // ---- RIDER CARDS: yours, and the open cards of riders going this week
   function drawCardsB() {
+    if (WIND) { drawCardsW(); return; }
     var el = $('#luCards'); if (!el) return;
     var made = !!S.avatar, me = HI8.mine || {}, name = (me.name || me.first_name || '').toUpperCase(), pl = myPlate(), nx = myNext();
     var others = [], seen = {};
@@ -838,6 +846,7 @@
     return L[0] || null;
   }
   function drawTV() {
+    if (WIND) { drawTVW(); return; }
     var el = $('#luTV'); if (!el) return;
     var v = tvLatest(); if (!v) { el.hidden = true; return; }
     el.hidden = false;
@@ -872,7 +881,447 @@
           '<span class="in19f"><small>' + (p.interested ? p.interested + ' IN' : 'BE THE FIRST') + '</small><span class="' + (mine ? 'wh' : 'lm') + '">' + (mine ? "YOU'RE IN" : "I'M IN") + '</span></span></button>';
       }).join('') + '</div></div>';
   }
-  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); drawIndoor(); }
+  function drawIssue() { if (!LINEUP) return; drawTick(); drawChan(); drawStartB(); drawCardsB(); luPing(); drawTV(); drawIndoor(); if (WIND) { windDraw(); drawTripsW(); drawEndW(); } }
+
+  // ---------------------------------------------------------------- 2.42 · the Wind Issue
+  // The approved 2.42 mockup with the app's real data wherever the mockup had examples, and every part with nothing real
+  // to show hidden until there is: the pins and their numbers are the forecast at the hour on the map (the region you're
+  // in, the other open regions, and the ones coming); the spot card, the TODAY strip and tomorrow's call are the real
+  // crews and windows; the orbiting faces and the deck are public rider cards; the TV is tv/videos.js; the trips are the
+  // partners' trips. The globe itself is wind.js.
+  var WI = { api: null, sel: null, pins: [], others: {}, tv: { on: false, ch: 'all', i: 0, html: '' }, cc: { sel: 0, touched: false, n: 0 }, endIn: null, sp: null, city: null };
+  var WI_COL = { kite: '#2A6F86', wing: '#5B3F99', surf: '#2297AA', sup: '#2A8C74', mtb: '#1F4FA0', mx: '#5C6B2F' };
+  function wiIco(k, px) { return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><g fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (ICON[k] || ICON.kite) + '</g></svg>'; }
+  function wiLive(s) { return (s.sports || []).filter(function (k) { return LIVE_SPORTS.indexOf(k) >= 0; }); }
+  function wiTitle(x) { return String(x || '').toLowerCase().replace(/(^|[\s-])(\w)/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function wiHour() { var T = times(); return T[S.hi] || (S.today + 'T' + pad(S.nowH) + ':00'); }
+  // any open region's forecast row (FX keeps every region it loaded)
+  function wiRow(city, slug, t) {
+    var D = FX.data[city], sp = D && D.spots && D.spots[slug]; if (!sp || !t) return null;
+    if (!sp._i) { sp._i = {}; sp.hours.forEach(function (r, i) { sp._i[r.t] = i; }); }
+    var i = sp._i[t]; return i == null ? null : { sp: sp, r: sp.hours[i] };
+  }
+  function wiRate(city, spot, k, t) { var x = wiRow(city, spot.slug, t); return x ? { sp: x.sp, r: x.r, rt: FX.rate(k, spot, x.r, x.sp.days[x.r.d], fxo(k)) } : null; }
+  function wiVal(k, r, rt) { if (!r) return '…'; if (windy(k)) return Math.round(r.w) + ' KT'; if (k === 'surf' && r.wv != null) return r.wv.toFixed(1) + ' M'; return String((rt && rt.ground) || 'OK').toUpperCase(); }
+  function wiCond(k, r, rt) {
+    if (!r) return '';
+    if (windy(k)) return Math.round(r.w) + ' KT ' + FX.compass(r.dir) + (r.g != null ? ' · G' + Math.round(r.g) : '');
+    if (k === 'surf' && r.wv != null) return r.wv.toFixed(1) + ' M' + (r.per ? ' · ' + Math.round(r.per) + 'S' : '') + ' · ' + Math.round(r.w) + ' KT ' + FX.compass(r.dir);
+    return String((rt && rt.ground) || '').toUpperCase() + ' · ' + Math.round(r.temp) + '°';
+  }
+  // the other open regions' forecasts, so their pins carry real numbers and real wind (from the site's hourly copy)
+  function wiLoadOthers() {
+    if (!FX.data[S.city]) return;
+    (HI8.placesNow().cities || []).forEach(function (c) {
+      if (c.status !== 'open' || c.slug === S.city || WI.others[c.slug]) return;
+      var spots = HI8.spotsOf(c.slug).filter(function (s) { return wiLive(s).length; }); if (!spots.length) return;
+      WI.others[c.slug] = 1;
+      var keep = FX.error;
+      FX.load(c.slug, spots).then(function () { FX.error = keep; windDraw(); }, function () { FX.error = keep; });
+    });
+  }
+  function wiCount() { var n = 0; (HI8.placesNow().cities || []).forEach(function (c) { if (c.status === 'open') n += HI8.spotsOf(c.slug).filter(function (s) { return s.lat != null && wiLive(s).length; }).length; }); return n; }
+  // the pins: where you are (the best spot for your sport, plus one for another sport), one per other open region, and
+  // one per region coming next
+  function wiPins() {
+    var t = wiHour(), out = [], cities = HI8.placesNow().cities || [];
+    var best = function (city, k, skip) {
+      var b = null;
+      HI8.spotsOf(city).forEach(function (s) {
+        if (s.lat == null || (s.sports || []).indexOf(k) < 0 || (skip && skip[s.slug])) return;
+        var x = wiRate(city, s, k, t), sc = x && x.rt && !x.rt.dark ? x.rt.s : -1;
+        if (!b || sc > b.sc) b = { s: s, x: x, sc: sc };
+      });
+      return b;
+    };
+    var add = function (city, b, k, soon) {
+      var x = b.x, r = x && x.r, rt = x && x.rt;
+      out.push({ id: b.s.slug, city: city, spot: b.s, name: b.s.name, lat: b.s.lat, lon: b.s.lon, sport: k, soon: !!soon, r: r, rt: rt, sp: x && x.sp,
+        val: soon ? 'SOON' : wiVal(k, r, rt), cond: soon ? 'COMING SOON' : r ? wiCond(k, r, rt) : 'READING THE FORECAST',
+        verdict: soon ? 'SOON' : !rt ? '' : rt.dark ? 'DARK' : rt.label + ' ' + Math.round(rt.s) + '/10', tone: soon || !rt || rt.dark ? 'none' : FX.tone(rt.s) });
+    };
+    var here = cities.filter(function (c) { return c.slug === S.city; });
+    here.concat(cities.filter(function (c) { return c.status === 'open' && c.slug !== S.city; })).forEach(function (c) {
+      var ks = []; HI8.spotsOf(c.slug).forEach(function (s) { if (s.lat != null) wiLive(s).forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); });
+      if (!ks.length) return;
+      var k0 = ks.indexOf(S.sport) >= 0 ? S.sport : LIVE_SPORTS.filter(function (k) { return ks.indexOf(k) >= 0; })[0], b = best(c.slug, k0); if (!b) return;
+      add(c.slug, b, k0);
+      if (c.slug === S.city) {
+        var k1 = LIVE_SPORTS.filter(function (k) { return k !== k0 && ks.indexOf(k) >= 0; })[0], skip = {}; skip[b.s.slug] = 1;
+        var b1 = k1 && best(c.slug, k1, skip); if (b1) add(c.slug, b1, k1);
+      }
+    });
+    cities.filter(function (c) { return c.status !== 'open' && c.slug !== S.city; }).forEach(function (c) {
+      var s = HI8.spotsOf(c.slug).filter(function (x) { return x.lat != null; })[0]; if (s) add(c.slug, { s: s, x: null }, (s.sports || [])[0] || 'kite', true);
+    });
+    GLOBE_SOON.forEach(function (g) {
+      if (out.some(function (p) { return p.city === g.city; }) || cities.some(function (c) { return c.slug === g.city && c.status === 'open'; })) return;
+      add(g.city, { s: { slug: g.slug, name: g.name, lat: g.lat, lon: g.lon }, x: null }, g.sport, true);
+    });
+    return out;
+  }
+  function wiBtn(act, attrs, label) { return '<button type="button" class="jn wicbtn" data-act="' + act + '"' + attrs + '>' + esc(label) + '</button>'; }
+  // the card beside the pin (under the globe on a phone): the 2.18 cover's card, with what's real at that spot
+  function wiCard(p, i, n) {
+    var k = p.sport, t = wiHour(), day = t.slice(0, 10), here = p.city === S.city && !p.soon;
+    var vcls = p.soon || p.tone === 'none' || p.tone === 'no' ? 'w' : p.tone === 'epic' ? 'p' : 'l';
+    var top = '<div class="wich mono"><span>SPOT ' + pad(i + 1) + ' / ' + pad(n) + ' · ' + esc(regionName(p.city).toUpperCase()) + '</span><span class="' + (p.soon ? 'soon' : 'live') + '"><i></i>' + (p.soon ? 'SOON' : 'LIVE') + '</span></div>';
+    var head = '<div class="wicn"><span class="wicbg" style="background:' + (WI_COL[k] || SCOL[k] || '#2A6F86') + '">' + wiIco(k, 26) + '</span><b>' + esc(p.name.toUpperCase()) + '</b></div>' +
+      '<div class="wicc"><span class="mono">' + esc(p.cond) + '</span>' + (p.verdict ? '<i class="' + vcls + '">' + esc(p.verdict) + '</i>' : '') + '</div>';
+    var who = '', chat = '', foot = '', btn = '';
+    if (here) {
+      var mine = mineCodes(), crews = upcoming(k, 7).filter(function (c) { return c.spot === p.id; });
+      var c = crews.filter(function (x) { return x.day === day; }).sort(byFit)[0] || crews[0], isMine = c && mine.indexOf(c.code) >= 0, going = c ? c.going || 0 : 0, lk = lookingOn(day, k);
+      who = '<div class="wicg"><span class="cfs">' + faces19(c, 3) + (isMine ? '' : you19()) + '</span><span class="mono"><b>' + (c ? (isMine ? 'YOU\'RE IN' : 'YOU\'D BE #' + (going + 1)) : 'BE THE FIRST') + '</b><br>' +
+        esc(c ? CREW_LEVELS[c.levels || c.level] || 'ALL LEVELS' : lk ? lk.n + (lk.n === 1 ? ' RIDER IS' : ' RIDERS ARE') + ' UP FOR IT' : 'ALL LEVELS WELCOME') + '</span></div>';
+      var L = spotFeed(p.id), m = L && L.length ? (L.filter(function (x) { return !CHECK_RE.test(x.body); }).slice(-1)[0] || L[L.length - 1]) : null;
+      if (m) chat = '<div class="wicm"><span class="cf sm ini" style="background:' + (m.mine ? '#C8FF3D' : '#FFE14D') + '">' + esc(m.mine ? 'YOU' : (m.who || 'R')) + '</span><span class="bub"><b class="mono">' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + ' · SPOT CHAT' + (m.here ? ' · ✓ AT THE SPOT' : '') + '</b>' + esc(m.body) + '</span></div>';
+      var fs = fxSpot(p.id), ws = fs ? FX.windows(fs, day, k, p.spot, fxo(k)).filter(function (w) { return day !== S.today || w.to > S.nowH + 1; }) : [], w = ws[0];
+      foot = c ? going + ' GOING · ' + (c.day === S.today ? 'TODAY' : FX.dayShort(c.day)) + ' ' + hm(c.start) : w ? 'BEST ' + pad(w.from) + '–' + pad(w.to) + (windy(k) ? ' · ' + w.w + ' KT' : '') : 'NOBODY GOING YET';
+      btn = c && isMine ? wiBtn('crew', ' data-code="' + esc(c.code) + '"', 'OPEN MY CREW')
+        : c && (c.max - going) > 0 && suitRank(c) < 2 ? wiBtn('going', ' data-code="' + esc(c.code) + '"', 'I\'M IN')
+        : c ? wiBtn('crew', ' data-code="' + esc(c.code) + '"', 'SEE THE CREW')
+        : w ? wiBtn('startwin', ' data-spot="' + esc(p.id) + '" data-date="' + day + '" data-from="' + w.from + '" data-to="' + w.to + '"', 'START A CREW')
+        : wiBtn('spotat', ' data-spot="' + esc(p.id) + '" data-date="' + day + '"', 'THE FORECAST');
+    } else if (!p.soon) {
+      var ws2 = p.sp ? FX.windows(p.sp, day, k, p.spot, fxo(k)).filter(function (w) { return day !== S.today || w.to > S.nowH + 1; }) : [], w2 = ws2[0];
+      who = '<div class="wicg"><span class="mono"><b>OPEN NOW</b><br>CREWS · SPOTS · THE FORECAST</span></div>';
+      foot = w2 ? 'BEST ' + (day === S.today ? 'TODAY' : FX.dayShort(day)) + ' ' + pad(w2.from) + '–' + pad(w2.to) : esc(regionName(p.city).toUpperCase());
+      btn = wiBtn('setcity', ' data-city="' + esc(p.city) + '"', 'GO TO ' + String(cityObj(p.city).name || p.city).toUpperCase());
+    } else {
+      who = '<div class="wicg"><span class="mono"><b>COMING NEXT</b><br>TELL US YOU WANT IN</span></div>';
+      foot = 'WAITLIST OPEN';
+      btn = wiBtn('wiwait', '', 'JOIN THE WAITLIST');
+    }
+    return '<div class="wicd"><span class="wireg">' + esc(wiTitle(regionName(p.city))) + '</span>' + top + head + who + chat + '<div class="wicf"><span class="mono">' + foot + '</span>' + btn + '</div></div>';
+  }
+  // the TODAY strip: the best window today for your sport (or tomorrow's, once today's is over) and who's going
+  function wiToday() {
+    var el = $('#wiToday'); if (!el) return;
+    var d = S.today, w = stBest(S.sport, d), lab = 'TODAY';
+    if (!w || w.to <= S.nowH) { d = FX.addDays(S.today, 1); w = stBest(S.sport, d); lab = 'TMRW'; }
+    if (!w) { el.hidden = true; el.innerHTML = ''; WI.cd = null; return; }
+    var c = upcoming(S.sport, 3).filter(function (x) { return x.day === d && x.spot === w.spot.slug; }).sort(byFit)[0], mine = c && mineCodes().indexOf(c.code) >= 0, g = c ? c.going || 0 : 0;
+    var on = FX.tone(w.score) === 'epic' ? 'IS EPIC' : 'IS ON', started = d === S.today && w.from <= S.nowH;
+    WI.cd = started ? null : { d: d, h: w.from };
+    var sub = c ? g + (g === 1 ? ' RIDER' : ' RIDERS') + ' GOING · ' + (mine ? 'YOU\'RE IN' : 'YOU\'D BE #' + (g + 1)) + (c.seats_free > 0 ? ' · ' + c.seats_free + (c.seats_free === 1 ? ' SEAT' : ' SEATS') + ' LEFT' : '')
+      : 'NOBODY GOING YET · YOU\'D BE #1';
+    var btn = c && mine ? '<button class="jn" data-act="crew" data-code="' + esc(c.code) + '">MY CREW</button>'
+      : c ? '<button class="jn" data-act="going" data-code="' + esc(c.code) + '">I\'M IN</button>'
+      : '<button class="jn" data-act="startwin" data-spot="' + esc(w.spot.slug) + '" data-date="' + d + '" data-from="' + w.from + '" data-to="' + w.to + '">START IT</button>';
+    var html = '<span class="witl">' + lab + '</span><span class="witm"><b>' + esc(w.spot.name.toUpperCase()) + ' ' + on + ' · <span id="wiCd">' + (started ? 'ON NOW, UNTIL ' + pad(w.to) + ':00' : 'STARTS IN ' + wiCdText()) + '</span></b><span class="mono">' + esc(sub) + '</span></span>' + btn;
+    el.hidden = false;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  function wiCdText() {
+    var c = WI.cd; if (!c) return '';
+    var n = cityNow(S.tz), sec = new Date().getSeconds(), days = c.d === n.date ? 0 : 1;
+    var t = Math.max(0, ((days * 24 + c.h - n.h) * 60 - n.m) * 60 - sec);
+    return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(pad).join(':');
+  }
+  setInterval(function () { if (!WIND || !WI.cd || document.hidden) return; var el = $('#wiCd'); if (el) el.textContent = 'STARTS IN ' + wiCdText(); }, 1000);
+  // the riders going this week who made their card public: the faces orbiting the globe, and the deck
+  function wiOpenCards() {
+    var out = [], seen = {}, crewOf = {}; allCrews().forEach(function (c) { crewOf[c.code] = c; });
+    Object.keys(CCARD).forEach(function (code) { (CCARD[code].list || []).forEach(function (k) { if (k.avatar && !k.me && (k.open || k.together) && !seen[k.member_id]) { seen[k.member_id] = 1; out.push({ k: k, c: crewOf[code] || null }); } }); });
+    return out;
+  }
+  function windDraw() {
+    if (!WIND) return;
+    wiLoadOthers();
+    var pins = WI.pins = wiPins(), t = wiHour(), n = wiCount();
+    if (!pins.some(function (p) { return p.id === WI.sel; })) WI.sel = pins[0] ? pins[0].id : null;
+    var si = 0; pins.forEach(function (p, i) { if (p.id === WI.sel) si = i; });
+    var kick = $('#wiKick'); if (kick) kick.textContent = 'THE WIND ISSUE · LIVE FROM ' + n + ' SPOTS';
+    var toc = $('#wiToc');
+    if (toc) {
+      var rows = pins.map(function (p, i) {
+        return '<button type="button" class="toc' + (p.id === WI.sel ? ' on' : '') + '" data-act="wipick" data-id="' + esc(p.id) + '" aria-pressed="' + (p.id === WI.sel) + '"><span class="tn">' + pad(i + 1) + '</span><span class="tt">' + esc(p.name.toUpperCase()) + '</span><span class="tv">' + esc(p.val) + '</span></button>';
+      }).join('');
+      if (toc.innerHTML !== rows) toc.innerHTML = rows;
+    }
+    wiToday();
+    var D = FX.data[S.city], bu = $('#wiAgo'); if (bu) bu.textContent = D && D.at ? (D.stale ? 'OLDER FORECAST' : ago(D.at).toUpperCase()) : 'EVERY HOUR';
+    if (!WI.api) return;
+    // the real wind and cloud at every spot of every open region with a forecast, at the hour on the map
+    var winds = [], clouds = [];
+    (HI8.placesNow().cities || []).forEach(function (c) {
+      if (c.status !== 'open' || !FX.data[c.slug]) return;
+      HI8.spotsOf(c.slug).forEach(function (s) {
+        if (s.lat == null || !wiLive(s).length) return; var x = wiRow(c.slug, s.slug, t); if (!x || x.r.w == null || x.r.dir == null) return;
+        winds.push({ lon: s.lon, lat: s.lat, dir: x.r.dir, kt: Math.round(x.r.w) });
+        if (x.r.cc != null) clouds.push({ lon: s.lon, lat: s.lat, cc: Math.round(x.r.cc / 20) * 20 });
+      });
+    });
+    var faces = wiOpenCards().slice(0, 6).map(function (x) { return { img: HI8.avatarUrl(x.k.avatar), label: String(x.k.name || x.k.initials || 'RIDER').toUpperCase() + (x.c ? ' · ' + sname(x.c.sport) : '') }; });
+    var regs = (HI8.placesNow().cities || []).filter(function (c) { return c.status === 'open'; }).map(function (c) { return regionName(c.slug).toUpperCase(); });
+    var ring = ('★ THE WIND ISSUE ★ LIVE FROM ' + n + ' SPOTS ★ ' + regs.join(' ★ ') + ' ★ NEVER RIDE ALONE ');
+    WI.api.set({
+      pins: pins.map(function (p) { return { id: p.id, name: p.name, lat: p.lat, lon: p.lon, soon: p.soon, col: WI_COL[p.sport] || SCOL[p.sport] || '#2A6F86', ico: wiIco(p.sport, 16) }; }),
+      winds: winds, clouds: clouds, faces: faces, ring: ring + ring, sel: WI.sel, card: WI.sel ? wiCard(pins[si], si, pins.length) : ''
+    });
+  }
+  function wiPick(id, user) { WI.sel = id; if (user && WI.api) WI.api.pick(); windDraw(); }
+  // the globe's code and the coastlines load after the page is up
+  function windLoad() {
+    if (!WIND) return;
+    var host = $('#wiGlobe'); if (!host || !window.HI8_WIND) return;
+    WI.api = HI8_WIND.mount(host, {
+      onPick: function (id) { wiPick(id, true); },
+      onCycle: function () { var P = WI.pins; if (P.length < 2) return; var i = 0; P.forEach(function (p, j) { if (p.id === WI.sel) i = j; }); WI.sel = P[(i + 1) % P.length].id; windDraw(); }
+    });
+    var s = document.createElement('script'); s.src = 'globe-land.js'; s.async = true; s.onload = function () { if (WI.api) WI.api.refresh(); }; document.head.appendChild(s);
+    windDraw();
+  }
+  function wiBurst() {
+    var pts = []; for (var i = 0; i < 44; i++) { var r = i % 2 ? 80 : 96, a = Math.PI * i / 22; pts.push((100 + r * Math.cos(a)).toFixed(1) + ',' + (100 + r * Math.sin(a)).toFixed(1)); }
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="Live wind, from the latest forecast"><polygon points="' + pts.join(' ') + '" fill="#FFE14D" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>' +
+      '<text x="100" y="82" text-anchor="middle" font-family="Anton, sans-serif" font-size="46" fill="#111111">LIVE!</text><text x="100" y="108" text-anchor="middle" font-family="Anton, sans-serif" font-size="30" fill="#111111">WIND</text>' +
+      '<text x="100" y="134" text-anchor="middle" font-family="Space Mono, monospace" font-size="15" fill="#111111" id="wiAgo">EVERY HOUR</text></svg>';
+  }
+  function windCover() {
+    var key = [['#FFFFFF', '&lt;9'], ['#C8FF3D', '9–14'], ['#FFE14D', '14–19'], ['#FF2D78', '19+ KT']].map(function (x) { return '<span><i style="background:' + x[0] + '"></i>' + x[1] + '</span>'; }).join('');
+    return '<div class="wicov" id="wiCov">' +
+      '<div class="wiglobe" id="wiGlobeW"><div id="wiGlobe" class="wihost"></div><div class="wiburst">' + wiBurst() + '</div>' + (window.HI8_WIND ? HI8_WIND.BAR : '') + '</div>' +
+      '<div class="wicol"><div class="wih"><div class="wikick mono"><i></i><span id="wiKick">THE WIND ISSUE</span></div>' +
+        '<h1 class="wih1 misreg">IT\'S ON.<br><span class="hl16">YOU IN?</span></h1>' +
+        '<p class="wilede">Every day Hi8 calls the best hours at your spot, finds the riders your level who are going and gets you a seat in the car. Free.</p>' +
+        '<div class="wicta"><button type="button" class="wb hbtn16" data-act="join">JOIN THE CREW, FREE</button><span class="mono">20 seconds to sign up. No feed, no spam. Just sessions.</span></div></div>' +
+        '<div class="wit"><div class="witoday" id="wiToday" hidden></div>' +
+        '<div class="witoch"><span>INSIDE THIS ISSUE</span><span class="mono">TAP ONE · THE WORLD TURNS</span></div><div class="witoc" id="wiToc"></div>' +
+        '<div class="wikey mono">WIND KEY' + key + '</div></div></div>' +
+      '<div class="wigrain" aria-hidden="true"></div></div>' +
+      // the older covers' hero parts, kept (hidden) so the code that fills them keeps working
+      '<div style="display:none" aria-hidden="true"><section class="hero" id="hero"><span id="heroKick"></span><h1 class="hl" id="heroHl"></h1><p class="lede0"></p><div id="heroWind"></div><div id="heroStat"></div>' +
+      '<div class="looking" id="looking" hidden></div><button id="heroGo" data-act="goingbest" tabindex="-1"></button><button id="heroMini" tabindex="-1" hidden></button></section></div>';
+  }
+
+  // ---- RIDE ONCE. KEEP THE CARD.: your card and the open cards of riders going this week, fanned like the mockup
+  var CC_BG = ['#2F758B', '#1C4C63', '#FF2D78', '#5B3E9E', '#2F4FA0'], CC_PIC = ['#FFE14D', '#8DF5E8', '#C8FF3D', '#FFC2D6', '#FFFFFF'];
+  var CC_LV = { rookie: 'LEARNING', regular: 'INDEPENDENT', ripper: 'RIPPER' };
+  function wiDeck() {
+    var me = HI8.mine || {}, nx = myNext(), made = !!S.avatar, pl = myPlate(), st = me.stats || (S.prof && S.prof.stats) || null;
+    var mineCard = { me: true, made: made, img: made ? HI8.avatarUrl(S.avatar) : null, name: made || signedIn() ? String(me.name || me.first_name || 'YOU').toUpperCase() : 'YOUR CARTOON', plate: pl,
+      sport: nx ? nx.sport : S.sport, lv: CC_LV[lvSet(nx ? nx.sport : S.sport)] || '', stats: made ? st : null,
+      foot: nx ? 'NEXT RIDE · ' + String((HI8.spot(nx.spot) || {}).name || nx.spot_name || '').toUpperCase() + ' · ' + dayRel(nx.day) : made ? 'YOUR RIDER CARD' : 'DRAWN FROM ONE SELFIE', nx: nx };
+    var others = wiOpenCards().sort(function (a, b) { return (b.k.together || 0) - (a.k.together || 0); }).slice(0, 4).map(function (x) {
+      var k = x.k, c = x.c;
+      return { k: k, c: c, img: HI8.avatarUrl(k.avatar), name: String(k.name || k.initials || 'RIDER').toUpperCase(), plate: k.plate, sport: c ? c.sport : null, lv: CC_LV[k.level] || 'RIDER', stats: k.stats || null, host: k.host,
+        foot: k.together ? 'RODE WITH YOU ' + k.together + '×' : c ? 'GOING · ' + String(c.spot_name || (HI8.spot(c.spot) || {}).name || '').toUpperCase() + ' · ' + dayRel(c.day) : 'GOING THIS WEEK' };
+    });
+    return [mineCard].concat(others);
+  }
+  function wiCardFace(x, i) {
+    var stats = x.stats ? '<div class="pcs"><span><b>' + (x.stats.sessions || 0) + '</b><span class="mono">RIDES</span></span><span><b>' + (x.stats.spots || 0) + '</b><span class="mono">SPOTS</span></span><span><b>' + (x.stats.drives || 0) + '</b><span class="mono">DRIVES</span></span></div>' : '';
+    var badge = x.host ? 'CAPTAIN' : x.stats && x.stats.sessions === 0 && !x.me ? 'FIRST RIDE!' : '';
+    return '<div class="wpc" style="background:' + CC_BG[i % 5] + '"><span class="chk" aria-hidden="true"></span>' +
+      '<div class="pct"><span class="r8" aria-label="Hi8"><i style="background:#FFFFFF;transform:rotate(-6deg)">H</i><i style="background:#FFE14D;transform:rotate(4deg)">I</i><i style="background:#FF2D78;color:#FFFFFF;transform:rotate(-3deg)">8</i></span><span class="mono">Nº ' + (x.plate ? pad3(x.plate) : '???') + '</span></div>' +
+      '<div class="pic" style="background-color:' + CC_PIC[i % 5] + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<span class="pcq">?</span>') + (x.sport ? '<span class="stk">' + esc(sname(x.sport)) + '</span>' : '') + '</div>' +
+      (badge ? '<span class="pcb">' + badge + '</span>' : '') +
+      '<div class="nm"><span>' + esc(x.name) + '</span>' + (x.lv ? '<i>' + esc(x.lv) + '</i>' : '') + '</div>' + stats +
+      '<div class="pcf mono">' + esc(x.foot) + '</div><span class="holo" aria-hidden="true"></span></div>';
+  }
+  function wiDeckPos() {
+    var el = $('#wccDeck'); if (!el) return;
+    var cards = el.querySelectorAll('.wccc'), sel = WI.cc.sel, r0 = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var on = i === sel, r = on ? 0 : ++r0;
+      var tx = cards.length < 2 ? 0 : on ? -70 : -70 + 58 * r, ty = on ? 0 : -6 * r, rot = on ? -4 : -1 + 4.5 * r, sc = on ? 1.18 : 1.02 - .025 * r;
+      cards[i].style.zIndex = 10 - r; cards[i].style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc + ')';
+      cards[i].classList.toggle('on', on); cards[i].setAttribute('aria-pressed', String(on));
+    }
+    var w = el.parentNode.clientWidth; el.style.setProperty('--ccs', Math.min(1, Math.max(.6, (w - 20) / 560)).toFixed(3));
+  }
+  function wiDetail(D) {
+    var x = D[WI.cc.sel] || D[0], body, acts;
+    if (x.me) {
+      body = '<div class="wccn">' + esc(x.name) + '</div><div class="mono wccw"><b>' + (x.made ? 'YOUR CARTOON IS ON YOUR CARD' : signedIn() ? 'ADD YOUR CARTOON' : 'MAKE IT IN A MINUTE') + '</b><br>' +
+        (x.nx ? 'Next ride: ' + esc(dayRel(x.nx.day)) + ' · ' + esc((HI8.spot(x.nx.spot) || {}).name || x.nx.spot_name || '') + ' ' + esc(hm(x.nx.start)) : signedIn() ? 'No ride booked yet.' : 'A selfie, drawn as a cartoon. You choose who sees it.') + '</div>';
+      acts = '<button type="button" class="wb pk" data-act="mycard">' + (x.made ? 'EDIT MY CARD' : 'MAKE MY RIDER CARD') + '</button>' + (signedIn() ? '<button type="button" class="wb" data-act="me">MY CREWS</button>' : '');
+    } else {
+      body = '<div class="wccn">' + esc(x.name) + '</div><div class="mono wccw"><b>' + esc(x.k.together ? 'RODE WITH YOU ' + x.k.together + (x.k.together === 1 ? ' TIME' : ' TIMES') : x.host ? 'CAPTAIN' : 'GOING THIS WEEK') + '</b><br>' +
+        (x.c ? 'Next ride: ' + esc(dayRel(x.c.day)) + ' · ' + esc(x.c.spot_name || (HI8.spot(x.c.spot) || {}).name || '') + ' ' + esc(hm(x.c.start)) : '') + '</div>';
+      acts = x.c ? '<button type="button" class="wb pk" data-act="crew" data-code="' + esc(x.c.code) + '">' + (x.k.together ? 'RIDE AGAIN' : 'JOIN THEIR CREW') + '</button>' : '';
+    }
+    var mates = signedIn() ? wiOpenCards().filter(function (y) { return y.k.together; }).slice(0, 8) : [];
+    var binder = mates.length ? '<div class="wccb"><div class="mono wccbh"><span>YOUR BINDER · ' + mates.length + ' OF 8</span><span>' + (mates.length < 8 ? (8 - mates.length) + ' MORE TO A FULL PAGE' : 'PAGE FULL') + '</span></div><div class="wccbg">' +
+      mates.map(function (y) { return '<span class="wccbt"><span style="background-image:url(\'' + esc(HI8.avatarUrl(y.k.avatar)) + '\')"></span><span class="mono">' + esc(String(y.k.name || y.k.initials || '').toUpperCase()) + '</span></span>'; }).join('') +
+      new Array(8 - mates.length + 1).join('<span class="wccbt e"><span>?</span><span class="mono">NEXT</span></span>') + '</div></div>' : '';
+    return '<div class="mono wcch"><span>RIDER CARD</span><span>' + esc([x.lv, x.plate ? '#' + pad3(x.plate) : ''].filter(Boolean).join(' · ') || 'NEW') + '</span></div><div class="wccdb">' + body + '</div>' +
+      (acts ? '<div class="wcca">' + acts + '</div>' : '') + binder;
+  }
+  function drawCardsW() {
+    var el = $('#luCards'); if (!el) return;
+    var D = wiDeck(); if (WI.cc.sel >= D.length) WI.cc.sel = 0;
+    if (!WI.cc.touched && !WI.cc.dealt && D.length > 1) { WI.cc.dealt = true; if (!D[0].made) WI.cc.sel = 1; }   // a rider's real card in front until you make yours
+    var deck = D.map(function (x, i) { return '<button type="button" class="wccc" data-act="wicc" data-i="' + i + '" aria-label="' + esc(x.name + (x.sport ? ', ' + sname(x.sport) : '') + (x.lv ? ', ' + x.lv : '')) + '">' + wiCardFace(x, i) + '</button>'; }).join('');
+    var key = JSON.stringify([D.map(function (x) { return [x.name, x.img, x.plate, x.foot, x.lv, x.sport, x.stats]; })]);
+    if (WI.cc.key !== key) {
+      WI.cc.key = key; WI.cc.n = D.length;
+      el.innerHTML = '<div class="wccw0"><div class="wccg"><div><div class="k19"><i></i>RIDER CARDS · SERIES 01</div><h2 class="wch2">RIDE ONCE.<br><span class="hlg">KEEP THE CARD.</span></h2>' +
+        '<p class="wcp">One selfie and you\'re drawn into the Hi8 world. See who\'s going before you say yes. Ride together and you swap cards. Every session fills your binder.</p><div class="wccd" id="wccD"></div></div>' +
+        '<div class="wccst"><div class="wccfl" aria-hidden="true"></div><div class="wccft mono" aria-hidden="true"><span>HI8 CREW CARDS · SERIES 01</span><span>WINTER 26/27</span></div>' +
+        '<span class="wccs1">Drawn from one selfie</span><span class="wccs2">SWAP CARDS AFTER EVERY RIDE.</span><div class="wccdk"><div class="wccdeck" id="wccDeck" role="group" aria-label="Rider cards">' + deck + '</div></div></div></div></div>';
+    }
+    var d = $('#wccD'), dh = wiDetail(D); if (d && d.innerHTML !== dh) d.innerHTML = dh;
+    wiDeckPos();
+  }
+  // the deck deals itself, one card every 6 seconds, until you tap one
+  setInterval(function () {
+    if (!WIND || WI.cc.touched || WI.cc.n < 2 || document.hidden || HW.still) return;
+    var el = $('#wccDeck'), r = el && el.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight) return;
+    WI.cc.sel = (WI.cc.sel + 1) % WI.cc.n; var d = $('#wccD'); if (d) d.innerHTML = wiDetail(wiDeck()); wiDeckPos();
+  }, 6000);
+  window.addEventListener('resize', function () { if (WIND) { wiDeckPos(); wiTvScale(); } });
+
+  // ---- HI8 TV: TUNE IN. GET OUT. The clear TV plays the published posts (muted, on a loop) when you press PLAY;
+  // until then its screen shows each post's title card, and the posts still to come as premieres
+  var TV_TINT = { snow: '#3B6FB5', skate: '#5B3E9E', mx: '#B5532B', mtb: '#1A4FA0', surf: '#2BA3B5', kite: '#2F758B', wing: '#6B3FA0' }, TV_BG = ['#0B2233', '#111111', '#2A1A10', '#0B2233', '#163A51'];
+  function tvAll() {
+    var C = window.HI8_TV || {}, P = Array.isArray(C) ? C : (C.posts || []), d = new Date(), today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return P.map(function (v, i) {
+      var m = String(v.url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/), vm = String(v.url || '').match(/vimeo\.com\/(?:video\/)?(\d{6,12})/);
+      if (!m && !vm) return null;
+      var slug = String(v.slug || v.title || 'video').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+      return Object.assign({}, v, { i: i, yt: m ? m[1] : null, slug: slug, soon: !!(v.date && v.date > today) });
+    }).filter(Boolean);
+  }
+  function tvCredit(v) { return v.channel ? 'VIDEO BY ' + v.channel : v.by ? 'FILMED BY ' + v.by : v.rider ? 'RIDING: ' + v.rider : ''; }
+  var TV_SP = { snow: 'SNOW', skate: 'SKATE', mx: 'MX', mtb: 'MTB', surf: 'SURF', kite: 'KITE', wing: 'WING', bmx: 'BMX', wake: 'WAKE' };
+  function tvSport(v) { return v.sport && v.sport !== 'other' ? TV_SP[v.sport] || sname(v.sport) : 'HI8 TV'; }
+  function drawTkB() {
+    var el = $('#wiTkB'); if (!el) return;
+    var A = tvAll(), pub = A.filter(function (v) { return !v.soon; }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }), up = A.filter(function (v) { return v.soon; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+    var it = pub[0] ? ['NOW ON HI8 TV', esc(String(pub[0].title).toUpperCase())].concat(up.map(function (v) { return esc(String(v.title).toUpperCase()) + ' · ' + dayLong(v.date); })) : [];
+    var html = it.length ? '<div class="chk19" aria-hidden="true"></div>' + marquee19(it) : '';
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  function wiTvScale() { var b = $('#luTV .wtvbox'); if (b) b.style.setProperty('--tvs', Math.min(1.2, Math.max(.45, b.clientWidth / 660)).toFixed(3)); }
+  function drawTVW() {
+    var el = $('#luTV'); if (!el) return;
+    drawTkB();
+    var A = tvAll(), pub = A.filter(function (v) { return !v.soon; }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || a.i - b.i; });
+    var up = A.filter(function (v) { return v.soon; }).sort(function (a, b) { return a.date.localeCompare(b.date); }), v = pub[0];
+    if (!v || !window.HI8_WIND) { el.hidden = true; return; }
+    el.hidden = false;
+    var C = window.HI8_TV || {}, every = C.every === 'month' ? 'MONTH' : 'MONDAY';
+    var chs = ['all']; A.forEach(function (x) { if (x.sport && x.sport !== 'other' && chs.indexOf(x.sport) < 0 && chs.length < 4) chs.push(x.sport); });
+    if (chs.indexOf(WI.tv.ch) < 0) WI.tv.ch = 'all';
+    var inCh = function (x) { return WI.tv.ch === 'all' || x.sport === WI.tv.ch; };
+    var reel = [v].concat(up, pub.slice(1)).filter(inCh).slice(0, 6), play = pub.filter(function (x) { return inCh(x) && x.yt; }).map(function (x) { return x.yt; });
+    if (!play.length) WI.tv.on = false;
+    var nx = up[0], ex = String(v.story || '').split(/\n\s*\n/)[0], cr = tvCredit(v);
+    var post = '<div class="wtvp"><div class="mono wtvph"><span>NEW POST · ' + esc(tvSport(v)) + '</span><span>' + (v.date ? esc(dayLong(v.date)) : '') + '</span></div>' +
+      '<div class="wtvpb"><div class="wtvpt">' + esc(String(v.title || '').toUpperCase()) + '</div>' + (cr ? '<div class="mono wtvpc">' + esc(cr.toUpperCase()) + '</div>' : '') + (ex ? '<p>' + esc(ex) + '</p>' : '') +
+      '<div class="wtvpa"><button type="button" class="wb pk" data-act="tvw"' + (play.length ? '' : ' disabled') + '>' + (WI.tv.on ? 'STOP THE TV' : 'PLAY ON THE TV') + '</button><a class="wb" href="tv/">ALL EPISODES</a></div></div>' +
+      (nx ? '<div class="mono wtvpn"><span>UP NEXT · ' + esc(String(nx.title).toUpperCase()) + (nx.sport && nx.sport !== 'other' ? ' · ' + esc(tvSport(nx)) : '') + '</span><span>' + esc(dayLong(nx.date)) + '</span></div>' : '') + '</div>';
+    var frames = reel.map(function (x, i) {
+      var tint = TV_TINT[x.sport] || '#2F758B', bg = TV_BG[i % 5], n = chs.indexOf(x.sport);
+      var lab = x.soon ? 'PREMIERES ' + dayLong(x.date) : x === v ? 'NOW PLAYING · LATEST POST' : 'IN THE ARCHIVE · ' + (x.date ? dayLong(x.date) : '');
+      return '<div class="tvf' + (i === WI.tv.i % reel.length ? ' on' : '') + '" style="background-color:' + bg + ';background-image:radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.4px), repeating-conic-gradient(from 0deg at 72% 120%, rgba(255,225,77,.14) 0deg 7deg, transparent 7deg 16deg), linear-gradient(160deg, ' + tint + ' 0%, ' + bg + ' 100%)">' +
+        '<div class="tvsun"></div><div class="tvtag"><span>Hi8 TV</span><span class="mono">CH' + (n > 0 ? n : 1) + ' · ' + esc(tvSport(x)) + '</span></div>' +
+        '<div class="tvtt">' + esc(String(x.title || '').toUpperCase()) + '</div>' +
+        '<div class="tvlb"><div class="mono">' + esc(lab) + '</div>' + (tvCredit(x) ? '<div class="tvcr">' + esc(tvCredit(x).toUpperCase()) + '</div>' : '') + '<div class="tvbar"><div class="tvp"></div></div></div></div>';
+    }).join('');
+    var ifr = WI.tv.on && play.length ? '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(play[0]) + '?autoplay=1&amp;mute=1&amp;loop=1&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;playlist=' + esc(play.slice(1).concat(play[0]).join(',')) + '" title="Hi8 TV: the archive" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="tvifr"></iframe>' : '';
+    var pals = ['#9FEDE3', '#B9D2F2', '#D8F26A'];
+    var btns = '<div role="group" aria-label="Channels" class="tvchs">' + chs.map(function (k, i) {
+      var on = WI.tv.ch === k;
+      return '<button type="button" class="tvch" data-act="tvch" data-k="' + k + '" aria-pressed="' + on + '" style="' + (on ? 'background:#FF2D78;color:#FFFFFF' : 'background:' + pals[(i - 1 + 3) % 3]) + '"><span style="' + (on ? 'background:#FFFFFF;box-shadow:0 0 6px 1px #FFFFFF' : 'background:rgba(14,74,67,.45)') + '"></span>' + (k === 'all' ? 'ALL' : esc(tvSport({ sport: k }))) + '</button>';
+    }).join('') + '</div>' +
+      '<button type="button" class="hbtn16 tvplay" data-act="tvw" aria-label="' + (WI.tv.on ? 'Stop the Hi8 TV' : 'Play the Hi8 TV archive') + '"' + (play.length ? '' : ' disabled') + '>' + (WI.tv.on ? 'STOP' : play.length ? 'PLAY' : 'SOON') + '</button>';
+    var T = HI8_WIND.TV;
+    var html = '<div class="wtvg"><div><div class="k19"><i></i>HI8 TV · NEW EVERY ' + every + '</div><h2 class="wch2 misreg">TUNE IN.<br><span class="hlm">GET OUT.</span></h2>' +
+      '<p class="wcp">Edits from riders and filmmakers we rate, one new post every ' + (every === 'MONTH' ? 'month' : 'Monday') + '. The TV plays the whole archive on a loop, so there\'s always someone sending it.</p>' + post + '</div>' +
+      T[0] + ifr + frames + T[1] + btns + T[2].replace('__EVERY__', every) + '</div>';
+    if (html !== WI.tv.html) { WI.tv.html = html; el.innerHTML = html; }
+    wiTvScale();
+  }
+  // the title cards take turns on the screen, 6 seconds each
+  setInterval(function () {
+    if (!WIND || WI.tv.on || document.hidden || HW.still) return;
+    var f = document.querySelectorAll('#luTV .tvf'); if (f.length < 2) return;
+    var r = f[0].getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    WI.tv.i = (WI.tv.i + 1) % f.length;
+    for (var i = 0; i < f.length; i++) f[i].classList.toggle('on', i === WI.tv.i);
+    WI.tv.html = '';   // the next redraw rebuilds from the new frame
+  }, 6000);
+
+  // ---- TRIPS OF THE MONTH: the partners' trips (plans marked as a trip), hidden until there is one
+  function drawTripsW() {
+    var el = $('#wiTrips'); if (!el) return;
+    var T = (S.trips || []).slice(0, 3);
+    el.hidden = !T.length; if (!T.length) { el.innerHTML = ''; return; }
+    var cards = T.map(function (p) {
+      var k = p.kind, col = SCOL[k] || SCOL.other, mine = !!p.mine, inc = (p.includes || []).slice(0, 3).join(', ').toUpperCase();
+      return '<div class="wtc"><div class="wtch"><div class="wtck" style="background:' + col + '">' + icon19(k, 30) + '<span>' + esc(sname(k)) + '</span></div>' +
+        '<div class="wtcn" style="background-color:' + col + '"><span>' + esc(String(p.place || p.title).toUpperCase()) + '</span></div></div>' +
+        '<div class="wtcd"><span class="mono">' + esc(String(p.hours || (p.price_from != null ? 'FROM €' + Math.round(p.price_from) : p.title)).toUpperCase()) + '</span><span class="wtcb">' + esc(String(p.badge || 'CREW TRIP').toUpperCase()) + '</span></div>' +
+        '<p>' + esc(p.blurb || p.title) + '</p>' +
+        '<div class="wtcw mono">' + (p.interested ? p.interested + (p.interested === 1 ? ' RIDER IS IN' : ' RIDERS ARE IN') : 'BE THE FIRST IN') + (p.price_from != null && p.hours ? ' · FROM €' + Math.round(p.price_from) : '') + '</div>' +
+        '<div class="wtcf"><span class="mono">' + (inc ? esc(inc) + ':<br>' : '') + 'ALL ON THE TRIP PAGE</span><button type="button" class="wb" data-act="plan" data-plan="' + esc(p.slug) + '" style="background:' + (mine ? '#C8FF3D' : '#8DF5E8') + '">' + (mine ? 'YOU\'RE IN' : 'I\'M IN') + '</button></div></div>';
+    }).join('');
+    var html = '<div class="chk19" aria-hidden="true"></div><section class="wtr" id="trip-sec" aria-label="Trips"><div class="wtrw"><div class="wtrh"><div><div class="k19"><i></i>CREW TRIPS · WINTER 26/27</div><h2 class="wch2">TRIPS OF<br><span class="hlg">THE MONTH.</span></h2>' +
+      '<p class="wcp">Winter, sorted. Pick a trip, see who\'s already in, and we put you together with the others going. You just pack the board.</p></div>' +
+      '<div class="wsts"><span class="wst y">ESCAPE THE GREY.</span><span class="wst p scr19">Fly together, ride together</span></div></div><div class="wtrg">' + cards + '</div></div></section>';
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
+  // ---- SEE YOU OUT THERE.: the last call. Sign up for the call (it opens the real alert, set to what you picked),
+  // tomorrow's real call, and what you get
+  function windEnd() {
+    var perk = function (t, d) { return '<div class="wpk"><span>✓</span><span><b>' + t + '</b><span>' + d + '</span></span></div>'; };
+    return '<section class="wend" id="end-sec" aria-label="Join"><div class="chk19" aria-hidden="true"></div><div class="wendw">' +
+      '<div class="wendh"><div><div class="k19 lt"><i></i>JOIN FREE · ABOUT 20 SECONDS</div><h2 class="wendt">SEE YOU<br><span>OUT THERE.</span></h2></div>' +
+      '<div class="wsts"><span class="wst y">LESS SCROLLING. MORE GOING.</span><span class="wst p scr19">Be in the session, not in the story.</span></div></div>' +
+      '<div class="wendg"><div class="wbox" id="wiJoin"></div><div class="wbox" id="wiCall" hidden></div>' +
+      '<div class="wbox"><div class="mono wbh"><span>WHAT YOU GET</span><span>€0,00</span></div><div class="wpks">' +
+        perk('THE CALL', 'When and where it\'s good, before you check a forecast.') + perk('A CREW YOUR LEVEL', 'Riders like you, going the same day.') +
+        perk('A SEAT IN THE CAR', 'Lifts sorted, the fuel split.') + perk('YOUR RIDER CARD', 'Drawn from one selfie. Swap it after the ride.') + '</div></div></div></div>' +
+      marquee19(['LESS SCROLLING', 'MORE GOING', 'FILL THE CAR', 'ASK THE BEACH', 'SWAP CARDS', 'SEE YOU OUT THERE']) + '</section>';
+  }
+  function drawEndW() {
+    var j = $('#wiJoin'); if (!j) return;
+    var k = WI.sp && LIVE_SPORTS.indexOf(WI.sp) >= 0 ? WI.sp : S.sport, cities = (HI8.placesNow().cities || []).filter(function (c) { return c.status === 'open'; }), city = WI.city || S.city;
+    var chip = function (act, v, label, on) { return '<button type="button" class="wchip' + (on ? ' on' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; };
+    var me = HI8.me(), state = [signedIn(), k, city].join('|');
+    if (WI.endIn !== state) {
+      WI.endIn = state;
+      var mail = j.querySelector('input'), typed = mail ? mail.value : '';
+      j.innerHTML = '<div class="mono wbh"><span>GET YOUR FIRST CALL</span><span>3 TAPS</span></div>' +
+        '<div class="wjs"><div class="mono">1 · WHAT DO YOU RIDE?</div><div class="wchips">' + LIVE_SPORTS.map(function (x) { return chip('wisp', x, sname(x), x === k); }).join('') + '</div></div>' +
+        '<div class="wjs"><div class="mono">2 · WHERE DO YOU RIDE?</div><div class="wchips">' + cities.map(function (c) { return chip('wiplace', c.slug, regionName(c.slug).toUpperCase(), c.slug === city); }).join('') + '</div></div>' +
+        (signedIn() ? '<div class="wjs"><div class="mono">3 · YOU\'RE SIGNED IN' + (myPlate() ? ' · PLATE #' + pad3(myPlate()) : '') + '</div><div class="wjr"><button type="button" class="wb pk hbtn16" data-act="wicall">SET UP MY CALL</button></div>'
+          : '<form class="wjs" data-form="wicall"><div class="mono">3 · WHERE DO WE SEND THE CALL?</div><div class="wjr"><label for="endmail" class="sr">Email</label><input id="endmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required><button type="submit" class="wb pk hbtn16">JOIN FREE</button></div>') +
+        '<div class="mono wjn">Free for riders. One message when it\'s on, nothing else. Leave any time.</div>' + (signedIn() ? '</div>' : '</form>');
+      var m2 = j.querySelector('input'); if (m2 && typed) m2.value = typed;
+    }
+    // tomorrow's call: the best window tomorrow for your sport, who's going, the light
+    var el = $('#wiCall'), d = FX.addDays(S.today, 1), w = stBest(S.sport, d);
+    if (!el) return;
+    var grid = el.parentNode; if (grid) grid.classList.toggle('two', !w);
+    if (!w) { el.hidden = true; return; }
+    var c = upcoming(S.sport, 3).filter(function (x) { return x.day === d && x.spot === w.spot.slug; }).sort(byFit)[0], fs = fxSpot(w.spot.slug), dt = fs && fs.days[d], d0 = fs && fs.days[S.today];
+    var line = windy(S.sport) ? w.w + ' kt ' + FX.compass(w.dir) + '. ' + w.label.charAt(0) + w.label.slice(1).toLowerCase() + (S.sport === 'kite' && FX.kiteSize(w.w, kg()) ? ' on a ' + FX.kiteSize(w.w, kg()) + ' m kite (' + kg() + ' kg).' : '.')
+      : String(w.ground || '').charAt(0).toUpperCase() + String(w.ground || '').slice(1) + (w.temp != null ? ', ' + w.temp + '°C' : '') + '. ' + w.label.charAt(0) + w.label.slice(1).toLowerCase() + '.';
+    var seats = c ? (c.seats_free || 0) : null;
+    var act = c ? (mineCodes().indexOf(c.code) >= 0 ? '<button type="button" class="wb" data-act="crew" data-code="' + esc(c.code) + '" style="background:#C8FF3D">YOU\'RE IN TOMORROW</button>' : '<button type="button" class="wb" data-act="going" data-code="' + esc(c.code) + '" style="background:#8DF5E8">I\'M IN TOMORROW</button>')
+      : '<button type="button" class="wb" data-act="startwin" data-spot="' + esc(w.spot.slug) + '" data-date="' + d + '" data-from="' + w.from + '" data-to="' + w.to + '" style="background:#8DF5E8">START TOMORROW\'S CREW</button>';
+    var html = '<div class="mono wbh"><span>TOMORROW\'S CALL</span><span>' + esc(dayLong(d)) + '</span></div>' +
+      '<div class="wcl"><div class="mono wclk">BEST WINDOW · ' + esc(w.spot.name.toUpperCase()) + '</div><div class="wclt">' + pad(w.from) + ':00–' + pad(w.to) + ':00</div><div class="wcll">' + esc(line) + '</div></div>' +
+      '<div class="wcls"><span class="mono">' + (c ? c.going + ' GOING · SEATS LEFT IN THE CAR' : 'NOBODY GOING YET · BE THE FIRST') + '</span><b>' + (c ? seats : '—') + '</b></div>' +
+      '<div class="wcld">' + (d0 && d0.sunset ? '<div><div class="mono">SUNSET TONIGHT</div><b>' + esc(d0.sunset) + '</b></div>' : '') + (dt && dt.sunrise ? '<div><div class="mono">FIRST LIGHT</div><b>' + esc(dt.sunrise) + '</b></div>' : '') + '</div>' +
+      '<div class="wcla">' + act + '</div>';
+    el.hidden = false;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  // the sign-up: the real alert for that sport and region (switching region if you picked another), the email filled in
+  function wiCall(em) {
+    var k = WI.sp || S.sport, city = WI.city || S.city;
+    if (city !== S.city) { S.city = city; HI8.store.set('city28', city); S.hi = null; closeSheet(); initMap(); loadForecast(); loadLive(); loadPlans(); look(); drawAll(); }
+    if (em) S.alEmail = em;
+    S.al = null; go('#alerts/' + k);
+  }
 
   // ---------------------------------------------------------------- the hero moves with the real wind
   // Streaks cross the hero in the direction and at the pace of the forecast wind of the next good session.
@@ -3365,7 +3814,7 @@
   }
   function loadPlans() {
     if (!HI8.live) return Promise.resolve();
-    HI8.rpc('hi8_plans', { p_city: null, p_key: HI8.me().key || null }).then(function (P) { S.trips = (P || []).filter(function (p) { return p.trip; }); drawWhere(); }, noop);
+    HI8.rpc('hi8_plans', { p_city: null, p_key: HI8.me().key || null }).then(function (P) { S.trips = (P || []).filter(function (p) { return p.trip; }); drawWhere(); if (WIND) drawTripsW(); }, noop);
     return HI8.rpc('hi8_plans', { p_city: S.city, p_key: HI8.me().key || null }).then(function (P) { S.plans = P || []; drawPlans(); if (S.view === 'plan' || S.view === 'me') renderSheet(); }, function () { S.plans = S.plans || []; });
   }
 
@@ -3602,7 +4051,7 @@
     var pHow = f('HOW YOU HEAR IT', '<div class="row">' + chip('alpush', '', 'PUSH', al.by_push, pushTxt) + chip('almail', '', 'EMAIL', al.by_email, 'with a stop link in every one') + '</div>' +
       (al.by_push && st !== 'on' ? '<button class="pushset" data-act="pushguide"><b>' + (st === 'off' ? 'TURN ON PUSH: ONE TAP →' : st === 'ios' ? 'HOW TO GET PUSH ON IPHONE (1 MIN) →' : st === 'denied' ? 'HOW TO ALLOW IT AGAIN →' : 'HOW PUSH WORKS →') + '</b><small>' +
         (st === 'nokey' || st === 'unsupported' || st === 'inapp' ? 'Until then, it comes by email.' : 'Until it\'s on, the alert comes by email.') + '</small></button>' : ''));
-    var pYou = signedIn() ? '' : f('YOUR EMAIL', '<label class="sr" for="alEmail">Email</label><input class="inp" id="alEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><p class="hint">Where the alert goes until push is on. Only the app sees your email.</p>');
+    var pYou = signedIn() ? '' : f('YOUR EMAIL', '<label class="sr" for="alEmail">Email</label><input class="inp" id="alEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" value="' + esc(S.alEmail || '') + '"><p class="hint">Where the alert goes until push is on. Only the app sees your email.</p>');
     var body = head + tabs + pPre + pSpots + pTune + prev + pHow + pYou +
       (al.err ? '<div class="err" role="alert">' + al.err + '</div>' : '') +
       (mine ? '<div class="f"><button class="lnk" data-act="aloff">TURN OFF MY ' + esc(SPORT[sp].name.toUpperCase()) + ' ALERT</button></div>' : '');
@@ -4437,6 +4886,15 @@
       case 'isnav': { if (d.to === 'week') { var mw = $('#moWeek'); if (mw) { mw.open = true; mw.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break; }
         var tg = $('#' + d.to); if (tg) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
       case 'chpick': CHN.slug = d.spot; CHN.err = ''; spotFeed(d.spot); drawChan(); break;
+      // 2.42 the Wind Issue
+      case 'wipick': wiPick(d.id, true); break;
+      case 'wiwait': { var ww = $('#moWhere'); if (ww) { ww.open = true; ww.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break; }
+      case 'wicc': WI.cc.touched = true; WI.cc.sel = Number(d.i) || 0; drawCardsW(); break;
+      case 'tvw': WI.tv.on = !WI.tv.on; drawTVW(); break;
+      case 'tvch': WI.tv.ch = d.k; WI.tv.i = 0; drawTVW(); break;
+      case 'wisp': WI.sp = d.v; drawEndW(); break;
+      case 'wiplace': WI.city = d.v; drawEndW(); break;
+      case 'wicall': wiCall(); break;
       case 'chcheck': chSend('Check: ' + d.v + (d.v === 'as forecast' ? '' : ' than forecast'), true); break;
       case 'chhead': chSend('Heading down now.'); break;
       case 'chsend': { var ci = $('#chIn'), cv = ci ? ci.value.trim() : ''; if (cv) chSend(cv); else if (ci) ci.focus(); break; }
@@ -4508,6 +4966,11 @@
     var fm = e.target.closest('[data-form]'); if (!fm) return;
     e.preventDefault();
     var kind = fm.getAttribute('data-form');
+    if (kind === 'wicall') {
+      var wem = fm.querySelector('input[type=email]').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(wem)) { toast("That email doesn't look right."); return; }
+      wiCall(wem); return;
+    }
     if (kind === 'chat') {
       var inp = $('#chatIn'), body = inp.value.trim(); if (!body) return;
       inp.value = '';
@@ -4580,7 +5043,7 @@
     }, noop);
   }
   function boot() {
-    frame(); sheet = $('#sheet'); globeLoad();
+    frame(); sheet = $('#sheet'); globeLoad(); windLoad();
     var paid = P.get('paid');
     if (paid) { // back from Stripe: the webhook credits the wallet within seconds
       var q2 = new URLSearchParams(location.search); q2.delete('paid'); history.replaceState(null, '', location.pathname + (q2.toString() ? '?' + q2 : '') + location.hash);

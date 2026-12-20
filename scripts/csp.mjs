@@ -7,6 +7,8 @@
 // The design-runtime pages (support.js) build their screens with new Function, so those pages also allow eval.
 // Hi8 TV (tv/, 2.38) may show YouTube thumbnails and, after a press on play, a YouTube (nocookie) or Vimeo player.
 // The front page shows the latest video's thumbnail (it loads tv/videos.js), so i.ytimg.com is allowed there for images.
+// 2.42: the front page's clear TV plays the archive after a press on PLAY, so pages that load tv/videos.js may frame the
+// same players as Hi8 TV.
 // youtube.com is allowed too: the nocookie player hands some videos over to it (consent, age checks, owner limits),
 // and a frame the policy refuses shows as "blocked".
 // Framing (clickjacking) can't be blocked by a meta tag, so a tiny inline script hides the page when another site
@@ -35,16 +37,16 @@ for (const f of pages(dir)) {
   const inline = [...h.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .filter((m) => !/\ssrc=/i.test(m[1] || '') && !/type=["'](text\/x-dc|application\/(ld\+)?json)["']/i.test(m[1] || ''))
     .map((m) => m[2]);
-  const dc = /support\.js/.test(h), world = /maplibre|world\.js/.test(h), mix = /mixcloud/i.test(h), tv = /src="tv\.js(\?[^"]*)?"/.test(h);   // the deploy stamps ?v=<version> on scripts
+  const dc = /support\.js/.test(h), world = /maplibre|world\.js/.test(h), mix = /mixcloud/i.test(h), tv = /src="tv\.js(\?[^"]*)?"/.test(h), tvx = tv || /tv\/videos\.js/.test(h);   // the deploy stamps ?v=<version> on scripts
   const csp = [
     "default-src 'self'",
     "script-src 'self' " + [GUARD, ...inline].map(sha).join(' ') + (dc ? " 'unsafe-eval'" : ''),
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: blob: " + supa + (world ? ' https://tiles.openfreemap.org https://s3.amazonaws.com' : '') + (tv || /tv\/videos\.js/.test(h) ? ' https://i.ytimg.com' : ''),
+    "img-src 'self' data: blob: " + supa + (world ? ' https://tiles.openfreemap.org https://s3.amazonaws.com' : '') + (tvx ? ' https://i.ytimg.com' : ''),
     "connect-src 'self' " + [supa, ...METEO, ...(world ? ['https://tiles.openfreemap.org', 'https://s3.amazonaws.com'] : []), ...extra].join(' '),
     "worker-src 'self' blob:",
-    'frame-src ' + (mix ? 'https://www.mixcloud.com' : tv ? 'https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com' : "'none'"),
+    'frame-src ' + (mix ? 'https://www.mixcloud.com' : tvx ? 'https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com' : "'none'"),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
