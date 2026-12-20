@@ -9,7 +9,7 @@
 --    -50 a late cancel, never below 0).
 -- 3. What ranks unlock, on the server:
 --    * LOCALS crews: a captain can open an independent crew only to riders ranked Local and up (300 points), so
---      everyone in it has shown up before. hi8_crew_locals(key, code, on); hi8_join_crew checks it for new riders.
+--      everyone in it has shown up before. hi8_crew_locals(key, code, on); it's checked whenever a rider is added to a crew.
 --    * First call on Crew Trips: a trip with first_call_until in the future takes I'M IN only from Senders (1,500
 --      points) until then. Set it when you add a trip, e.g. update plans set first_call_until = now() + interval
 --      '48 hours' where slug = '…'.
@@ -121,30 +121,41 @@ end $$;
 revoke execute on function public.hi8_crew_locals(uuid, text, boolean) from public;
 grant execute on function public.hi8_crew_locals(uuid, text, boolean) to anon, authenticated;
 
--- the crew's card says so (hi8_crew_card from 0027, with 0028's closures)
+-- the crew's card says so. It wraps whatever hi8_crew_card the database has (any version), so it doesn't depend on
+-- the exact text of earlier migrations.
 do $$
-declare d text := pg_get_functiondef('public.hi8_crew_card(public.crews)'::regprocedure);
-  a text := '''closed'', public.hi8_spot_closed(c.city, c.spot, c.day));';
+declare src text; extra text := '''locals'', c.locals';
 begin
-  if position('''locals''' in d) = 0 then
-    if position(a in d) = 0 then raise exception 'hi8_crew_card changed shape: locals not added'; end if;
-    execute replace(d, a, '''closed'', public.hi8_spot_closed(c.city, c.spot, c.day), ''locals'', c.locals);');
+  select prosrc into src from pg_proc where oid = 'public.hi8_crew_card(public.crews)'::regprocedure;
+  if position('''locals''' in src) = 0 then
+    -- a card from before 0028 (an older file run again later) also gets 0028's spot closures back
+    if position('''closed''' in src) = 0 and to_regprocedure('public.hi8_spot_closed(text, text, date)') is not null then
+      extra := extra || ', ''closed'', public.hi8_spot_closed(c.city, c.spot, c.day)';
+    end if;
+    src := regexp_replace(src, ';\s*$', '');
+    execute 'create or replace function public.hi8_crew_card(c public.crews) returns jsonb language sql stable security definer set search_path = public as $f$'
+      || chr(10) || '  select t.j || jsonb_build_object(' || extra || ') from (' || src || chr(10) || '  ) as t(j);   -- 0036: LOCALS' || chr(10) || '$f$';
   end if;
 end $$;
+revoke execute on function public.hi8_crew_card(public.crews) from public, anon, authenticated;
 
--- joining checks it for riders who aren't in yet (the captain is always in)
-do $$
-declare d text := pg_get_functiondef('public.hi8_join_crew'::regproc);
-  a text := '  if not was then perform public.hi8_spot_open(c.city, c.spot, c.day); end if;   -- 0028: closures';
+-- joining a LOCALS crew: checked on every way into a crew (a trigger, so it doesn't depend on hi8_join_crew's text).
+-- The captain and riders already in are always fine.
+create or replace function public.hi8_locals_gate() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c public.crews;
 begin
-  if position('locals_only' in d) = 0 then
-    if (length(d) - length(replace(d, a, ''))) / length(a) <> 1 then raise exception 'hi8_join_crew changed shape: locals not added'; end if;
-    execute replace(d, a, a || chr(10) ||
-      '  if not was and c.locals and lower(c.host_email) <> em and public.hi8_rider_xp(em) < 300 then   -- 0036: LOCALS crews' || chr(10) ||
-      '    raise exception ''locals_only'' using errcode = ''22023'', hint = ''This crew is for riders ranked Local and up (300 points). Three rides get you there.'';' || chr(10) ||
-      '  end if;');
+  select * into c from public.crews where id = new.crew_id;
+  if coalesce(c.locals, false) and lower(new.email) <> lower(c.host_email)
+     and not exists (select 1 from public.crew_members m where m.crew_id = new.crew_id and lower(m.email) = lower(new.email))
+     and public.hi8_rider_xp(new.email) < 300 then
+    raise exception 'locals_only' using errcode = '22023', hint = 'This crew is for riders ranked Local and up (300 points). Three rides get you there.';
   end if;
+  return new;
 end $$;
+revoke execute on function public.hi8_locals_gate() from public, anon, authenticated;
+drop trigger if exists hi8_locals_gate on public.crew_members;
+create trigger hi8_locals_gate before insert on public.crew_members for each row execute function public.hi8_locals_gate();
 
 -- 3b. first call on Crew Trips ---------------------------------------------------------------------------------------------
 alter table public.plans add column if not exists first_call_until timestamptz;
@@ -155,24 +166,29 @@ declare d text := pg_get_functiondef('public.hi8_plans'::regproc);
   a text := '''trip'', p.trip, ''indoor'', p.indoor,';
 begin
   if position('first_call' in d) = 0 then
-    if position(a in d) = 0 then raise exception 'hi8_plans changed shape: first call not added'; end if;
-    execute replace(d, a, a || ' ''first_call'', case when p.first_call_until > now() then p.first_call_until end,');
+    if position(a in d) = 0 then
+      raise notice 'hi8_plans has another shape: trip cards won''t show the first-call date (the server still enforces it)';
+    else
+      execute replace(d, a, a || ' ''first_call'', case when p.first_call_until > now() then p.first_call_until end,');
+    end if;
   end if;
 end $$;
 
--- I'M IN on a trip in its first call: Senders only (hi8_plan_interest from 0006)
-do $$
-declare d text := pg_get_functiondef('public.hi8_plan_interest'::regproc);
-  a text := '    em := lower(trim(p_email));' || chr(10) || '  end if;';
+-- I'M IN on a trip in its first call: Senders only. A trigger on plan_leads, so it doesn't depend on
+-- hi8_plan_interest's text. Changing the day or group size of an I'M IN you already have is always fine.
+create or replace function public.hi8_first_call_gate() returns trigger
+language plpgsql security definer set search_path = public as $$
 begin
-  if position('first_call' in d) = 0 then
-    if (length(d) - length(replace(d, a, ''))) / length(a) <> 1 then raise exception 'hi8_plan_interest changed shape: first call not added'; end if;
-    execute replace(d, a, a || chr(10) ||
-      '  if p.first_call_until > now() and public.hi8_rider_xp(em) < 1500 then   -- 0036: first call' || chr(10) ||
-      '    raise exception ''first_call'' using errcode = ''22023'', hint = ''First call: Senders (1,500 points) get this trip first. It opens to everyone soon.'';' || chr(10) ||
-      '  end if;');
+  if exists (select 1 from public.plans p where p.slug = new.plan and p.first_call_until > now())
+     and not exists (select 1 from public.plan_leads l where l.plan = new.plan and lower(l.email) = lower(new.email))
+     and public.hi8_rider_xp(new.email) < 1500 then
+    raise exception 'first_call' using errcode = '22023', hint = 'First call: Senders (1,500 points) get this trip first. It opens to everyone soon.';
   end if;
+  return new;
 end $$;
+revoke execute on function public.hi8_first_call_gate() from public, anon, authenticated;
+drop trigger if exists hi8_first_call_gate on public.plan_leads;
+create trigger hi8_first_call_gate before insert on public.plan_leads for each row execute function public.hi8_first_call_gate();
 
 -- 4. page views --------------------------------------------------------------------------------------------------------
 do $$
