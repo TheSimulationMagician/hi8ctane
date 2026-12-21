@@ -135,6 +135,16 @@
       '<h2>' + esc(v.title) + '</h2><p class="cr">' + credit(v) + '</p>' + watchOut(v) + (p[0] ? '<p class="exc">' + esc(p[0]) + '</p>' : '') +
       '<div class="acts"><a class="go" href="' + q(v.slug) + '" data-post="' + esc(v.slug) + '">' + (p.length ? 'READ THE POST' : 'OPEN THE POST') + '</a>' + rideLink(v, 'wh') + '</div>' + share(v) +
       '<p class="nextup"><i aria-hidden="true"></i>' + (next ? 'NEXT VIDEO: <b>' + esc(dayLabel(next.date)) + '</b>' : 'A NEW ONE EVERY ' + (EVERY === 'month' ? 'MONTH' : 'WEEK')) + '</p></div>';
+    drawLineup();
+  }
+  // the line-up: what's coming, as sealed tapes (the day and the channel, never the title: that's the surprise)
+  function drawLineup() {
+    var el = $('lineup'); if (!el) return;
+    var up = all.filter(function (v) { return v.date && v.date > today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 5);
+    el.hidden = !up.length; if (!up.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<h3><span class="rec" aria-hidden="true"></span>ON THE SHELF<small>' + up.length + ' LINED UP</small></h3><div class="tapes">' + up.map(function (v) {
+      return '<div class="tape" style="--sp:' + SPORTS[v.sport][1] + '"><span class="spool" aria-hidden="true"></span><span class="lab"><b>' + esc(dayLabel(v.date)) + '</b>' + esc(SPORTS[v.sport][0]) + ' · SEALED</span></div>';
+    }).join('') + '</div>';
   }
   function drawChans() {
     var el = $('chans'), have = {};

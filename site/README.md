@@ -203,6 +203,12 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.45 · The WALL logo, and an easier Hi8 TV
+
+- **Bouldering logo**: the WALL icon (a tilted wall with three holds), in the same 24px stroke style as the other sports.
+- **Hi8 TV studio** (`tv/studio/`, not indexed): paste a YouTube or Vimeo link. The title and channel fill in from the video's public oEmbed. Pick the sport and a free Monday, then write two lines. The preview is the real card. COPY THE POST, open videos.js on GitHub, paste under `posts: [` and commit. It warns if the video is already on, and keeps the draft on this device only. It writes nothing by itself.
+- **Hi8 TV page**: a smaller header so the video is on the first screen. Videos still to come sit ON THE SHELF as sealed tapes (day and sport, never the title). Slow scanlines on the screen, a CRT power-on when you press play, a soft pulse on the play button. All of it is off under reduced motion.
+
 ## 2.44 · Cards that turn over, and bouldering
 
 - **Flip, everywhere (one pattern).** A card turns over to its next step, so the action happens on the card:
