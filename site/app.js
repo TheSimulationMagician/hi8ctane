@@ -130,7 +130,7 @@
     windsurf: '<path d="M12 3 V17 H19 Z"/><path d="M12 3 C8 7 7.4 12 8.6 17"/><path d="M3 20 H21"/>',
     wake: '<path d="M3 19.5 C8 21.5 16 21.5 21 19.5"/><circle cx="8.5" cy="6.5" r="2"/><path d="M8.5 9.5 L9.5 16.5 M9 11.5 L15 8 M13.5 4 L20.5 10"/>',
     snow: '<path d="M12 2.5 V21.5 M3.8 7.2 L20.2 16.8 M20.2 7.2 L3.8 16.8"/><path d="M9.5 4.5 L12 7 L14.5 4.5 M9.5 19.5 L12 17 L14.5 19.5"/>',
-    boulder: '<path d="M3 20.5 L5.5 10 L10.5 4.5 L17 6 L21 13.5 L20 20.5 Z"/><circle cx="9" cy="12" r="1.2"/><circle cx="14" cy="9.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/>',
+    boulder: '<g transform="rotate(-12 12 12)"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9" cy="16.5" r="1.4"/><path d="M11.4 10.8 L14.4 11.2 L12.4 13.4 Z"/><path d="M14 6.4 H16.6"/></g>',   // WALL (2.45)
     skydive: '<circle cx="12" cy="6.5" r="2"/><path d="M3.5 9.5 L12 11.5 L20.5 9.5 M12 11.5 V15 L8.5 19.5 M12 15 L15.5 19.5"/><path d="M5 21.5 H8 M16 21.5 H19"/>',
     other: '<circle cx="12" cy="12" r="8"/><path d="M12 7 V12 L15 14"/>'
   };

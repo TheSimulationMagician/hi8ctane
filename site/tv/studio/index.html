@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hi8 TV studio · post a video</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../tv.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../../" aria-label="Hi8ctane home"><span class="ransom" aria-hidden="true"><span class="r1">H</span><span class="r2">I</span><span class="r3">8</span><span class="r4">c</span><span class="r5">T</span><span class="r6">A</span><span class="r7">N</span><span class="r8">E</span></span></a>
+  <nav class="nav" aria-label="Hi8 TV"><a href="../">HI8 TV</a><a href="./" aria-current="page">STUDIO</a></nav>
+</header>
+<main class="studio">
+  <div class="sthead">
+    <h1>POST A VIDEO</h1>
+    <p>Paste a link, pick the sport, write two lines. The preview on the right is exactly how it shows on Hi8 TV. Nothing here goes live by itself: you copy the post into videos.js on GitHub and the site updates in about a minute.</p>
+  </div>
+  <div class="stgrid">
+    <form id="f" class="stform" autocomplete="off">
+      <label class="big"><span>1 · THE LINK</span><input id="url" type="url" inputmode="url" placeholder="Paste a YouTube or Vimeo link" required></label>
+      <p class="dupe" id="dupe" hidden></p>
+      <p class="hint" id="urlHint">YouTube (watch, youtu.be, shorts) or Vimeo.</p>
+      <fieldset><legend>2 · THE SPORT</legend><div class="sports" id="sports"></div></fieldset>
+      <label><span>3 · TITLE</span><input id="title" maxlength="70" placeholder="Fills in from the video"></label>
+      <fieldset><legend>4 · CREDIT</legend>
+        <div class="seg" role="group" aria-label="Credit type"><button type="button" data-cred="rider" aria-pressed="true">A RIDER &amp; A FILMER</button><button type="button" data-cred="channel" aria-pressed="false">A CHANNEL</button></div>
+        <div class="two" id="credRider"><label><span>Who rode</span><input id="rider"></label><label><span>Who filmed</span><input id="by"></label></div>
+        <div id="credChan" hidden><label><span>Who made it</span><input id="channel" placeholder="Fills in from the video"></label></div>
+        <div class="two"><label><span>Where (optional)</span><input id="place"></label><label><span>Length (optional)</span><input id="mins" placeholder="4:12"></label></div>
+      </fieldset>
+      <label><span>5 · WHY IT'S WORTH WATCHING</span><textarea id="story" rows="6" maxlength="900" placeholder="Two or three lines. A blank line starts a new paragraph."></textarea></label>
+      <p class="hint"><span id="count">0</span> / 900</p>
+      <fieldset><legend>6 · WHEN IT GOES UP</legend>
+        <div class="days" id="days"></div>
+        <label class="small"><span>Or pick a day</span><input id="date" type="date"></label>
+      </fieldset>
+    </form>
+    <aside class="stside">
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="ship">
+        <b>READY? TWO STEPS.</b>
+        <button type="button" class="go" id="copy" disabled>COPY THE POST</button>
+        <a class="go wh" id="gh" href="https://github.com/TheSimulationMagician/hi8ctane/edit/main/site/tv/videos.js" target="_blank" rel="noopener">OPEN VIDEOS.JS ON GITHUB ↗</a>
+        <p class="hint">On GitHub, paste it on the line under <code>posts: [</code>, then press <b>Commit changes</b>. Copy didn't work? The post is in the box below.</p>
+        <textarea id="out" rows="6" readonly aria-label="The post, to copy"></textarea>
+        <p class="hint" id="draftNote">Your draft stays on this device until you post it.</p>
+        <button type="button" class="sh" id="clear">START A NEW ONE</button>
+      </div>
+      <div class="queue"><b>THE LINE-UP</b><ol id="queue"></ol></div>
+    </aside>
+  </div>
+</main>
+<script src="../videos.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
