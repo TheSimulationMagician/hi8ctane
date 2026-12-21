@@ -115,7 +115,7 @@
     if (!SHARED || typeof fetch === 'undefined') return Promise.resolve(null);
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 4000) : 0;
     return fetch(SHARED + name, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      clearTimeout(t); return j && j.v === V && Date.now() - j.at < SHARED_MAX && (!ok || ok(j)) ? j : null;
+      clearTimeout(t); return j && j.v === V && Date.now() - j.at < (name === 'world.json' ? 75 * 60e3 : SHARED_MAX) && (!ok || ok(j)) ? j : null;
     }, function () { clearTimeout(t); return null; });
   }
   FX.shared = shared;
@@ -237,6 +237,35 @@
     }, function (e) {
       if (c && c.v === V) { FX.gridData[city] = c; c.stale = true; return c; }
       throw e;
+    });
+  };
+
+  // 2.46: the world's wind for the front-page globe, the current hour on a 12-degree grid (12 rows x 30 cols).
+  // The alert worker fetches it once an hour and publishes fx/world.json; pages only read that file (one Open-Meteo
+  // call for everyone). No file, no world wind: the globe then shows only the real wind at the spot in focus.
+  FX.WORLD = { lat0: -60, lon0: -180, step: 12, rows: 12, cols: 30 };
+  FX.worldPoints = function () {
+    var W = FX.WORLD, pts = [];
+    for (var r = 0; r < W.rows; r++) for (var c = 0; c < W.cols; c++) pts.push([W.lat0 + r * W.step, W.lon0 + c * W.step]);
+    return pts;
+  };
+  FX.fetchWorld = function () {
+    var pts = FX.worldPoints(), W = FX.WORLD;
+    var u = METEO + '/v1/forecast?latitude=' + pts.map(function (p) { return p[0]; }).join(',') + '&longitude=' + pts.map(function (p) { return p[1]; }).join(',') +
+      '&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timezone=GMT' + KEYQ;
+    return fetchJSON(u).then(function (j) {
+      var L = list(j);
+      return { v: V, at: Date.now(), lat0: W.lat0, lon0: W.lon0, step: W.step, rows: W.rows, cols: W.cols,
+        w: L.map(function (x) { var v = x.current && x.current.wind_speed_10m; return v == null ? null : Math.round(v); }),
+        d: L.map(function (x) { var v = x.current && x.current.wind_direction_10m; return v == null ? null : Math.round(v); }) };
+    });
+  };
+  FX.world = function () {
+    var c = store('fxworld');
+    if (c && c.v === V && Date.now() - c.at < 70 * 60e3) return Promise.resolve(c);
+    return shared('world.json', function (j) { return j.w && j.w.length === FX.WORLD.rows * FX.WORLD.cols; }).then(function (j) {
+      if (j) { store('fxworld', j); return j; }
+      return c && c.v === V && Date.now() - c.at < 6 * 3600e3 ? c : null;
     });
   };
 

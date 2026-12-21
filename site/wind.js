@@ -3,7 +3,9 @@
  * A cartoon globe that turns to the spot you pick. The streaks are the real forecast wind at the spots (direction and
  * knots at the hour on the map), coloured like the key: under 9, 9-14, 14-19, 19+ knots. Away from the spots no wind is
  * drawn: nothing made up. The clouds are the forecast cloud cover at the spots. The faces orbiting it are the cartoons of
- * riders going this week who made their card public. app.js gives it all of that; this file only draws it.
+ * riders going this week who made their card public.
+ * 2.46 (globe 7): the world's real wind this hour flows everywhere else (api.world, from FX.world's hourly grid), and
+ * spots blowing 15 kt or more wear a slow pink ring. app.js gives it all of that; this file only draws it.
  * The land comes from globe-land.js (loaded on the front page only, after the page is up).
  * Also here: the parts of the clear TV (2.18 C) that never change, and the cover's barcode.
  */
@@ -12,7 +14,7 @@
   var SVG = "<svg class=\"wisvg\" viewBox=\"0 0 1280 920\" width=\"100%\" role=\"img\" aria-label=\"The forecast wind at your spots on a cartoon globe, turned to the spot you pick\"><defs><radialGradient id=\"wi_sea\" gradientUnits=\"userSpaceOnUse\" cx=\"790\" cy=\"332\" r=\"429\"><stop offset=\"0\" stop-color=\"#4592AA\"/><stop offset=\".55\" stop-color=\"#2F758B\"/><stop offset=\"1\" stop-color=\"#1C4C63\"/></radialGradient><radialGradient id=\"wi_atm\" gradientUnits=\"userSpaceOnUse\" cx=\"900\" cy=\"452\" r=\"376\"><stop offset=\"0.878\" stop-color=\"#8DF5E8\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#8DF5E8\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"wi_spec\" gradientUnits=\"userSpaceOnUse\" cx=\"761\" cy=\"300\" r=\"205\"><stop offset=\"0\" stop-color=\"#FFFFFF\" stop-opacity=\".55\"/><stop offset=\".35\" stop-color=\"#FFFFFF\" stop-opacity=\".16\"/><stop offset=\"1\" stop-color=\"#FFFFFF\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"wi_night\" gradientUnits=\"userSpaceOnUse\" cx=\"752\" cy=\"287\" r=\"578\"><stop offset=\".5\" stop-color=\"#0B2433\" stop-opacity=\"0\"/><stop offset=\".86\" stop-color=\"#0B2433\" stop-opacity=\".42\"/><stop offset=\"1\" stop-color=\"#0B2433\" stop-opacity=\".6\"/></radialGradient><linearGradient id=\"wi_beam\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FF2D78\" stop-opacity=\".95\"/><stop offset=\"1\" stop-color=\"#FF2D78\" stop-opacity=\"0\"/></linearGradient><pattern id=\"wi_dot\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\"><circle cx=\"2\" cy=\"2\" r=\".95\" fill=\"#FFFFFF\" fill-opacity=\".2\"/></pattern><pattern id=\"wi_hatch\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(35)\"><path d=\"M0 0v6\" stroke=\"#111111\" stroke-opacity=\".1\" stroke-width=\"1.4\"/></pattern><pattern id=\"wi_h1\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(20)\"><circle cx=\"3.5\" cy=\"3.5\" r=\"1.0\" fill=\"#111111\"/></pattern><pattern id=\"wi_h2\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(20)\"><circle cx=\"3.5\" cy=\"3.5\" r=\"1.7\" fill=\"#111111\"/></pattern><pattern id=\"wi_h3\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(20)\"><circle cx=\"3.5\" cy=\"3.5\" r=\"2.5\" fill=\"#111111\"/></pattern><radialGradient id=\"wi_g1\" gradientUnits=\"userSpaceOnUse\" cx=\"775\" cy=\"313\" r=\"512\"><stop offset=\"0\" stop-color=\"#000\"/><stop offset=\"0.6\" stop-color=\"#000\"/><stop offset=\"0.635\" stop-color=\"#FFF\"/><stop offset=\"1\" stop-color=\"#FFF\"/></radialGradient><mask id=\"wi_m1\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"1280\" height=\"920\"><rect width=\"1280\" height=\"920\" fill=\"url(#wi_g1)\"/></mask><radialGradient id=\"wi_g2\" gradientUnits=\"userSpaceOnUse\" cx=\"775\" cy=\"313\" r=\"512\"><stop offset=\"0\" stop-color=\"#000\"/><stop offset=\"0.7\" stop-color=\"#000\"/><stop offset=\"0.735\" stop-color=\"#FFF\"/><stop offset=\"1\" stop-color=\"#FFF\"/></radialGradient><mask id=\"wi_m2\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"1280\" height=\"920\"><rect width=\"1280\" height=\"920\" fill=\"url(#wi_g2)\"/></mask><radialGradient id=\"wi_g3\" gradientUnits=\"userSpaceOnUse\" cx=\"775\" cy=\"313\" r=\"512\"><stop offset=\"0\" stop-color=\"#000\"/><stop offset=\"0.79\" stop-color=\"#000\"/><stop offset=\"0.825\" stop-color=\"#FFF\"/><stop offset=\"1\" stop-color=\"#FFF\"/></radialGradient><mask id=\"wi_m3\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"1280\" height=\"920\"><rect width=\"1280\" height=\"920\" fill=\"url(#wi_g3)\"/></mask><clipPath id=\"wi_c\"><circle cx=\"900\" cy=\"452\" r=\"330\"/></clipPath><path id=\"wi_ring\" d=\"M900 452 m-358 0 a358 358 0 1 1 716 0 a358 358 0 1 1 -716 0\"/></defs><defs><linearGradient id=\"wi_sun\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFE14D\"/><stop offset=\".55\" stop-color=\"#FF8F6B\"/><stop offset=\"1\" stop-color=\"#FF2D78\"/></linearGradient><mask id=\"wi_sm\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"1280\" height=\"920\"><rect width=\"1280\" height=\"920\" fill=\"#FFF\"/><rect x=\"0\" y=\"252\" width=\"1280\" height=\"6\" fill=\"#000\"/><rect x=\"0\" y=\"276\" width=\"1280\" height=\"8\" fill=\"#000\"/><rect x=\"0\" y=\"302\" width=\"1280\" height=\"11\" fill=\"#000\"/></mask></defs><circle cx=\"672\" cy=\"228\" r=\"124\" fill=\"url(#wi_sun)\" stroke=\"#111111\" stroke-width=\"4\" mask=\"url(#wi_sm)\"/><path d=\"M508.0 549.7L507.0 540.5L508.4 530.6L512.2 520.3L518.4 509.6L526.9 498.5L537.8 487.1L550.8 475.5L566.1 463.8L583.4 452.0L602.6 440.1L623.7 428.4L646.5 416.8L670.8 405.4L696.6 394.4L723.6 383.6L751.7 373.3L780.7 363.5L810.5 354.2L840.8 345.5L871.5 337.5L902.3 330.2L933.1 323.6L963.8 317.9L994.0 312.9L1023.6 308.8L1052.5 305.6L1080.5 303.3L1107.3 301.9L1132.9 301.5L1157.0 301.9L1179.5 303.3L1200.4 305.6L1219.3 308.8L1236.3 312.9L1251.2 317.9L1264.0 323.7L1274.5 330.2L1282.7 337.6L1288.6 345.6L1292.0 354.3\" fill=\"none\" stroke=\"#1C4C63\" stroke-opacity=\".55\" stroke-width=\"2\" stroke-dasharray=\"3 7\" stroke-linecap=\"round\"/><circle cx=\"900\" cy=\"452\" r=\"376\" fill=\"url(#wi_atm)\"/><ellipse cx=\"920\" cy=\"820\" rx=\"257\" ry=\"22\" fill=\"#1C4C63\" fill-opacity=\".22\"/><circle cx=\"914\" cy=\"468\" r=\"330\" fill=\"#111111\"/><circle cx=\"907\" cy=\"457\" r=\"330\" fill=\"none\" stroke=\"#FF2D78\" stroke-width=\"5\"/><circle cx=\"900\" cy=\"452\" r=\"330\" fill=\"url(#wi_sea)\"/><g clip-path=\"url(#wi_c)\"><rect x=\"570\" y=\"122\" width=\"660\" height=\"660\" fill=\"url(#wi_dot)\"/><path id=\"wiGrat\" d=\"\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\".16\" stroke-width=\"1\" stroke-dasharray=\"3 4\"/><path id=\"wiLand\" d=\"\" fill=\"#F3EFE3\" stroke=\"#111111\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path id=\"wiLandH\" d=\"\" fill=\"url(#wi_hatch)\"/><rect x=\"570\" y=\"122\" width=\"660\" height=\"660\" fill=\"url(#wi_h1)\" fill-opacity=\".55\" mask=\"url(#wi_m1)\"/><rect x=\"570\" y=\"122\" width=\"660\" height=\"660\" fill=\"url(#wi_h2)\" fill-opacity=\".55\" mask=\"url(#wi_m2)\"/><rect x=\"570\" y=\"122\" width=\"660\" height=\"660\" fill=\"url(#wi_h3)\" fill-opacity=\".55\" mask=\"url(#wi_m3)\"/><path id=\"wiW0\" d=\"\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\".75\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path id=\"wiW1a\" d=\"\" fill=\"none\" stroke=\"#111111\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path id=\"wiW1b\" d=\"\" fill=\"none\" stroke=\"#C8FF3D\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path id=\"wiW2a\" d=\"\" fill=\"none\" stroke=\"#111111\" stroke-width=\"4.6\" stroke-linecap=\"round\"/><path id=\"wiW2b\" d=\"\" fill=\"none\" stroke=\"#FFE14D\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path id=\"wiW3a\" d=\"\" fill=\"none\" stroke=\"#111111\" stroke-width=\"5\" stroke-linecap=\"round\"/><path id=\"wiW3b\" d=\"\" fill=\"none\" stroke=\"#FF2D78\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><path id=\"wiCs\" d=\"\" fill=\"#0B2433\" fill-opacity=\".2\"/><path id=\"wiCl\" d=\"\" fill=\"#FFFFFF\" fill-opacity=\".88\"/><circle cx=\"900\" cy=\"452\" r=\"330\" fill=\"url(#wi_night)\"/><circle cx=\"900\" cy=\"452\" r=\"330\" fill=\"url(#wi_spec)\"/><path d=\"M648.5 306.8 A290 290 0 0 1 746.1 205.7\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\".9\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M625.4 357.5 A290 290 0 0 1 634.7 333.9\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\".9\" stroke-width=\"9\" stroke-linecap=\"round\"/></g><circle cx=\"900\" cy=\"452\" r=\"330\" fill=\"none\" stroke=\"#111111\" stroke-width=\"4.5\"/><g id=\"wiRing\"><text font-family=\"Space Mono, monospace\" font-weight=\"700\" font-size=\"13\" letter-spacing=\"3.2\" fill=\"#111111\"><textPath href=\"#wi_ring\">__RING__</textPath></text></g><path d=\"M1292.0 354.3L1293.0 363.5L1291.6 373.4L1287.8 383.7L1281.6 394.4L1273.1 405.5L1262.2 416.9L1249.2 428.5L1233.9 440.2L1216.6 452.0L1197.4 463.9L1176.3 475.6L1153.5 487.2L1129.2 498.6L1103.4 509.6L1076.4 520.4L1048.3 530.7L1019.3 540.5L989.5 549.8L959.2 558.5L928.5 566.5L897.7 573.8L866.9 580.4L836.2 586.1L806.0 591.1L776.4 595.2L747.5 598.4L719.5 600.7L692.7 602.1L667.1 602.5L643.0 602.1L620.5 600.7L599.6 598.4L580.7 595.2L563.7 591.1L548.8 586.1L536.0 580.3L525.5 573.8L517.3 566.4L511.4 558.4L508.0 549.7\" fill=\"none\" stroke=\"#111111\" stroke-opacity=\".7\" stroke-width=\"2.5\" stroke-dasharray=\"3 7\" stroke-linecap=\"round\"/><path id=\"wiBeam\" d=\"\" fill=\"url(#wi_beam)\"/><path id=\"wiLead\" d=\"\" fill=\"none\" stroke=\"#111111\" stroke-width=\"2.5\"/></svg>";
 
   var W = 1280, H = 920, R = 330, CX = 900, CY = 452, RAD = Math.PI / 180, TAU = 2 * Math.PI;
-  var LEAD = -12, TILT = 12, DRIFT = 0.05, TR = 6, NP = 120;
+  var LEAD = -12, TILT = 12, DRIFT = 0.05, TR = 6, NP = 120, NPW = 300;
   var ORX = R + 74, ORY = 118, OCT = Math.cos(-14 * RAD), OST = Math.sin(-14 * RAD);
   var COL = { kite: '#2A6F86', wing: '#5B3F99', surf: '#2297AA', sup: '#2A8C74', mtb: '#1F4FA0', mx: '#5C6B2F', soon: '#9C9686' };
   var ICO = {
@@ -86,6 +88,21 @@
     return [u / ws * fade, v / ws * fade];
   }
 
+  // 2.46 (globe 7): the world's real wind this hour, from the 12-degree grid the worker publishes (FX.world). Near a spot
+  // the spot's own forecast wins; everywhere else the grid's wind, interpolated between its four nearest points.
+  function worldAt(g, lon, lat) {
+    if (!g) return null;
+    var fr = (lat - g.lat0) / g.step, fc = (((lon - g.lon0) % 360) + 360) % 360 / g.step;
+    if (fr < 0 || fr > g.rows - 1) return null;
+    var r0 = Math.floor(fr), c0 = Math.floor(fc) % g.cols, r1 = Math.min(g.rows - 1, r0 + 1), c1 = (c0 + 1) % g.cols, a = fr - r0, b = fc - Math.floor(fc), u = 0, v = 0, ws = 0;
+    var Q = [[r0, c0, (1 - a) * (1 - b)], [r0, c1, (1 - a) * b], [r1, c0, a * (1 - b)], [r1, c1, a * b]];
+    for (var i = 0; i < 4; i++) {
+      var k = Q[i][0] * g.cols + Q[i][1], sp = g.w[k], d = g.d[k]; if (sp == null || d == null || !Q[i][2]) continue;
+      var to = (d + 180) * RAD; u += sp * Math.sin(to) * Q[i][2]; v += sp * Math.cos(to) * Q[i][2]; ws += Q[i][2];
+    }
+    return ws ? [u / ws, v / ws] : null;
+  }
+
   function mount(host, opt) {
     opt = opt || {};
     host.innerHTML = '<div class="wisv">' + SVG.replace('__RING__', '') + '<div class="wilayer" id="wiOrbit" aria-hidden="true"></div><div class="wilayer" id="wiPins"></div>' +
@@ -106,11 +123,19 @@
     function pc(x, y) { return { l: ((x - S.vb[0]) / S.vb[2] * 100).toFixed(2) + '%', t: ((y - S.vb[1]) / S.vb[3] * 100).toFixed(2) + '%' }; }
 
     function seed() {
-      var w = S.winds; if (!w.length) return null;
+      if (S.world && (!S.winds.length || Math.random() < .8)) { // anywhere on the side facing us
+        var o = orient(S.v.lon, S.v.lat);
+        for (var t = 0; t < 10; t++) {
+          var A = Math.random() * TAU, rr = Math.sqrt(Math.random()) * .97, x = Math.cos(A) * rr, y = Math.sin(A) * rr, z = Math.sqrt(1 - x * x - y * y);
+          var la = Math.asin(Math.max(-1, Math.min(1, o.cp0 * y + o.sp0 * z))) / RAD, lo = Math.atan2(x, o.cp0 * z - o.sp0 * y) / RAD + S.v.lon;
+          if (la > -58 && la < 70) return [lo, la];
+        }
+      }
+      var w = S.winds; if (!w.length) return [S.v.lon, S.v.lat];
       var s = w[Math.floor(Math.random() * w.length)];
       return [s.lon + (Math.random() - .5) * 12, s.lat + (Math.random() - .5) * 8];
     }
-    function mkParticles() { S.P = []; if (!S.winds.length) return; for (var i = 0; i < NP; i++) { var s = seed(); S.P.push({ lon: s[0], lat: s[1], age: Math.floor(Math.random() * 60), tr: [] }); } }
+    function mkParticles() { S.P = []; if (!S.winds.length && !S.world) return; for (var i = 0; i < (S.world ? NPW : NP); i++) { var s = seed(); S.P.push({ lon: s[0], lat: s[1], age: Math.floor(Math.random() * 60), tr: [] }); } }
     function mkClouds() {
       S.C = []; var rnd = function (a) { a = Math.sin(a * 12.9898) * 43758.5453; return a - Math.floor(a); };
       S.clouds.forEach(function (c, ci) { var n = Math.round(c.cc / 20); for (var k = 0; k < n; k++) S.C.push({ lon: c.lon + (rnd(ci * 7 + k + 1) - .5) * 9, lat: c.lat + (rnd(ci * 11 + k + 3) - .5) * 5, r: 0.022 + rnd(ci * 3 + k) * 0.026 }); });
@@ -142,7 +167,7 @@
       // the streaks: the real wind, coloured by its knots like the legend (<9, 9–14, 14–19, 19+)
       var B = ['', '', '', ''];
       for (var i = 0; i < S.P.length; i++) {
-        var p = S.P[i], w = field(S.winds, p.lon, p.lat);
+        var p = S.P[i], w = field(S.winds, p.lon, p.lat) || worldAt(S.world, p.lon, p.lat);
         if (!w || p.age > 70 || Math.abs(p.lat) > 80) { var s = seed(); p.lon = s[0]; p.lat = s[1]; p.age = 0; p.tr = []; continue; }
         var sp = Math.hypot(w[0], w[1]);
         if (!S.still) { p.lon += w[0] * 0.03 / Math.max(.25, Math.cos(p.lat * RAD)); p.lat += w[1] * 0.03; p.age++; }
@@ -208,7 +233,17 @@
     window.addEventListener('resize', function () { vb(); S.lastO = ''; draw(); });
     vb();
 
+    // 2.46: a slow pink ring on a pin whose spots blow 15 kt or more (their real forecast, from the app)
+    function gusts() {
+      var btns = el.pins.children;
+      S.pins.forEach(function (p, i) {
+        var b = btns[i]; if (!b) return; var top = 0;
+        S.winds.forEach(function (w) { var dx = (w.lon - p.lon) * Math.cos(p.lat * RAD), dy = w.lat - p.lat; if (dx * dx + dy * dy < 4 && w.kt > top) top = w.kt; });
+        b.classList.toggle('gust', !p.soon && top >= 15);
+      });
+    }
     var api = {
+      world: function (g) { if (!g || !g.w || !g.d) return; S.world = g; mkParticles(); if (S.still) for (var i = 0; i < TR + 2; i++) { S.still = false; draw(); S.still = true; } draw(); run(); },
       refresh: function () { S.lastO = ''; draw(); },
       pick: function () { S.picked = true; },
       set: function (d) {
@@ -219,6 +254,7 @@
         if (d.clouds && JSON.stringify(d.clouds) !== JSON.stringify(S.clouds)) { S.clouds = d.clouds; mkClouds(); }
         if (d.faces && JSON.stringify(d.faces) !== JSON.stringify(S.faces)) { S.faces = d.faces; orbitHtml(); }
         if (repin) pinHtml();
+        if (repin || d.winds) gusts();
         if (d.card != null && d.card !== S.card) { S.card = d.card; el.card.innerHTML = d.card; }
         if (d.sel && d.sel !== S.sel) { var first = S.sel == null; S.sel = d.sel; goTo(d.sel, first); }
         draw(); run();

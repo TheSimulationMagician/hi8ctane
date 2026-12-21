@@ -203,6 +203,14 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.46 · Globe 7, the three-tap start, story invites and event mode
+
+- **Globe 7 (spot gusts)**: the front-page globe now carries the world's real wind this hour. The alert worker fetches a 12-degree grid from Open-Meteo (one call an hour, in the first run of each hour) and publishes `fx/world.json`. Pages only read that file and never ask Open-Meteo for it themselves. Near a spot the spot's own forecast wins; with no file there's no world wind (nothing made up). Pins whose spots blow 15 kt or more wear a slow pink ring. The globe already turns spot to spot.
+- **Three taps, then ride**: the first time a signed-out rider opens JOIN, they pick sport, level and (optionally) where they start from on one screen, then land on what's on for that sport. Stored on the device with the keys the app already reads. SKIP goes straight on.
+- **Share as a story**: a 1080×1920 crew invite image (sport colour, spot, day, the real forecast line, who's going, seats, a QR into the crew). It goes to the phone's share sheet (WhatsApp status, Instagram stories), or downloads where sharing files isn't supported.
+- **Event mode** (SWAP CARDS): a full-screen QR that keeps the screen on, plus TONIGHT, the riders swapped with in the last 12 hours, refreshing every 20 s. Built for the January and February launch parties.
+- Already in place and checked: offline (the service worker keeps the app's files, the last forecast shows with its time) and web push alerts. iPhone push comes with the App Store app (APNs keys once Apple activates the account).
+
 ## 2.45 · The WALL logo, and an easier Hi8 TV
 
 - **Bouldering logo**: the WALL icon (a tilted wall with three holds), in the same 24px stroke style as the other sports.
