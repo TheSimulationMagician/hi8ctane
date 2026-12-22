@@ -34,7 +34,7 @@ with expected_public_functions(name) as (values
   -- 0036: a captain opens their crew to Locals and up (it checks the captain's key)
   ('hi8_crew_locals'),
   -- 0037: swap rider cards with a QR (each checks the rider's key; the peek shows only a first name and cartoon)
-  ('hi8_swap_make'), ('hi8_swap_peek'), ('hi8_swap'), ('hi8_met'), ('hi8_met_forget'), ('hi8_met_call')
+  ('hi8_swap_make'), ('hi8_swap_peek'), ('hi8_swap'), ('hi8_met'), ('hi8_met_forget'), ('hi8_met_call'), ('hi8_partner_dates')
 ), problems(problem, object) as (
   -- 1. every table has row level security on
   select 'table without row level security', n.nspname || '.' || c.relname
