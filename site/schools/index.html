@@ -142,13 +142,34 @@ footer a { color: var(--cream); }
   .terms div { border-right: 0; border-bottom: 3px solid var(--ink); }
   .terms div:last-child { border-bottom: 0; }
 }
+
+/* 2.49 · low-season dates: schools, camps and stays send the windows they have room in */
+.dates { background: #fff; border-block: 3px solid var(--ink); }
+.dgrid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; margin-top: 28px; align-items: start; }
+.dwhy { display: flex; flex-direction: column; gap: 16px; }
+.dwhy .card { box-shadow: 4px 4px 0 var(--ink); }
+.dform { background: var(--cream); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--lime); padding: 24px; }
+.dform .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
+.dform select.inp { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 36px; }
+.win { position: relative; margin-top: 16px; padding: 16px; background: #fff; border: 2.5px solid var(--ink); }
+.win .wh { display: flex; align-items: center; justify-content: space-between; font: 700 12px/1 var(--mono); letter-spacing: .8px; }
+.win .wh button { height: 32px; padding: 0 10px; border: 2px solid var(--ink); background: #fff; font: 700 11px/1 var(--mono); cursor: pointer; }
+.win .lbl { margin-top: 12px; }
+.win .inp { height: 46px; font-size: 15px; }
+.win .row3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr); gap: 0 12px; }
+.win .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+.win .what { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.addw { width: 100%; height: 50px; margin-top: 14px; border: 2.5px dashed var(--ink); background: transparent; font: 700 13px/1 var(--mono); cursor: pointer; }
+.addw:hover { background: #fff; }
+.dform .note { margin: 12px 0 0; font-size: 12.5px; color: var(--mute); }
+@media (max-width: 860px) { .dgrid { grid-template-columns: minmax(0, 1fr); gap: 28px; } .dform .two, .win .row3, .win .row2 { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a href="../" class="ransom" aria-label="Hi8ctane, back to the riders' site"><span class="r1" aria-hidden="true">H</span><span class="r2" aria-hidden="true">I</span><span class="r3" aria-hidden="true">8</span><span class="r4" aria-hidden="true">c</span><span class="r5" aria-hidden="true">T</span><span class="r6" aria-hidden="true">A</span><span class="r7" aria-hidden="true">N</span><span class="r8" aria-hidden="true">E</span></a>
-    <span class="who">FOR SCHOOLS + RENTAL SHOPS</span>
+    <span class="who">FOR SCHOOLS, SHOPS, CAMPS + STAYS</span>
     <a class="back" href="../">RIDERS' SITE →</a>
   </div>
 </header>
@@ -232,6 +253,39 @@ footer a { color: var(--cream); }
   </div>
 </section>
 
+
+<section class="band dates" id="dates">
+  <div class="wrap">
+    <h2 class="h">Your quiet months, our crews</h2>
+    <p class="hsub">Kite houses, camps, schools and shops: tell us when you have room. Beds in May, lessons in October, a whole camp in the shoulder season. We build crew trips around your dates and fill them with riders who already ride together.</p>
+    <div class="dgrid">
+      <div class="dwhy">
+        <div class="card"><span class="n">1</span><h3>Send your windows</h3><p>What you have (beds, lessons, gear or a full camp), from when to when, how many places, your price and your booking link.</p></div>
+        <div class="card"><span class="n">2</span><h3>We call you first</h3><p>Nothing goes on the site before we've spoken and you've said yes. Your dates stay private until then.</p></div>
+        <div class="card"><span class="n">3</span><h3>A crew arrives</h3><p>We fill the window with a crew matched by level, and they book through your link or with us. Payment and changes as we agree with you.</p></div>
+      </div>
+      <form class="dform" id="dform" novalidate>
+        <div class="fields">
+          <div class="two">
+            <div><label class="lbl" for="dn">YOUR SCHOOL, CAMP OR STAY</label><input id="dn" class="inp" type="text" autocomplete="organization" maxlength="80" placeholder="e.g. Casa del Viento"></div>
+            <div><label class="lbl" for="dh">WHERE</label>
+              <select id="dh" class="inp"><option value="">Pick a place</option><option>Tarifa</option><option>Tatajuba</option><option>Dakhla</option><option>Noord-Holland</option><option>Barcelona</option><option value="other">Somewhere else…</option></select></div>
+          </div>
+          <div id="dhoW" hidden><label class="lbl" for="dho">WHICH PLACE</label><input id="dho" class="inp" type="text" maxlength="60" placeholder="Town or spot"></div>
+          <div id="wins"></div>
+          <button type="button" class="addw" id="addw">+ ADD ANOTHER WINDOW</button>
+          <label class="lbl" for="dc">YOUR EMAIL OR PHONE</label>
+          <input id="dc" class="inp" type="text" autocomplete="email" maxlength="120" placeholder="so we can reach you">
+          <button class="go" type="submit" id="dsend">SEND MY DATES</button>
+          <div class="err" id="derr" role="alert"></div>
+          <p class="note">Private until we've spoken with you. Delete it any time by writing to <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a>.</p>
+        </div>
+        <div class="done" aria-live="polite"><span class="tick">✓</span><h2>Dates in. We'll call you.</h2><p class="lead" id="ddone">Within two working days.</p></div>
+      </form>
+    </div>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <h2 class="h">The deal</h2>
@@ -297,6 +351,76 @@ footer a { color: var(--cream); }
       send.disabled = false; send.textContent = 'SEND';
       if (x && x.hint) { err.textContent = x.hint; return; }
       err.innerHTML = 'That didn\'t go through. <a href="' + mailto(name, where, contact, offers.concat(sports)).replace(/"/g, '&quot;') + '">Send it by email instead</a>.';
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  // 2.49 · the low-season windows (up to 8 at once), sent to hi8_partner_dates; private until we've spoken
+  var f = document.getElementById('dform'), box = document.getElementById('wins'), err = document.getElementById('derr'), send = document.getElementById('dsend');
+  var hub = document.getElementById('dh'), other = document.getElementById('dhoW');
+  var WHAT = [['beds', 'BEDS'], ['lessons', 'LESSONS'], ['gear', 'GEAR'], ['camp', 'FULL CAMP']], n = 0;
+  hub.addEventListener('change', function () { other.hidden = hub.value !== 'other'; });
+  function add() {
+    if (box.children.length >= 8) { err.textContent = 'Up to 8 windows at once; send the rest after.'; return; }
+    var i = ++n, w = document.createElement('div'); w.className = 'win'; w.dataset.i = i;
+    w.innerHTML = '<div class="wh"><span>WINDOW ' + (box.children.length + 1) + '</span><button type="button" data-rm aria-label="Remove this window">REMOVE</button></div>' +
+      '<span class="lbl">WHAT YOU HAVE</span><div class="what chips">' + WHAT.map(function (x, k) { return '<button type="button" class="chip" data-what="' + x[0] + '" aria-pressed="' + (k === 0) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="row3"><div><label class="lbl" for="f' + i + '">FROM</label><input id="f' + i + '" class="inp" type="date" data-k="from"></div>' +
+      '<div><label class="lbl" for="t' + i + '">TO</label><input id="t' + i + '" class="inp" type="date" data-k="to"></div>' +
+      '<div><label class="lbl" for="p' + i + '">PLACES</label><input id="p' + i + '" class="inp" type="number" min="1" max="200" inputmode="numeric" data-k="places" placeholder="6"></div></div>' +
+      '<div class="row2"><div><label class="lbl" for="e' + i + '">PRICE € (OPTIONAL)</label><input id="e' + i + '" class="inp" type="number" min="0" step="1" inputmode="decimal" data-k="price" placeholder="45"></div>' +
+      '<div><label class="lbl" for="q' + i + '">PER</label><select id="q' + i + '" class="inp" data-k="per"><option value="night">night</option><option value="day">day</option><option value="person">person</option><option value="week">week</option><option value="package">package</option></select></div></div>' +
+      '<label class="lbl" for="l' + i + '">BOOKING LINK (OPTIONAL)</label><input id="l' + i + '" class="inp" type="url" inputmode="url" data-k="link" placeholder="https://">' +
+      '<label class="lbl" for="o' + i + '">ANYTHING ELSE (OPTIONAL)</label><input id="o' + i + '" class="inp" type="text" maxlength="400" data-k="notes" placeholder="Shared rooms, min. 3 nights, airport pickup…">';
+    box.appendChild(w); renum();
+  }
+  function renum() { Array.prototype.forEach.call(box.children, function (w, k) { w.querySelector('.wh span').textContent = 'WINDOW ' + (k + 1); w.querySelector('[data-rm]').hidden = box.children.length === 1; }); }
+  box.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-what]'); if (c) { c.parentNode.querySelectorAll('[data-what]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === c)); }); return; }
+    var r = e.target.closest('[data-rm]'); if (r) { r.closest('.win').remove(); renum(); }
+  });
+  document.getElementById('addw').addEventListener('click', add);
+  add();
+  function windows() {
+    return Array.prototype.map.call(box.children, function (w) {
+      var o = { what: (w.querySelector('[data-what][aria-pressed="true"]') || {}).dataset.what || 'other' };
+      w.querySelectorAll('[data-k]').forEach(function (x) { o[x.dataset.k] = x.value.trim(); });
+      return o;
+    });
+  }
+  function mailto(name, where, contact, ws) {
+    var body = 'Hi Hi8ctane,\n\nOur low-season dates.\n\n' + name + ' · ' + where + '\nContact: ' + contact + '\n\n' + ws.map(function (w, k) {
+      return (k + 1) + '. ' + w.what + ': ' + w.from + ' to ' + w.to + ', ' + w.places + ' places' + (w.price ? ', €' + w.price + ' per ' + w.per : '') + (w.link ? ', ' + w.link : '') + (w.notes ? ' (' + w.notes + ')' : '');
+    }).join('\n') + '\n';
+    return 'mailto:hello@hi8ctane.com?subject=' + encodeURIComponent('Low-season dates: ' + name) + '&body=' + encodeURIComponent(body);
+  }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); err.textContent = '';
+    var name = document.getElementById('dn').value.trim(), contact = document.getElementById('dc').value.trim();
+    var where = hub.value === 'other' ? document.getElementById('dho').value.trim() : hub.value, ws = windows();
+    if (!name) { err.textContent = 'Add your school, camp or stay.'; document.getElementById('dn').focus(); return; }
+    if (!where) { err.textContent = 'Pick where you are.'; hub.focus(); return; }
+    for (var k = 0; k < ws.length; k++) {
+      var w = ws[k];
+      if (!w.from || !w.to || !w.places) { err.textContent = 'Window ' + (k + 1) + ': add the dates and how many places.'; return; }
+      if (w.to < w.from) { err.textContent = 'Window ' + (k + 1) + ': the end date is before the start.'; return; }
+    }
+    if (contact.length < 3) { err.textContent = 'Add an email or phone number so we can reach you.'; document.getElementById('dc').focus(); return; }
+    var H = window.HI8;
+    if (!H || !H.live) { location.href = mailto(name, where, contact, ws); return; }
+    send.disabled = true; send.textContent = 'SENDING…';
+    H.rpc('hi8_partner_dates', { p_partner: name, p_contact: contact, p_hub: where, p_windows: ws }).then(function (r) {
+      f.classList.add('sent');
+      document.getElementById('ddone').textContent = 'Thanks, ' + name + '. ' + ((r && r.windows) || ws.length) + ' window' + (ws.length > 1 ? 's' : '') + ' in. We\'ll call or write within two working days at ' + contact + '.';
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, function (x) {
+      send.disabled = false; send.textContent = 'SEND MY DATES';
+      if (x && x.hint) { err.textContent = x.hint; return; }
+      err.innerHTML = 'That didn\'t go through. <a href="' + mailto(name, where, contact, ws).replace(/"/g, '&quot;') + '">Send it by email instead</a>.';
     });
   });
 })();
