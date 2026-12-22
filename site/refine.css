@@ -1,0 +1,71 @@
+/*
+ * Hi8ctane 2.48 · the design pass ("refine what we have"). Loaded after app.css, so the whole pass can be read,
+ * reviewed and switched off in one place. Same colours, same ransom logo, same surf-mag / 90s feel; what changes is
+ * the discipline a design team brings:
+ *   1. Two voices for words: reading text in the phone's own sans (SF Pro on iPhone), at 14 to 15 px, never below 13;
+ *      Space Mono stays for data (times, knots, seats, codes), Anton and Archivo Black for headlines and buttons.
+ *   2. One elevation system: cards 2 px ink with a 4 px offset; buttons 3 px with a 4 px offset that sinks when pressed.
+ *   3. An 8-point rhythm: 16 px gutters, 24 px between sections, 12 px between a heading and its content.
+ *   4. One button grammar: lime = the main action, pink = live and urgent only, white = secondary, ink = quiet.
+ *   5. Toasts drop in from the top, small, and never cover the button you're about to press.
+ *   6. Motion only as an answer to a touch: press, open, confirm. All of it off for reduced motion.
+ */
+:root {
+  --text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --lift: 4px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+body { font: 400 14px/1.5 var(--text); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+
+/* 1 · reading text: the phone's sans, a size people can read */
+.lede, .lede0, .hint, .sheet p, .box p, .sec p, .sh-body p, .won span, .sc p, .wsub, .ssub {
+  font-family: var(--text) !important; letter-spacing: 0 !important;
+}
+.lede, .sheet .lede, .sec .lede { font-size: 14.5px; line-height: 1.55; color: #3A372F; margin-bottom: 14px; }
+.lede0 { font-size: 15px; line-height: 1.55; }
+.hint { font-size: 13px; line-height: 1.5; }
+.box p, .sec p { font-size: 14px; line-height: 1.55; }
+.hint.money b { font-family: var(--big) !important; }
+
+/* 2 · elevation: one card, one button */
+.box { margin: 16px 16px 0; padding: 16px; border-width: 2px; box-shadow: var(--lift) var(--lift) 0 var(--ink); }
+.box h3 { margin-bottom: 12px; font-size: 12.5px; letter-spacing: .6px; }
+.opt { border-width: 2px; min-height: 44px; transition: transform .14s var(--ease), box-shadow .14s var(--ease), background-color .14s; }
+.big { box-shadow: var(--lift) var(--lift) 0 var(--ink); font-size: 14.5px; letter-spacing: .4px; transition: transform .12s var(--ease), box-shadow .12s var(--ease), filter .12s; -webkit-tap-highlight-color: transparent; }
+.big:hover { filter: brightness(1.03); }
+.big:active, .opt:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.big.dark:active, .big.wa:active { box-shadow: 1px 1px 0 var(--pink); }
+.big[disabled], .big:disabled { box-shadow: none; filter: none; transform: none; opacity: .55; }
+
+
+/* 3 · rhythm */
+.sec { padding: 24px 16px 8px; }
+.sec h2 { margin-bottom: 12px; font-size: 18px; line-height: 1.1; }
+.sec h2 small { font-size: 10.5px; letter-spacing: .6px; }
+.sheet .hero { padding: 20px 16px 18px; }
+.sheet .hero h2 { margin: 10px 0 6px; }
+.tabs { gap: 8px; padding: 16px 16px 4px; }
+.k19 { letter-spacing: 1.2px; font-size: 11.5px; }
+
+/* the masthead strip: one quiet line, not a second header */
+.iss { font-size: 10px !important; letter-spacing: 1.4px !important; opacity: .9; }
+
+/* 5 · toasts: from the top, compact, out of the way */
+.toast { top: calc(var(--top) + 10px + env(safe-area-inset-top, 0px)); bottom: auto; padding: 10px 14px; border-width: 2px; box-shadow: var(--lift) var(--lift) 0 var(--pink); font: 400 13px/1.45 var(--text); }
+.toast.on { animation: toastIn .32s var(--ease) both; }
+@keyframes toastIn { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+.lvup { gap: 10px; width: min(300px, calc(100vw - 64px)); }
+.lvup img { width: 40px; height: 40px; }
+.lvup b { font-size: 16px; }
+.lvup span span, .lvup > span { font-family: var(--text); font-size: 12.5px; line-height: 1.4; }
+
+/* the dock: quieter frame, the same three-tier buttons */
+.dock { border-top-width: 2px; box-shadow: 0 -8px 24px rgba(17, 17, 17, .06); }
+.dock .big { box-shadow: 3px 3px 0 var(--ink); }
+
+/* 6 · focus that's easy to see, motion that's easy to switch off */
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .big, .opt, .toast.on { transition: none !important; animation: none !important; }
+}
+.dock.pgbar .big { font-size: 12.5px; letter-spacing: .2px; }
