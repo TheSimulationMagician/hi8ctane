@@ -1,5 +1,7 @@
 /*
- * Hi8 TV (2.39): the blog. One video at a time is the video of the week (or of the month: videos.js says which), with a
+ * Hi8 TV (2.39): the blog. 2.47: dressed as a cut-up zine: the screen cut out and taped down, the title in ransom
+ * letters, the write-up as the Hi8 team's staff pick card, the channels as die-cut stickers.
+ * (2.39) One video at a time is the video of the week (or of the month: videos.js says which), with a
  * few lines on why it's worth watching; every post has its own page (tv/?v=<slug>) to share, and the older ones sit in
  * the archive by month. Posts dated in the future stay hidden until their day, so a month can be lined up at once.
  *
@@ -12,6 +14,33 @@
   var SPORTS = { kite: ['KITE', '#1F7A6B'], wing: ['WING', '#6B3FA0'], surf: ['SURF', '#2BA3B5'], mtb: ['MTB', '#1A4FA0'], mx: ['MX', '#B5532B'],
     wake: ['WAKE', '#2E9B82'], skate: ['SKATE', '#111111'], snow: ['SNOW', '#5A94AB'], other: ['MORE', '#4A4538'] };
   var APP = { kite: 'kite', mtb: 'mtb', mx: 'mx' };
+  // 2.47: the line marks from the app, for the channel stickers (skate drawn here: a board on two wheels)
+  var ICON = {
+    kite: '<path d="M3 11l18-8-8 18-2-8z"/>',
+    wing: '<path d="M3.5 16 C5 9 11 5 20 4.5 C17 9 15.5 13.5 15.5 19.5 C12 17.5 8 16.3 3.5 16 Z"/><path d="M9.8 10.4 L15.5 19.5"/>',
+    surf: '<path d="M3 17.5 C3 10.5 8.3 6 14 6 C18 6 21 8.6 21 11.6 C21 14 19 15.4 17 14.6 C15.6 14 15.4 12.2 16.8 11.6"/><path d="M3 20.5 H21"/>',
+    mtb: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 L9.5 8.5 L15.5 8.5 L18.5 16 M9.5 8.5 L12 16"/>',
+    mx: '<g transform="rotate(-16 12 12)"><circle cx="5.5" cy="16.5" r="3.5" stroke-dasharray="2.2 1.3"/><circle cx="18.5" cy="16.5" r="3.5" stroke-dasharray="2.2 1.3"/><path d="M5.5 16.5 L9.5 12.5 H14 L18.5 16.5 M8 9.5 H13.5 L16 6.5 L18.5 16.5 M14.5 5.5 H17.5"/></g>',
+    wake: '<path d="M3 19.5 C8 21.5 16 21.5 21 19.5"/><circle cx="8.5" cy="6.5" r="2"/><path d="M8.5 9.5 L9.5 16.5 M9 11.5 L15 8 M13.5 4 L20.5 10"/>',
+    skate: '<path d="M2.5 11.5 C3.5 13.5 4.5 14 6 14 H18 C19.5 14 20.5 13.5 21.5 11.5"/><circle cx="7.5" cy="18" r="2"/><circle cx="16.5" cy="18" r="2"/>',
+    snow: '<path d="M12 2.5 V21.5 M3.8 7.2 L20.2 16.8 M20.2 7.2 L3.8 16.8"/><path d="M9.5 4.5 L12 7 L14.5 4.5 M9.5 19.5 L12 17 L14.5 19.5"/>',
+    other: '<circle cx="12" cy="12" r="8"/><path d="M12 7 V12 L15 14"/>',
+    all: '<path d="M4 6 H20 M4 12 H20 M4 18 H20"/>'
+  };
+  function icon(k) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || ICON.other) + '</svg>'; }
+  // the title as ransom letters: each word cut from a different page
+  var RN = [['#fff', '#111', 'var(--big)'], ['var(--yellow)', '#111', "'Bowlby One', var(--word)"], ['var(--pink)', '#fff', 'var(--big)'], ['#35677D', '#fff', 'var(--word)'], ['var(--lime)', '#111', 'var(--big)'], ['#111', 'var(--lime)', "'Bowlby One', var(--word)"], ['var(--mint)', '#111', 'var(--word)']];
+  var TILT = [-3, 2, -1.5, 3, -2.5, 1.5, -1];
+  function ransom(t) {
+    return String(t || '').split(/\s+/).filter(Boolean).map(function (w, i) {
+      var r = RN[(i * 3 + w.length) % RN.length];
+      return '<span style="background:' + r[0] + ';color:' + r[1] + ';font-family:' + r[2] + ';transform:rotate(' + TILT[i % TILT.length] + 'deg)">' + esc(w) + '</span>';
+    }).join(' ');
+  }
+  // the staff pick: the post's first lines on an index card, from the Hi8 team
+  function staff(v, p) {
+    return '<div class="staff"><span class="stamp">STAFF PICK</span><b class="sth">' + esc(v.title) + '</b><p>' + esc(p) + '</p><span class="sig">— the Hi8 team</span></div>';
+  }
   var MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
   var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -131,8 +160,8 @@
       return;
     }
     var p = paras(v.story);
-    el.innerHTML = screen(v) + '<div class="now"><div class="kick">' + kick(v) + '</div>' + meta(v) +
-      '<h2>' + esc(v.title) + '</h2><p class="cr">' + credit(v) + '</p>' + watchOut(v) + (p[0] ? '<p class="exc">' + esc(p[0]) + '</p>' : '') +
+    el.innerHTML = '<div class="cut"><span class="tp" aria-hidden="true"></span>' + screen(v) + '</div><div class="now"><div class="kick">' + kick(v) + '</div>' + meta(v) +
+      '<h2 class="rn" aria-label="' + esc(v.title) + '"><span aria-hidden="true">' + ransom(v.title) + '</span></h2><p class="cr">' + credit(v) + '</p>' + watchOut(v) + (p[0] ? staff(v, p[0]) : '') +
       '<div class="acts"><a class="go" href="' + q(v.slug) + '" data-post="' + esc(v.slug) + '">' + (p.length ? 'READ THE POST' : 'OPEN THE POST') + '</a>' + rideLink(v, 'wh') + '</div>' + share(v) +
       '<p class="nextup"><i aria-hidden="true"></i>' + (next ? 'NEXT VIDEO: <b>' + esc(dayLabel(next.date)) + '</b>' : 'A NEW ONE EVERY ' + (EVERY === 'month' ? 'MONTH' : 'WEEK')) + '</p></div>';
     drawLineup();
@@ -142,9 +171,9 @@
     var el = $('lineup'); if (!el) return;
     var up = all.filter(function (v) { return v.date && v.date > today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 5);
     el.hidden = !up.length; if (!up.length) { el.innerHTML = ''; return; }
-    el.innerHTML = '<h3><span class="rec" aria-hidden="true"></span>ON THE SHELF<small>' + up.length + ' LINED UP</small></h3><div class="tapes">' + up.map(function (v) {
-      return '<div class="tape" style="--sp:' + SPORTS[v.sport][1] + '"><span class="spool" aria-hidden="true"></span><span class="lab"><b>' + esc(dayLabel(v.date)) + '</b>' + esc(SPORTS[v.sport][0]) + ' · SEALED</span></div>';
-    }).join('') + '</div>';
+    el.innerHTML = '<div class="soon"><b>SOON ON TAPE</b>' + up.map(function (v) {
+      return '<span><i style="background:' + SPORTS[v.sport][1] + '"></i>' + esc(dayLabel(v.date)) + ' · ' + esc(SPORTS[v.sport][0]) + '</span>';
+    }).join('') + '<small>Titles stay sealed till the day.</small></div>';
   }
   function drawChans() {
     var el = $('chans'), have = {};
@@ -153,7 +182,8 @@
     if (keys.length < 2) { el.innerHTML = ''; el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = ['all'].concat(keys).map(function (k) {
-      return '<button type="button" data-chan="' + k + '" aria-pressed="' + (state.chan === k) + '">' + (k === 'all' ? 'ALL' : esc(SPORTS[k][0])) + '<small>' + (k === 'all' ? posts.length : have[k]) + '</small></button>';
+      return '<button type="button" class="stk" data-chan="' + k + '" aria-pressed="' + (state.chan === k) + '" style="--c:' + (k === 'all' ? '#111' : SPORTS[k][1]) + ';--r:' + TILT[(k.length + 3) % TILT.length] + 'deg">' +
+        '<span class="sti">' + icon(k) + '</span><span class="stn">' + (k === 'all' ? 'ALL' : esc(SPORTS[k][0])) + '</span><small>' + (k === 'all' ? posts.length : have[k]) + '</small></button>';
     }).join('');
   }
   function drawArchive() {

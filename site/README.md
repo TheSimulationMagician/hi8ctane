@@ -203,6 +203,13 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.47 · Hi8 TV as a zine
+
+- The pick is a cut-out: a torn, taped-down screen with a light halftone over the thumbnail, and the title in ransom letters (each word cut from a different page).
+- The write-up's first lines sit on a staff pick index card, signed "— the Hi8 team".
+- The channels are die-cut stickers in each sport's colour, with the app's line mark and the count on a yellow dot.
+- What's lined up shows as SOON ON TAPE: day and sport, titles sealed.
+
 ## 2.45 · The WALL logo, and an easier Hi8 TV
 
 - **Bouldering logo**: the WALL icon (a tilted wall with three holds), in the same 24px stroke style as the other sports.
