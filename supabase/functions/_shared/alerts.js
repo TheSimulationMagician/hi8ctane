@@ -54,6 +54,14 @@ export async function runAlerts(opts) {
       } catch (e) { log('shared forecast for', d.city, 'failed:', e.message); }
     }
     if (report.cached.length) log('shared forecast published:', report.cached.join(', '));
+    // 2.46: the world's wind for the globe, once an hour
+    try {
+      // the worker runs every 10 minutes: only the first run of each hour fetches the world (one Open-Meteo call an hour)
+      if (opts.upload && new Date().getUTCMinutes() < 10) {
+        const w = await FX.fetchWorld();
+        if (w && w.w.some((x) => x != null)) { await opts.upload('world.json', w); log('world wind published'); }
+      }
+    } catch (e) { log('world wind failed:', e.message); }
   }
   // the forecast for the spots the alerts and crews need (from what was just fetched, or fetched now)
   for (const c of Object.keys(city)) {

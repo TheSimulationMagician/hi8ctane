@@ -1178,6 +1178,8 @@
     });
     var s = document.createElement('script'); s.src = 'globe-land.js'; s.async = true; s.onload = function () { if (WI.api) WI.api.refresh(); }; document.head.appendChild(s);
     windDraw();
+    // 2.46: the world's wind this hour (published hourly by the worker); without it the globe shows the spots' wind only
+    if (window.FX && FX.world) FX.world().then(function (g) { if (g && WI.api && WI.api.world) WI.api.world(g); }, function () { /* spots only */ });
   }
   function wiBurst() {
     var pts = []; for (var i = 0; i < 44; i++) { var r = i % 2 ? 80 : 96, a = Math.PI * i / 22; pts.push((100 + r * Math.cos(a)).toFixed(1) + ',' + (100 + r * Math.sin(a)).toFixed(1)); }
@@ -3346,7 +3348,22 @@
   function adRail(list, act, cls) {
     return '<div class="rail adrail' + (cls ? ' ' + cls : '') + '">' + list.map(function (a, i) { return adCard(a, i, act); }).join('') + adEnd() + '</div>';
   }
+  // 2.46: the one-screen start. The first time someone opens JOIN: their sport, their level and where they start from,
+  // three taps on one screen, then straight to what's on for that sport. Kept on this device (the same keys the rest of
+  // the app reads: sport28, lv.<sport>, home29.<city>); SKIP goes straight on.
+  function sheetFirst() {
+    var o = S.first || (S.first = { sport: S.sport, level: HI8.store.get('lv.' + S.sport, null), hub: null });
+    var hubs = HI8.hubsOf(S.city).slice(0, 6), ready = o.sport && o.level;
+    var chip = function (act, k, v, on, sub) { return '<button class="opt fst" data-act="' + act + '" data-v="' + esc(k) + '" aria-pressed="' + on + '">' + v + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>'; };
+    var body = '<div class="won"><h2>THREE TAPS, THEN RIDE</h2><span>SO HI8 SHOWS YOU THE RIGHT CREWS</span></div>' +
+      '<div class="f"><span class="lb">1 · YOUR SPORT</span><div class="fstrow">' + LIVE_SPORTS.map(function (k) { return chip('fsport', k, '<span class="fsti">' + icon19(k, 22, 'currentColor') + '</span>' + esc(SPORT[k].name.toUpperCase()), o.sport === k); }).join('') + '</div></div>' +
+      '<div class="f"><span class="lb">2 · YOUR LEVEL</span><div class="fstrow">' + ['rookie', 'regular', 'ripper'].map(function (k) { return chip('flevel', k, LEVEL[k], o.level === k, LEVEL_SUB[k]); }).join('') + '</div></div>' +
+      (hubs.length ? '<div class="f"><span class="lb">3 · WHERE YOU START FROM <i style="font-style:normal;color:var(--mute)">(optional)</i></span><div class="fstrow">' + hubs.map(function (h) { return chip('fhub', h.slug, esc(String(h.name).toUpperCase()), o.hub === h.slug); }).join('') + '</div></div>' : '');
+    return shell('HI8CTANE · ' + esc(regionName()), body,
+      '<button class="big join" data-act="fgo"' + (ready ? '' : ' disabled') + '>' + (ready ? 'SHOW ME WHAT\'S ON' : 'PICK A SPORT AND A LEVEL') + '</button><button class="lnk" data-act="fskip">Skip for now</button>');
+  }
   function sheetJoin() {
+    if (!HI8.store.get('first46', null) && !signedIn()) return sheetFirst();
     var list = adventures();
     var body = '<div class="won"><h2>WHAT\'S ON?</h2><span>' + esc(regionName().toUpperCase()) + ' · NEXT 14 DAYS</span></div>' + adRail(list.slice(0, 12), 'crew') +
       '<div class="adfoot"><span>' + (list.length > 1 ? 'Swipe to explore →' : '') + '</span><button class="lnk" data-act="start">+ START A CREW</button></div>';
@@ -3485,6 +3502,58 @@
     L.push('Join in one tap: ' + crewUrl(c.code));
     return L.join('\n');
   }
+  // 2.46: a crew invite as an image for WhatsApp status and Instagram stories (1080 x 1920): the sport's colour, the
+  // spot, the day, the real forecast line when there is one, who's going and a QR straight into the crew
+  function crewStory(c) {
+    var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'), col = SCOL[c.sport] || SCOL.other, f = crewFx(c), url = crewUrl(c.code);
+    var fonts = document.fonts && document.fonts.load ? Promise.all(['130px Anton', '40px "Archivo Black"', '700 34px "Space Mono"'].map(function (q) { return document.fonts.load(q).catch(noop); })) : Promise.resolve();
+    return fonts.then(function () {
+      return new Promise(function (ok) {
+        var img = new Image(); img.onload = function () { ok(img); }; img.onerror = function () { ok(null); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(window.hi8qr ? hi8qr(url) : '<svg xmlns="http://www.w3.org/2000/svg"/>');
+      });
+    }).then(function (qr) {
+      x.fillStyle = col; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,255,255,.14)'; for (var yy = 6; yy < H; yy += 18) for (var xx = 6; xx < W; xx += 18) { x.beginPath(); x.arc(xx, yy, 2.6, 0, 7); x.fill(); }
+      var box = function (bx, by, bw, bh, fill, sh) { x.fillStyle = '#111'; x.fillRect(bx + (sh || 14), by + (sh || 14), bw, bh); x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.lineWidth = 8; x.strokeStyle = '#111'; x.strokeRect(bx, by, bw, bh); };
+      var fit = function (t, max, px, fam) { var s = px; do { x.font = s + 'px ' + fam; s -= 4; } while (x.measureText(t).width > max && s > 30); };
+      // the masthead tag
+      x.save(); x.translate(90, 150); x.rotate(-.04); box(0, 0, 520, 104, '#C8FF3D', 10); x.fillStyle = '#111'; x.font = '62px "Archivo Black", sans-serif'; x.fillText('HI8CTANE', 32, 76); x.restore();
+      // the sport and the spot
+      x.fillStyle = '#F3EFE3'; x.strokeStyle = '#111'; x.lineWidth = 14; x.lineJoin = 'round';
+      var t1 = (SPORT[c.sport] ? SPORT[c.sport].name : c.sport).toUpperCase() + ' CREW';
+      fit(t1, 900, 170, 'Anton, Impact, sans-serif'); x.strokeText(t1, 90, 470); x.fillText(t1, 90, 470);
+      var t2 = String(c.spot_name || '').toUpperCase(); fit(t2, 900, 130, 'Anton, Impact, sans-serif'); x.strokeText(t2, 90, 620); x.fillText(t2, 90, 620);
+      // the facts, on a cream card
+      box(90, 690, 900, 400, '#F3EFE3');
+      x.fillStyle = '#111'; x.font = '64px Anton, Impact, sans-serif'; x.fillText((dayLong(c.day) + ' ' + hm(c.start) + (c.end ? '–' + hm(c.end) : '')).toUpperCase(), 130, 790);
+      x.font = '700 38px "Space Mono", monospace';
+      var L = [];
+      if (f) L.push(c.sport === 'kite' ? f.w + ' KT ' + FX.compass(f.dir) + ' · GUSTS ' + f.g + ' · ' + String(f.label).toUpperCase() : (f.temp != null ? f.temp + '°C · ' : '') + String(f.label).toUpperCase());
+      L.push(c.going + ' OF ' + c.max + ' GOING');
+      if (c.seats_free > 0) L.push(c.seats_free + ' SEAT' + (c.seats_free > 1 ? 'S' : '') + ' IN THE CAR');
+      L.push(String(CREW_LEVELS[c.levels] || ''));
+      L.slice(0, 4).forEach(function (l, i) { fit(l, 820, 38, '"Space Mono", monospace'); x.font = '700 ' + x.font; x.fillText(l, 130, 870 + i * 56); });
+      // the QR
+      box(250, 1170, 580, 580, '#FFFFFF');
+      if (qr) x.drawImage(qr, 280, 1200, 520, 520);
+      x.save(); x.translate(560, 1180); x.rotate(.05); box(0, -60, 380, 92, '#FF2D78', 8); x.fillStyle = '#fff'; x.font = '50px Anton, Impact, sans-serif'; x.fillText('SCAN TO JOIN', 30, 6); x.restore();
+      x.fillStyle = '#F3EFE3'; x.font = '700 34px "Space Mono", monospace'; x.textAlign = 'center'; x.fillText(url.replace(/^https?:\/\//, ''), W / 2, 1830); x.textAlign = 'left';
+      return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, 'image/png'); });
+    });
+  }
+  function shareStory(c) {
+    if (!c) return;
+    crewStory(c).then(function (b) {
+      if (!b) return;
+      var file = typeof File !== 'undefined' ? new File([b], 'hi8-crew-' + c.code + '.png', { type: 'image/png' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Hi8ctane crew', text: crewUrl(c.code) }).catch(noop); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'hi8-crew-' + c.code + '.png'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    });
+    track('story', c.code);
+  }
   function startDone(c) {
     var txt = shareText(c);
     var tell = (S.squads || []).filter(function (q) { return q.sport === c.sport; }).map(function (q) {
@@ -3495,7 +3564,7 @@
       (S.prof && !cardMade() ? '<div class="cardnudge"><span><b>Riders see your card before they join.</b> Yours is empty: make it so they see who they\'d ride with.</span><button class="big start" data-act="mycard">MAKE MY CARD · 1 MIN</button></div>' : '') +
       '<div class="f"><span class="lb">THE MESSAGE</span><pre class="box" style="margin:0;white-space:pre-wrap;font:400 12.5px/1.5 var(--mono)">' + esc(txt) + '</pre></div>' +
       '<div class="f"><div style="display:grid;gap:8px"><a class="big wa" href="https://wa.me/?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener" data-act="shared">SHARE TO WHATSAPP</a>' +
-      '<button class="big ghost" data-act="copy" data-text="' + esc(txt) + '">COPY THE MESSAGE</button>' + (navigator.share ? '<button class="big ghost" data-act="nshare" data-code="' + esc(c.code) + '">MORE APPS</button>' : '') + '</div></div>',
+      '<button class="big start" data-act="story" data-code="' + esc(c.code) + '">SHARE AS A STORY · IMAGE</button>' + '<button class="big ghost" data-act="copy" data-text="' + esc(txt) + '">COPY THE MESSAGE</button>' + (navigator.share ? '<button class="big ghost" data-act="nshare" data-code="' + esc(c.code) + '">MORE APPS</button>' : '') + '</div></div>',
       '<button class="big join" data-act="crew" data-code="' + esc(c.code) + '">OPEN THE CREW</button>');
   }
 
@@ -3799,6 +3868,7 @@
     if (member && !ended) body += offer + '<div class="box keepbox"><h3>RIDE WITH THEM AGAIN</h3><p class="hint">Keep this crew: the people in it stay together. When one of you goes, the rest hear about it first.</p><button class="big start" data-act="keep" data-code="' + esc(c.code) + '">KEEP THIS CREW</button>' +
       (SW.met && SW.met.length && c.status === 'on' && !c.past ? '<p class="hint" style="margin-top:12px">' + SW.met.length + ' rider' + (SW.met.length === 1 ? '' : 's') + ' you swapped cards with. One email each, with this crew\'s link.</p>' +
         (S.metTold && S.metTold[c.code] ? '<button class="big ghost" disabled>TOLD THE RIDERS YOU MET</button>' : '<button class="big join" data-act="metcall" data-code="' + esc(c.code) + '">TELL THE RIDERS YOU MET</button>') : '') + '</div>';
+    if (c.status === 'on' && !c.past && !(c.ended || sessionEnded(c))) body += '<div class="f storyrow"><button class="big ghost" data-act="story" data-code="' + esc(c.code) + '">SHARE AS A STORY · IMAGE</button></div>';
     if (!joining && c.reports && c.reports.length) {
       body += '<div class="box"><h3>REPORTS FROM THE SPOT</h3><div class="reports">' + c.reports.slice(0, 5).map(function (r) {
         return '<div class="rep"><span class="tag ' + (r.verdict === 'on' ? 'epic' : r.verdict === 'meh' ? 'ok' : 'no') + '">' + r.verdict.toUpperCase() + '</span><span>' + (r.name ? esc(r.name) + ' · ' : '') + (r.kite ? r.kite + ' m' : '') + (r.ground ? esc(r.ground) : '') + (r.note ? ' · ' + esc(r.note) : '') + '</span><small>' + esc(ago(r.at)) + '</small></div>';
@@ -4838,6 +4908,7 @@
     var head = '<div class="sec swh"><div><div class="k19"><i></i>SWAP CARDS' + (SW.event ? ' · ' + esc(SW.event.toUpperCase()) : '') + '</div><h2>SCAN ME.<br>LET\'S RIDE.</h2>' +
       '<p class="hint">The riders you meet point their phone camera here. You both land in RIDERS YOU MET.</p></div>' + qr +
       (SW.code && !SW.err ? '<div class="swc">' + (pl ? 'Nº ' + pad3(pl) + ' · ' : '') + esc(String(me.name || '').toUpperCase()) + '<span>OR TYPE <b>' + SW.code.slice(0, 3) + ' ' + SW.code.slice(3) + '</b></span></div>' : '') + '</div>';
+    if (SW.code && !SW.err) head += '<div class="f"><button class="big start" data-act="evmode">EVENT MODE · BIG QR, KEEPS THE SCREEN ON</button></div>';
     var list = SW.met === null ? '' : '<div class="sec"><h2>RIDERS YOU MET <small>' + SW.met.length + '</small></h2>' +
       (SW.met.length ? '<div class="swl">' + SW.met.map(metRow).join('') + '</div>' : '<p class="lede">Nobody yet. Your first swap is one scan away.</p>') + '</div>';
     var ev = '<div class="box"><h3>WHERE ARE YOU?</h3><div class="row"><label class="sr" for="swEv">Event name</label><input class="inp" id="swEv" maxlength="40" placeholder="Hi8 night Amsterdam" value="' + esc(SW.event) + '" data-fixed><button class="opt" data-act="swapev">SAVE</button></div>' +
@@ -4845,6 +4916,30 @@
     var add = '<div class="box"><h3>THEIR CAMERA WON\'T SCAN?</h3><div class="row"><label class="sr" for="swIn">Their code</label><input class="inp" id="swIn" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="Their 6 letters"><button class="opt" data-act="swapcode">ADD</button></div></div>';
     return shell('SWAP CARDS', head + list + ev + add, '');
   }
+
+  // 2.46: event mode, for the launch parties. A full-screen QR that stays bright, and TONIGHT: the riders you swapped with
+  // in the last 12 hours, refreshing by itself, so nobody you met tonight gets lost.
+  var EV = { on: false, lock: null, t: 0 };
+  function evDraw() {
+    var el = document.getElementById('evmode'); if (!EV.on) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'evmode'; el.className = 'evm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Event mode'); document.body.appendChild(el); }
+    var me = HI8.mine || {}, pl = myPlate(), since = Date.now() - 12 * 3600e3;
+    var tonight = (SW.met || []).filter(function (x) { return x.met_at && Date.parse(x.met_at) > since; });
+    el.innerHTML = '<div class="evt"><span class="k19"><i></i>' + esc((SW.event || 'HI8 NIGHT').toUpperCase()) + '</span><button class="evx" data-act="evclose" aria-label="Close event mode">✕</button></div>' +
+      '<h2>SCAN ME.<br>LET\'S RIDE.</h2><div class="evq">' + (window.hi8qr && SW.code ? hi8qr(swapUrl(SW.code)) : '') + '</div>' +
+      '<p class="evc">' + (pl ? 'Nº ' + pad3(pl) + ' · ' : '') + esc(String(me.name || '').toUpperCase()) + '<span>OR TYPE <b>' + esc(SW.code.slice(0, 3) + ' ' + SW.code.slice(3)) + '</b></span></p>' +
+      '<div class="evn"><b>TONIGHT · ' + tonight.length + '</b>' + (tonight.length ? '<div class="evf">' + tonight.slice(0, 12).map(function (x) {
+        var k = x.card || {}, n = String(k.name || 'Rider').split(' ')[0].toUpperCase();
+        return '<span class="evp">' + (k.avatar ? '<img src="' + esc(HI8.avatarUrl(k.avatar)) + '" alt="" width="44" height="44">' : '<i>' + esc(n.slice(0, 2)) + '</i>') + esc(n) + '</span>';
+      }).join('') + '</div>' : '<p>Your first swap tonight lands here.</p>') + '</div>';
+  }
+  function evOpen() {
+    EV.on = true; evDraw(); track('event_mode');
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { EV.lock = l; }, noop); } catch (e) { /* the screen may dim */ }
+    clearInterval(EV.t); EV.t = setInterval(function () { if (!document.hidden) metLoad().then(evDraw); }, 20000);
+  }
+  function evClose() { EV.on = false; clearInterval(EV.t); try { if (EV.lock) EV.lock.release(); } catch (e) { /* gone */ } EV.lock = null; evDraw(); }
+  document.addEventListener('visibilitychange', function () { if (EV.on && !document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { EV.lock = l; }, noop); });
 
   function openSquad(code) {
     code = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -5117,6 +5212,18 @@
       case 'passin': passIn(null, d.src); break;
       case 'close': if (S.view === 'kg' && S.kgBack) { var kb = S.kgBack; S.kgBack = null; closeSheet(); go(kb); } else if (S.view === 'from' && S.fromBack) { var back = S.fromBack; S.fromBack = null; closeSheet(); go(back); } else closeSheet(); break;
       case 'join': if (S.view === 'crew') closeSheet(); go('#join'); break;
+      case 'fsport': S.first.sport = d.v; S.first.level = HI8.store.get('lv.' + d.v, S.first.level); renderSheet(); break;
+      case 'flevel': S.first.level = d.v; renderSheet(); break;
+      case 'fhub': S.first.hub = S.first.hub === d.v ? null : d.v; renderSheet(); break;
+      case 'fskip': HI8.store.set('first46', 'skip'); renderSheet(); break;
+      case 'fgo': {
+        var fo = S.first; if (!fo || !fo.sport || !fo.level) break;
+        HI8.store.set('lv.' + fo.sport, fo.level);
+        var fh = fo.hub ? HI8.hubsOf(S.city).filter(function (h) { return h.slug === fo.hub; })[0] : null;
+        if (fh) setHome({ name: fh.name, lat: fh.lat, lon: fh.lon });
+        HI8.store.set('first46', 'done'); track('first_done', fo.sport);
+        setSport(fo.sport); renderSheet(); break;
+      }
       // 2.43: every START A CREW opens the short version, filled in with the best window and spot from the forecast (the
       // whole form is one tap away: CHANGE THE DAY, TIME OR SPOT); with no good window ahead it opens the whole form as before
       case 'start': if (S.view === 'crew') closeSheet(); newStart({}); if (S.sf && !S.sf.custom) { S.sf.quick = true; S.sf.getting = null; } go('#start'); break;
@@ -5386,6 +5493,9 @@
         else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
         break;
       }
+      case 'story': { var sc = (S.crew && S.crew.data && S.crew.data.code === d.code) ? S.crew.data : (S.sf && S.sf.done && S.sf.done.code === d.code ? S.sf.done : null); shareStory(sc); break; }
+      case 'evmode': evOpen(); break;
+      case 'evclose': evClose(); break;
       case 'nshare': { var c2 = S.sf.done; navigator.share({ title: 'Hi8ctane crew', text: shareText(c2) }).catch(noop); break; }
       case 'copy': copy(d.text); break;
       case 'plan': if (S.view === 'me') closeSheet(); go('#plan/' + d.plan); break;

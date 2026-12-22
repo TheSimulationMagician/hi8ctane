@@ -2137,6 +2137,9 @@ html[data-wind] .wicov { position: relative; overflow: hidden; display: grid; co
 .wisvg { display: block; width: 100%; height: auto; }
 .wilayer { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 .wilayer > * { pointer-events: auto; }
+.wipin.gust::after { content: ''; position: absolute; inset: -5px; border: 2.5px solid #FF2D78; animation: wigust 2.2s ease-out infinite; pointer-events: none; }
+@keyframes wigust { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wipin.gust::after { animation: none; opacity: .8; } }
 .wipin { position: absolute; z-index: 4; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 2.5px solid #111; box-shadow: 3px 3px 0 #111; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .wipin.on { z-index: 5; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: 3px 3px 0 #111, 0 0 0 4px #F3EFE3, 0 0 0 6.5px #111; }
 .wipin .pulse { display: none; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #FF2D78; animation: pl 1.8s ease-out infinite; pointer-events: none; }
@@ -2757,3 +2760,31 @@ div.in19c:active { transform: none; box-shadow: 6px 6px 0 #111; }
 .in19w { flex: none; }
 .in19w .wtcn span { font-size: 20px; line-height: 1.05; }
 .in19b { position: absolute; right: 10px; top: 10px; padding: 4px 7px; background: var(--yellow); color: #111; border: 2px solid #111; font: 700 10px/1 var(--mono); font-style: normal; letter-spacing: .5px; white-space: nowrap; }
+
+/* 2.46: the one-screen start */
+.fstrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt.fst { display: inline-flex; flex-direction: column; justify-content: center; min-height: 48px; padding: 9px 13px; font-size: 13px; box-shadow: 3px 3px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+.opt.fst .fsti { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.opt.fst[aria-pressed=true] { background: var(--ink); color: var(--lime); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pink); }
+.opt.fst[aria-pressed=true] small { color: var(--cream); }
+@media (prefers-reduced-motion: reduce) { .opt.fst { transition: none; } }
+
+/* 2.46: event mode (a launch party): a full-screen QR that stays bright, and TONIGHT */
+.evm { position: fixed; inset: 0; z-index: 80; overflow-y: auto; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); background: #111 radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px) 0 0 / 6px 6px; color: #F3EFE3; display: flex; flex-direction: column; align-items: center; text-align: center; animation: evin .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes evin { from { opacity: 0; transform: scale(.97); } }
+.evt { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; }
+.evt .k19 { color: #C8FF3D; }
+.evx { width: 48px; height: 48px; border: 3px solid #F3EFE3; background: none; color: #F3EFE3; font-size: 22px; cursor: pointer; }
+.evm h2 { margin: 14px 0 0; font: 400 clamp(40px, 11vw, 72px)/.92 var(--big, Anton), sans-serif; }
+.evq { width: min(82vw, 440px); margin-top: 18px; padding: 14px; background: #fff; border: 5px solid #C8FF3D; box-shadow: 8px 8px 0 #FF2D78; }
+.evq svg { display: block; width: 100%; height: auto; }
+.evc { margin: 16px 0 0; font: 700 15px/1.4 var(--mono); }
+.evc span { display: block; color: #8DF5E8; } .evc b { letter-spacing: 3px; }
+.evn { width: 100%; max-width: 520px; margin-top: 22px; padding-top: 14px; border-top: 2px dashed rgba(243,239,227,.4); }
+.evn b { font: 400 22px/1 var(--big, Anton), sans-serif; color: #FFE14D; }
+.evn p { margin: 8px 0 0; font: 400 13px/1.4 var(--mono); color: #B9B4A6; }
+.evf { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+.evp { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 11px/1 var(--mono); animation: evp .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.evp img, .evp i { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #C8FF3D; object-fit: cover; display: grid; place-items: center; font-style: normal; background: #2A6F86; }
+@keyframes evp { from { transform: translateY(14px) scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .evm, .evp { animation: none; } }
