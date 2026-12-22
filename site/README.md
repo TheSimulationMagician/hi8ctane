@@ -209,6 +209,13 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - The write-up's first lines sit on a staff pick index card, signed "— the Hi8 team".
 - The channels are die-cut stickers in each sport's colour, with the app's line mark and the count on a yellow dot.
 - What's lined up shows as SOON ON TAPE: day and sport, titles sealed.
+## 2.46 · Globe 7, the three-tap start, story invites and event mode
+
+- **Globe 7 (spot gusts)**: the front-page globe now carries the world's real wind this hour. The alert worker fetches a 12-degree grid from Open-Meteo (one call an hour, in the first run of each hour) and publishes `fx/world.json`. Pages only read that file and never ask Open-Meteo for it themselves. Near a spot the spot's own forecast wins; with no file there's no world wind (nothing made up). Pins whose spots blow 15 kt or more wear a slow pink ring. The globe already turns spot to spot.
+- **Three taps, then ride**: the first time a signed-out rider opens JOIN, they pick sport, level and (optionally) where they start from on one screen, then land on what's on for that sport. Stored on the device with the keys the app already reads. SKIP goes straight on.
+- **Share as a story**: a 1080×1920 crew invite image (sport colour, spot, day, the real forecast line, who's going, seats, a QR into the crew). It goes to the phone's share sheet (WhatsApp status, Instagram stories), or downloads where sharing files isn't supported.
+- **Event mode** (SWAP CARDS): a full-screen QR that keeps the screen on, plus TONIGHT, the riders swapped with in the last 12 hours, refreshing every 20 s. Built for the January and February launch parties.
+- Already in place and checked: offline (the service worker keeps the app's files, the last forecast shows with its time) and web push alerts. iPhone push comes with the App Store app (APNs keys once Apple activates the account).
 
 ## 2.45 · The WALL logo, and an easier Hi8 TV
 
