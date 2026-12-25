@@ -4688,7 +4688,7 @@
     return shell('BLOCK OR REPORT', '<div class="sec"><h2>' + esc(b.name || 'THIS RIDER').toUpperCase() + '</h2><p class="lede">Block: you no longer see each other\'s messages, and you can\'t join each other\'s crews. We don\'t tell them.</p></div>' +
       '<div class="sec"><h2>WANT US TO LOOK AT IT?</h2><p class="hint">Pick what happened and we get a message too. In danger right now? Call 112.</p><div class="row">' +
       [['unsafe', 'UNSAFE ON THE WATER'], ['rude', 'RUDE OR HARASSING'], ['fake', 'NOT WHO THEY SAY'], ['other', 'SOMETHING ELSE']].map(function (w) { return '<button class="opt" data-act="blwhy" data-v="' + w[0] + '" aria-pressed="' + (b.why === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
-      (b.why ? '<label class="lb" for="blNote" style="display:block;margin-top:12px">WHAT HAPPENED? <small>IF YOU WANT</small></label><textarea class="inp" id="blNote" maxlength="500" rows="3"></textarea>' : '') + (b.err ? '<div class="err" role="alert">' + esc(b.err) + '</div>' : '') + '</div>',
+      (b.why ? '<label class="lb" for="blNote" style="display:block;margin:14px 0 8px">WHAT HAPPENED? <small>IF YOU WANT</small></label><textarea class="inp" id="blNote" maxlength="500" rows="3"></textarea>' : '') + (b.err ? '<div class="err" role="alert">' + esc(b.err) + '</div>' : '') + '</div>',
       '<button class="big join" data-act="blgo"' + (b.busy ? ' disabled' : '') + '>' + (b.busy ? '<span class="spin"></span>' : b.why ? 'REPORT AND BLOCK' : 'BLOCK') + '</button>', true);
   }
   function blockGo() {
