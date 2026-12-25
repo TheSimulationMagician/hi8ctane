@@ -1,15 +1,18 @@
 // TEST ONLY. Serves a site folder like GitHub Pages and stands in for Supabase on the same origin:
 //   /rest/v1/*  -> the local PostgREST (adds X-Forwarded-For from the X-Test-Ip header, like Supabase's gateway)
-//   /auth/v1/*  -> recorded, so tests can check what the site asked Supabase Auth to do
+//   /auth/v1/*  -> a small Supabase Auth: /otp makes a 6-digit code (read it at /__auth), /verify checks it once and signs
+//                  the rider in; the same answers for a wrong code, asking twice in a minute, and email that isn't set up
+//                  (PUT /__auth {"mode":"ok" | "refused" | "busy"})
 // Usage: node serve.mjs <siteDir> <port> <live|off> [postgrestPort]
 import { createServer, request } from 'node:http';
-import { createHmac } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 
 const [dir, port, mode, pgrst = '3300'] = process.argv.slice(2);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8' };
-const authLog = [], meteoLog = [];
+const authLog = [], meteoLog = [], codes = new Map(); let authMode = 'ok';
 
 // A stand-in for Open-Meteo: the same JSON shapes, a made-up but plausible autumn week, the same for
 // every run (keyed on the day), local time per location like timezone=auto.
@@ -78,15 +81,34 @@ function fakeMeteo(url) {
 
 const avatars = new Map(), cartoonLog = [], fxFiles = new Map();
 // a service-role JWT for the local PostgREST (its test secret), for the cartoon function
-const SERVICE_JWT = (() => { const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'); const h = b({ alg: 'HS256', typ: 'JWT' }), p = b({ role: 'service_role', exp: 4102444800 });
-  return `${h}.${p}.` + createHmac('sha256', 'test-secret-test-secret-test-secret-0123').update(`${h}.${p}`).digest('base64url'); })();
+const jwt = (claims) => { const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'); const h = b({ alg: 'HS256', typ: 'JWT' }), p = b(claims);
+  return `${h}.${p}.` + createHmac('sha256', 'test-secret-test-secret-test-secret-0123').update(`${h}.${p}`).digest('base64url'); };
+const SERVICE_JWT = jwt({ role: 'service_role', exp: 4102444800 });
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/__auth' && req.method === 'PUT') { let b = ''; for await (const c of req) b += c; authMode = JSON.parse(b).mode || 'ok'; if (JSON.parse(b).forget) codes.clear(); res.writeHead(200); return res.end('{}'); }
   if (url.pathname === '/__auth') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(authLog)); }
   if (url.pathname.startsWith('/auth/v1/')) {
     let body = ''; for await (const c of req) body += c;
     authLog.push({ method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), apikey: req.headers.apikey, body });
-    res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}');
+    const say = (st, o) => { res.writeHead(st, { 'content-type': 'application/json' }); return res.end(JSON.stringify(o)); };
+    const b = body ? JSON.parse(body) : {}, em = String(b.email || '').toLowerCase();
+    if (url.pathname === '/auth/v1/otp') {
+      if (authMode === 'refused') return say(400, { code: 400, error_code: 'email_address_not_authorized', msg: `Email address "${em}" cannot be used as it is not authorized` });
+      if (authMode === 'busy') return say(429, { code: 429, error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' });
+      const had = codes.get(em), left = had ? Math.ceil(60 - (Date.now() - had.at) / 1000) : 0;
+      if (left > 0) return say(429, { code: 429, error_code: 'over_email_send_rate_limit', msg: `For security purposes, you can only request this after ${left} seconds.` });
+      const code = String(randomInt(100000, 1000000)); codes.set(em, { code, at: Date.now() }); authLog[authLog.length - 1].code = code;
+      return say(200, {});
+    }
+    if (url.pathname === '/auth/v1/verify') {
+      const c = codes.get(em);
+      if (b.type !== 'email' || !c || c.code !== b.token || Date.now() - c.at > 3600e3) return say(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
+      codes.delete(em);
+      const id = execFileSync('psql', ['-h', '127.0.0.1', '-p', '5440', '-U', 'postgres', '-d', 'hi8', '-qAt', '-v', 'em=' + em], { input: `delete from auth.users where lower(email) = :'em';\ninsert into auth.users (email, email_confirmed_at, raw_app_meta_data) values (:'em', now(), '{"provider":"email"}') returning id;\n` }).toString().trim();
+      return say(200, { access_token: jwt({ sub: id, role: 'authenticated', aud: 'authenticated', email: em, exp: Math.floor(Date.now() / 1000) + 3600 }), token_type: 'bearer', expires_in: 3600, user: { id, email: em } });
+    }
+    return say(200, {});
   }
   if (url.pathname === '/v1/forecast' || url.pathname === '/v1/marine') {
     meteoLog.push(url.pathname + url.search);

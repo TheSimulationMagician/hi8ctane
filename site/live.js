@@ -129,12 +129,12 @@
     if (n === 'crew' && /^[A-Za-z0-9]{6}$/.test(c || '')) return 'B27-Crew.dc.html?c=' + c.toUpperCase() + '&from=join';
     return 'B27-Onboard.dc.html';
   }
-  function sendEmailLink(email) {
-    return fetch(API + '/auth/v1/otp?redirect_to=' + encodeURIComponent(abs('B27-Onboard.dc.html')), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': KEY },
-      body: JSON.stringify({ email: email, create_user: true })
-    });
+  // 2.48: an email we already know: a 6-digit code goes out, it's typed in the app (its SIGN IN screen), then back to next
+  function toCode(email, next) {
+    return H.sendCode(email).then(function (r) {
+      store.set('signin', { email: String(email).trim().toLowerCase(), kind: 'me', key: 'me:', data: { back: next }, vals: {}, at: Date.now(), state: 'sent', next: Date.now() + r.wait * 1000, open: true, url: location.pathname.replace(/[^/]*$/, '') + '#me' });
+      location.href = './#me';
+    }, function (e) { throw Object.assign(new Error('no_email'), { status: 409, hint: e && e.status === 429 ? 'A lot of riders are signing in right now. Try again in a few minutes.' : "You've joined before, but our sign-in email didn't go out. Try again, or write to hi@hi8ctane.com." }); });
   }
   SCREENS['B27-Join'] = function (C) {
     return class extends C {
@@ -203,27 +203,18 @@
         var src = store.get('src', null) || {};
         var args = { p_email: email, p_city: joinCity(), p_source: src.source || null, p_ref: src.ref || null };
         timeout(rpc('hi8_join', args), 8000).then(function (out) {
-          // 2.31: an email we already know gets a sign-in link, not a key: send it and stay here
-          if (out && out.needs_link) {
-            store.set('after', { city: args.p_city, next: nextAfterJoin(), at: Date.now() });
-            return timeout(sendEmailLink(email), 4000).catch(noop).then(function () {
-              throw Object.assign(new Error('needs_link'), { status: 409, hint: "Check your inbox: we sent you a sign-in link. Open it on this phone to carry on; you're not in the crew until you do." });
-            });
-          }
+          // an email we already know gets a code, not a key: typed on the next screen, then on to where they were going
+          if (out && out.needs_link) return toCode(email, nextAfterJoin()).then(function () { return 'code'; });
           saveMe(out);
-          if (CFG.emailLink) {
-            store.set('after', { city: args.p_city, next: nextAfterJoin(), at: Date.now() });
-            return timeout(sendEmailLink(email), 4000).catch(noop);
-          }
           return null;
         }, function (e) {
           // only a bad email or too many tries stop them; anything else (no connection, Supabase down or
           // not set up yet) keeps the sign-up in this browser and sends it again on the next page
-          if (e.status === 400 || e.status === 429 || e.message === 'needs_link') throw e;
+          if (e.status === 400 || e.status === 429) throw e;
           later('hi8_join', args);
           return null;
-        }).then(function () {
-          location.href = nextAfterJoin();
+        }).then(function (went) {
+          if (went !== 'code') location.href = nextAfterJoin();
         }, function (e) {
           self.hi8Busy = false;
           if (label && label.nodeType === 3) label.nodeValue = was;
@@ -442,6 +433,10 @@
             self.hi8Joining = true;
             var src = store.get('src', null) || {};
             rpc('hi8_join', { p_email: email, p_city: 'barcelona', p_source: src.source || null, p_ref: src.ref || null }).then(function (out) {
+              if (out && out.needs_link) { // known already: the code first, then this page saves the RSVP (it used to say you're in and save nothing)
+                store.set('pendingRsvp', { s: self.state.s, hub: self.state.hub, photo: !!self.state.photo, at: Date.now() });
+                return toCode(email, 'B27-Night.dc.html?from=join');
+              }
               saveMe(out); self.hi8Joining = false; self.setState({ rsvp: true });
             }, function (e) {
               self.hi8Joining = false;
