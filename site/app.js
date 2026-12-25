@@ -2085,7 +2085,7 @@
     if (!signedIn()) {
       var em = ($('#lkEmail') || {}).value || '';
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.trim())) { f.err = 'Your email, so we can tell you.'; renderSheet(); return; }
-      p = HI8.rpc('hi8_join', { p_email: em.trim(), p_city: S.city, p_source: 'looking' }).then(keyOrLink(em.trim())).then(function () { return go(); });
+      p = HI8.rpc('hi8_join', { p_email: em.trim(), p_city: S.city, p_source: 'looking' }).then(keyOrCode(em.trim())).then(function () { return go(); });
     } else p = go();
     f.busy = true; f.err = null; renderSheet();
     HI8.store.set('lv.' + f.sport, f.level); if (f.seat) HI8.store.set('getting', 'seat');
@@ -2093,7 +2093,10 @@
       S.myAsks = r || []; var n = f.days.length; S.lk = null; loadAsks(f.sport); loadMates(); if (n) track('looking');
       closeSheet(); drawSessions();
       toast(n ? "You're on the list for " + f.days.map(function (d) { return title(dayRel(d)); }).join(', ') + '. When a crew fits, you hear it.' : 'Not looking any more.', 4000);
-    }, function (e) { f.busy = false; f.err = (e && (e.hint || e.message)) || 'That didn\'t save. Try again.'; renderSheet(); });
+    }, function (e) {
+      f.busy = false; if (e && e.message === 'needs_link' && e.sent) { askCode(em, 'looking', e.sent, f); return; }
+      f.err = (e && (e.hint || e.message)) || 'That didn\'t save. Try again.'; renderSheet();
+    });
   }
   // ---------------------------------------------------------------- the session plan (2.30)
   // stages: never "confirmed" just because someone joined
@@ -2534,12 +2537,122 @@
     var t = e.target && e.target.closest ? e.target.closest('.navl') : null;
     if (t) track('nav', (S.crew && S.crew.code) || (S.next && S.next.code) || null, t.getAttribute('data-nav'));
   }, true);
-  // 2.31: a known email gets an emailed sign-in link, not a key
-  function linkSent(email) {
-    HI8.sendLink(email).catch(function () { toast("We couldn't send the sign-in link. Try again in a minute.", 5000); });   // hi8_join answered needs_link (no error), so send it here
-    return { message: 'needs_link', hint: "Check your inbox: we sent a sign-in link to " + email + ". Open it on this phone to carry on; nothing is saved until you do." };
+  // ---- 2.48: SIGNING IN is a 6-digit code from your email, typed on the screen you're on. Then what you were doing
+  // (joining, posting a crew, saving an alert) carries on by itself. S.sic is the code screen; it's also kept in this
+  // browser for 20 minutes, because an iPhone often reloads the page when you come back from the Mail app.
+  var EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/, CODE_LEN = Number((window.HI8_CONFIG || {}).codeLength) || 6, SIC_MS = 20 * 6e4, sicT = null;
+  var SIC = { // what the code finishes: [the line on the screen, the button]
+    me: ['Type it here and you\'re in.', 'SIGN IN'], join: ['Type it and you\'re in the crew.', 'SIGN IN AND JOIN'], start: ['Type it and your crew is up.', 'SIGN IN AND POST'],
+    alerts: ['Type it and your alert is on.', 'SIGN IN AND SAVE'], alert: ['Type it and your alert is on.', 'SIGN IN AND SAVE'], looking: ['Type it and you\'re on the list.', 'SIGN IN AND TELL ME'], squad: ['Type it and you\'re in the crew.', 'SIGN IN AND JOIN']
+  };
+  function keyOrCode(email) { // hi8_join answers needs_link (no error) for an email we know
+    return function (out) {
+      if (out && out.needs_link) throw Object.assign(new Error('needs_link'), { status: 400, sent: HI8.sendCode(email) });
+      HI8.saveMe(out); S.me = HI8.me(); drawTop(); return out;
+    };
   }
-  function keyOrLink(email) { return function (out) { if (out && out.needs_link) throw linkSent(email); HI8.saveMe(out); S.me = HI8.me(); drawTop(); return out; }; }
+  function here() { return location.pathname + location.search + location.hash; }
+  function sicKey() { return S.view + ':' + (S.view === 'crew' ? (S.crew || {}).code : S.view === 'squad' ? (S.sq || {}).code : ''); }
+  function askCode(email, kind, sent, data) {
+    if (!S.view) { S.view = 'me'; history.replaceState(null, '', location.pathname + location.search + '#me'); }
+    var vals = {}; sheet.querySelectorAll('input[id],textarea[id]').forEach(function (i) { vals[i.id] = i.value; });
+    var q = S.sic = { email: String(email).trim().toLowerCase(), kind: kind, key: sicKey(), data: data ? JSON.parse(JSON.stringify(data)) : null, vals: vals, at: Date.now(), state: sent ? 'sending' : 'sent', next: 0, err: null, busy: false };
+    sicShow(true);
+    if (sent) sicSent(q, sent);
+  }
+  function sicSent(q, p) {
+    q.state = 'sending';
+    p.then(function (r) { q.state = 'sent'; q.again = !!(r && r.again); q.next = Date.now() + (r && r.wait || 60) * 1000; }, function (e) { q.state = 'failed'; q.next = 0; q.fail = sendErr(e); })
+      .then(function () { if (S.sic === q) sicShow(q.state === 'sent'); });
+  }
+  function sicShow(focus) {
+    var q = S.sic; if (!q) return;
+    HI8.store.set('signin', { email: q.email, kind: q.kind, key: q.key, data: q.data, vals: q.vals, at: q.at, state: q.state, fail: q.fail || null, next: q.next, open: true, url: here() });
+    renderSheet(); sicTick();
+    var b = sheet.querySelector('.sh-body'), i = $('#siCode'); if (b) b.scrollTop = 0;
+    if (focus && i) i.focus({ preventScroll: true });
+  }
+  // the seconds until another code can be sent: only the button's words change, so nothing you type is touched
+  function sicTick() {
+    clearInterval(sicT);
+    var step = function () {
+      var b = $('#siAgain'), q = S.sic; if (!q || !b) return clearInterval(sicT);
+      var left = Math.ceil((q.next - Date.now()) / 1000), on = q.state === 'sending'; b.disabled = on || left > 0; b.textContent = left > 0 && !on ? 'NEW CODE IN ' + left + ' S' : 'SEND A NEW CODE';
+      if (left <= 0 && !on) clearInterval(sicT);
+    };
+    step(); sicT = setInterval(step, 1000);
+  }
+  function sendErr(e) {
+    if (HI8.unreachable(e)) return "Can't reach Hi8ctane right now. Check your connection and try again.";
+    if (/email_address_invalid|validation_failed/.test(e.code)) return "That email doesn't look right. Check it and try again.";
+    if (e.status === 429) return 'A lot of riders are signing in right now. Try again in a few minutes.';
+    return 'The email didn\'t go out. That\'s on us, not you. Try again, or write to <a href="mailto:hi@hi8ctane.com">hi@hi8ctane.com</a> and we get you back in.';
+  }
+  function codeErr(e) {
+    if (HI8.unreachable(e)) return "Can't reach Hi8ctane right now. Your code still works: try again in a moment.";
+    if (e.code === 'otp_expired' || e.status === 403 || e.status === 401) return 'That code isn\'t right, or a newer one replaced it. Use the latest email, or send a new code.';
+    if (e.status === 429) return 'Too many tries. Wait a few minutes, then send a new code.';
+    return 'That didn\'t work. Try again, or send a new code.';
+  }
+  function sheetCode() {
+    var q = S.sic, w = SIC[q.kind] || SIC.me, fail = q.state === 'failed';
+    var body = fail ? '<div class="box code6"><h3>NO EMAIL SENT</h3><p class="err" role="alert">' + q.fail + '</p><div class="row"><button class="opt" data-act="sicback">USE ANOTHER EMAIL</button></div></div>' + claimBox()
+      : '<div class="box code6"><h3>CHECK YOUR EMAIL</h3><p>' + (q.kind === 'me' ? '' : 'You\'ve been here before. ') + (q.state === 'sending' ? 'We\'re sending' : q.again ? 'Less than a minute ago we sent' : 'We sent') + ' a <span class="nw">' + CODE_LEN + '-digit</span> code to <b>' + esc(q.email) + '</b>. ' + w[0] + '</p>' +
+        '<label class="sr" for="siCode">The code from your email</label><input id="siCode" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" enterkeyhint="go" maxlength="12" placeholder="' + '000000000000'.slice(0, CODE_LEN) + '"' + (q.busy ? ' readonly' : '') + '>' +
+        (q.err ? '<p class="err" role="alert">' + q.err + '</p>' : '') +
+        '<p class="hint">Nothing after a minute? Look in spam. You can leave this page to get the code: it\'s here when you come back.</p>' +
+        '<div class="row"><button class="opt" data-act="sicagain" id="siAgain">SEND A NEW CODE</button><button class="opt" data-act="sicback">USE ANOTHER EMAIL</button></div></div>';
+    return shell('SIGN IN', body, fail ? '<button class="big start" data-act="sicagain">TRY AGAIN</button>' : '<button class="big join" data-act="sicgo"' + (q.busy ? ' disabled' : '') + '>' + (q.busy ? '<span class="spin"></span>' : w[1]) + '</button>');
+  }
+  function sicGo() {
+    var q = S.sic, i = $('#siCode'); if (!q || q.busy || !i) return;
+    var code = i.value.replace(/\D/g, '');
+    if (code.length < CODE_LEN) { q.err = 'The code has ' + CODE_LEN + ' digits.'; renderSheet(); sicTick(); return; }
+    q.busy = true; q.err = null; renderSheet(); sicTick();
+    // a checked code is used up: if only the second half fails (a dropped connection), trying again skips the check
+    (q.jwt ? Promise.resolve(q.jwt) : HI8.checkCode(q.email, code)).then(function (jwt) { q.jwt = jwt; return HI8.claimKey(jwt, S.city); }).then(function (out) { sicDone(q, out); }, function (e) {
+      if (S.sic !== q) return;
+      q.busy = false; if (q.jwt && e.status && e.status < 500) q.jwt = null; q.err = codeErr(e); renderSheet(); sicTick();
+      var i2 = $('#siCode'); if (i2) { i2.focus({ preventScroll: true }); i2.select(); }
+    });
+  }
+  function sicDone(q, out) {
+    clearInterval(sicT); S.sic = null; HI8.store.del('signin'); S.me = HI8.me();
+    if (q.kind === 'join') S.jf = null; if (q.kind === 'start') S.sf = q.data; if (q.kind === 'alerts') S.al = q.data; if (q.kind === 'looking') S.lk = q.data;
+    drawAll();
+    Object.keys(q.vals || {}).forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = q.vals[id]; }); // the note they typed
+    loadAvatar(); loadSocial(); loadAlerts(); loadMyAsks(); loadMates();
+    // a rider who only ever had alerts has no name yet: use the one they just typed
+    var typed = String((q.vals || {}).jfName || (q.vals || {}).sfName || '').trim();
+    HI8.loadMine(true).then(function () { return typed && HI8.mine && HI8.mine.has_name === false ? HI8.withKey('hi8_profile', { p_name: typed }, { noQueue: true }) : null; }).catch(noop).then(function () { (SIC_GO[q.kind] || SIC_GO.me)(q, out); });
+  }
+  var SIC_GO = {
+    me: function (q, out) { if (q.data && q.data.back) { location.href = q.data.back; return; } if (S.view === 'me') route(); toast('Signed in' + (out && out.plate ? ': #' + pad3(out.plate) + ', welcome back.' : '.'), 4000); },
+    join: function (q) {
+      loadCrew().then(function () {
+        var c = S.crew && S.crew.data; if (!c || S.view !== 'crew') return;
+        if (c.me) { S.jf = null; renderSheet(); toast('You were already in this crew. Nothing changed.', 5000); return; } // never overwrite a seat or a car they set earlier
+        S.jf = Object.assign({ err: null, busy: false }, q.data); joinGo();
+      });
+    },
+    start: function () { startPost(); }, alerts: function () { alertSave(); }, looking: function () { lookSave(); },
+    alert: function (q) {
+      HI8.withKey('hi8_alert', { p_city: S.city, p_sport: q.data.sport, p_on: true }, { noQueue: true }).then(function (r) {
+        HI8.mine = Object.assign({}, HI8.mine || {}, { alerts: r.alerts }); HI8.store.set('mine', HI8.mine); drawCrews(); if (S.view) renderSheet();
+        toast('Signed in. You get an email when someone posts a ' + SPORT[q.data.sport].name + ' crew.', 5000);
+      }, function (e) { toast(errText(e), 5000); });
+    },
+    squad: function () { var n = 0, t = setInterval(function () { if ((S.sq && S.sq.data) || ++n > 40) { clearInterval(t); squadJoin(); } }, 150); }
+  };
+  // the page was reloaded while the rider was getting the code: put the code screen back
+  function sicRestore() {
+    var r = HI8.store.get('signin', null); if (!r) return;
+    if (signedIn() || Date.now() - r.at > SIC_MS) { HI8.store.del('signin'); return; }
+    if (!r.open || r.url !== here()) return;
+    S.sic = { email: r.email, kind: r.kind, key: r.key, data: r.data, vals: r.vals || {}, at: r.at, state: r.state === 'failed' ? 'failed' : 'sent', fail: r.fail, next: r.next || 0, err: null, busy: false };
+    if (r.kind === 'start') S.sf = r.data; if (r.kind === 'looking') S.lk = r.data;
+    setTimeout(sicTick, 0);
+  }
   function crewCard(c) {
     var f = crewFx(c), hub = hubOf(c), spot = HI8.spot(c.spot), free = c.max - c.going, inIt = mineCodes().indexOf(c.code) >= 0;
     var min = hub && spot ? HI8.driveMin(hub, spot) : null, lv = LVL[c.levels] || LVL.regular;
@@ -2959,6 +3072,7 @@
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   function closeSheet() {
     if (S.view === 'crew') { history.replaceState(null, '', location.pathname + (S.variant !== 'map' ? '?v=' + S.variant : '')); }
+    if (S.sic) { S.sic = null; clearInterval(sicT); var si = HI8.store.get('signin', null); if (si) { si.open = false; HI8.store.set('signin', si); } } // closed on purpose: the code still works from SIGN IN
     S.view = null; S.crew = null; S.pf = null; stopChat();
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     sheet.className = 'sheet'; sheet.innerHTML = ''; document.title = 'Hi8ctane · ride together';
@@ -3011,7 +3125,9 @@
     var vals = {}; sheet.querySelectorAll('input[id],textarea[id]').forEach(function (i) { vals[i.id] = i.value; });
     var opening = sheet.className.indexOf(' on') < 0;
     if (opening && document.activeElement && document.activeElement !== document.body) S.opener = document.activeElement;
-    sheet.innerHTML = fn();
+    var code6 = S.sic && S.sic.key === sicKey() && !signedIn() ? sheetCode() : null;
+    if (code6 && code6 === S.sicHtml && $('#siCode')) return; // the page refreshed behind the code screen: leave what's being typed alone
+    S.sicHtml = code6; sheet.innerHTML = code6 || fn();
     sheet.className = 'sheet on';
     if (opening && !focus) { var x = sheet.querySelector('.x'); if (x) x.focus({ preventScroll: true }); }
     Object.keys(vals).forEach(function (id) { var i = document.getElementById(id); if (i && !i.hasAttribute('data-fixed') && i.value === '' && vals[id]) i.value = vals[id]; });
@@ -3580,15 +3696,11 @@
     var C = S.crew; if (!C) return Promise.resolve();
     var k = HI8.me().key;
     return HI8.rpc('hi8_crew', { p_code: C.code, p_key: k || null }).catch(function (e) {
-      if (e.message === 'unknown_key') { HI8.store.del('me'); return HI8.rpc('hi8_crew', { p_code: C.code, p_key: null }); }
+      if (e.message === 'unknown_key') { HI8.store.del('me'); HI8.store.set('outed', Date.now()); drawTop(); return HI8.rpc('hi8_crew', { p_code: C.code, p_key: null }); }
       throw e;
     }).then(function (d) {
       if (!S.crew || S.crew.code !== C.code) return;
       C.data = d; C.err = null; loadNotes(d.city);
-      var ji = HI8.store.get('joinIntent', null);
-      if (ji && ji.code === C.code && signedIn() && !d.me && d.status === 'on' && !d.past && Date.now() - ji.at < 864e5 && !S.jf) {
-        HI8.store.del('joinIntent'); S.jf = { level: ji.level, getting: ji.getting, seats: ji.seats || 3, err: null, busy: false, back: true };
-      }
       if (S.autoJoin === C.code) { S.autoJoin = null; if (!d.me && d.status === 'on' && !d.past) { S.jf = null; setTimeout(function () { quickJoin(d); }, 0); } }
       document.title = SPORT[d.sport].name + ' crew · ' + d.spot_name + ' · ' + dayRel(d.day) + ' ' + hm(d.start);
       if (d.city !== S.city) { S.city = d.city; drawAll(); initMap(); loadForecast(); }
@@ -3729,7 +3841,7 @@
       (c.levels === 'regular' ? '<p class="hint">This crew is for independent riders: you launch, ride upwind and get back in on your own.</p>' : '');
     var you = me || c.me ? '' : '<span class="lb">YOU</span><div style="display:grid;gap:8px"><label class="sr" for="jfEmail">Email</label><input class="inp" id="jfEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email (only the app sees it)">' +
       '<label class="sr" for="jfName">Rider name</label><input class="inp" id="jfName" autocomplete="nickname" maxlength="40" placeholder="Rider name (what the crew sees)"></div><span class="lb" style="margin-top:12px"></span>';
-    return '<div class="box" id="joinForm"><h3>' + (c.me ? 'CHANGE HOW YOU\'RE IN' : 'JOIN THIS CREW') + '</h3>' + (f.back ? '<p class="hint" style="margin:0 0 10px"><b>You\'re signed in.</b> Pick how you get there: that\'s your I\'M IN.</p>' : '') + you + (c.me ? how + lvl : lvl + '<span class="lb" style="margin-top:12px"></span>' + how) +
+    return '<div class="box" id="joinForm"><h3>' + (c.me ? 'CHANGE HOW YOU\'RE IN' : 'JOIN THIS CREW') + '</h3>' + you + (c.me ? how + lvl : lvl + '<span class="lb" style="margin-top:12px"></span>' + how) +
       (f.err ? '<div class="err" role="alert" style="margin:10px 0 0">' + f.err + '</div>' : '') +
       (c.me ? '<button class="big join" data-act="jfgo" style="width:100%;margin-top:12px"' + (f.busy ? ' disabled' : '') + '>' + (f.busy ? '<span class="spin"></span>' : 'SAVE') + '</button>' : '') +
       (me || c.me ? '' : '<p class="hint">By joining you agree to the <a href="terms/">terms</a>.</p>') + '</div>';
@@ -3813,7 +3925,7 @@
     var offer = member && C.welcome && C.welcome.offer ? '<div class="box"><h3>MORE CREWS LIKE THIS?</h3><button class="opt" data-act="alert" data-sport="' + c.sport + '" data-on="true">EMAIL ME NEW ' + esc(SPORT[c.sport].name.toUpperCase()) + ' CREWS</button></div>' : '';
     var ended = c.past || c.ended || sessionEnded(c);
     // joining: just the form and the hours (2.24); the rest of the page comes after
-    var top = C.pending && !member ? pendingBox(C) : joining ? joinForm(c) + crewStrip(c, f) :
+    var top = joining ? joinForm(c) + crewStrip(c, f) :
       (c.status === 'off' ? '<div class="err">Called off: ' + esc(c.off_reason || 'the captain called it off') + '</div>' : '') +
       (member ? '' : cardsStrip(c)) + (ended ? '' : '<div id="fxAnchor"></div>' + crewStrip(c, f)) + carBox(c, spot, hub) +
       (c.note ? '<div class="box"><h3>FROM THE CAPTAIN</h3><div style="font-size:13px">' + esc(c.note) + '</div></div>' : '') +
@@ -3874,8 +3986,7 @@
         return '<div class="rep"><span class="tag ' + (r.verdict === 'on' ? 'epic' : r.verdict === 'meh' ? 'ok' : 'no') + '">' + r.verdict.toUpperCase() + '</span><span>' + (r.name ? esc(r.name) + ' · ' : '') + (r.kite ? r.kite + ' m' : '') + (r.ground ? esc(r.ground) : '') + (r.note ? ' · ' + esc(r.note) : '') + '</span><small>' + esc(ago(r.at)) + '</small></div>';
       }).join('') + '</div></div>';
     }
-    var foot = !member && S.jf && S.jf.quick && S.jf.busy ? '<button class="big join" disabled><span class="spin"></span> PUTTING YOU IN…</button>' : !member && c.status === 'on' && !c.past && C.pending ? '<button class="big ghost" data-act="resend"' + (Date.now() < (C.pending.next || 0) ? ' disabled' : '') + '>' + (Date.now() < (C.pending.next || 0) ? 'LINK SENT · RESEND IN ' + Math.ceil((C.pending.next - Date.now()) / 1000) + ' S' : 'SEND THE LINK AGAIN') + '</button>'
-      : !member && c.status === 'on' && !c.past && c.going >= c.max ? '<button class="big join" data-act="join">OTHER SESSIONS</button><button class="big ghost" data-act="share" style="flex:0 0 34%">SHARE</button>'
+    var foot = !member && S.jf && S.jf.quick && S.jf.busy ? '<button class="big join" disabled><span class="spin"></span> PUTTING YOU IN…</button>' : !member && c.status === 'on' && !c.past && c.going >= c.max ? '<button class="big join" data-act="join">OTHER SESSIONS</button><button class="big ghost" data-act="share" style="flex:0 0 34%">SHARE</button>'
       : !member && c.status === 'on' && !c.past && suit(c).k === 'closed' ? '<button class="big join" data-act="join">OTHER SESSIONS</button>'
       : !member && c.status === 'on' && !c.past && !S.jf && suit(c).k === 'hazard' ? '<button class="big join" data-act="join">OTHER SESSIONS</button><button class="big ghost" data-act="jfopen" style="flex:0 0 40%">JOIN ANYWAY</button>'
       : !member && c.status === 'on' && !c.past && S.jf ? (S.jf.getting === 'drive' && S.jf.picked ? '<button class="big join" data-act="jfgo"' + (S.jf.busy ? ' disabled' : '') + '>' + (S.jf.busy ? '<span class="spin"></span>' : 'I\'M IN · I\'LL DRIVE · ' + S.jf.seats + ' SEAT' + (S.jf.seats === 1 ? '' : 'S')) + '</button>' : '<p class="inhint">PICK HOW YOU GET THERE ABOVE: THAT\'S YOUR I\'M IN.</p>')
@@ -4391,8 +4502,14 @@
   function sheetMe() {
     var m = HI8.mine || {}, pl = myPlate();
     if (!signedIn()) {
-      return shell('ME', '<div class="sec"><h2>NO PLATE YET</h2><p class="lede">Your founding plate comes with your first crew. Join one or start one: no separate sign-up.</p>' +
-        '<div style="display:grid;gap:8px"><button class="big join" data-act="join">JOIN A CREW</button><button class="big start" data-act="start">START A CREW</button></div>' + alertBox() + '</div>' + claimBox() + kgBox(), '');
+      var old = HI8.store.get('signin', null), fresh = old && Date.now() - old.at < SIC_MS ? old : null;
+      return shell('SIGN IN', (HI8.store.get('outed', null) ? '<div class="box"><p style="margin:0"><b>You\'re signed out on this phone.</b> That happens when you sign in on another one. One code and you\'re back: your crews are all still there.</p></div>' : '') +
+        '<form class="box code6" data-form="signin" novalidate><h3>YOUR EMAIL</h3><p>We send you a <span class="nw">' + CODE_LEN + '-digit</span> code. No password.</p>' +
+        '<label class="sr" for="siEmail">Email</label><input class="inp" id="siEmail" type="email" inputmode="email" autocomplete="email" enterkeyhint="send" placeholder="you@email.com" value="' + esc(fresh ? fresh.email : '') + '">' +
+        (S.siErr ? '<p class="err" role="alert">' + esc(S.siErr) + '</p>' : '') + '<button class="big join" type="submit">EMAIL ME A CODE</button>' +
+        '<button class="lnk" type="button" data-act="sihave">I already have a code</button></form>' +
+        '<div class="sec"><h2>NEW HERE?</h2><p class="lede">Join a crew or start one: no separate sign-up. Your founding plate comes with it.</p>' +
+        '<div style="display:grid;gap:10px;margin-bottom:14px"><button class="big join" data-act="join">JOIN A CREW</button><button class="big start" data-act="start">START A CREW</button></div>' + alertBox() + '</div>' + claimBox() + kgBox(), '');
     }
     var crews = (m.crews || []), up = crews.filter(function (c) { return c.day >= S.today && c.status === 'on'; }).reverse(), past = crews.filter(function (c) { return !(c.day >= S.today && c.status === 'on'); });
     var al = m.alerts || [];
@@ -4582,7 +4699,7 @@
       if (PUSH.sub && !PUSH.saved) pushSave(PUSH.sub).catch(noop);
       var st = pushState();
       toast((al.plate ? 'Founding plate #' + pad3(al.plate) + ' is yours. ' : '') + (al.by_push && st !== 'on' ? 'Saved. Push isn\'t on for this phone yet: until it is, the alert comes by email.' : 'Saved. You hear it the evening before or that morning.'), 6000); al.plate = null;
-    }, function (e) { al.busy = false; al.err = errText(e); renderSheet(); });
+    }, function (e) { al.busy = false; if (e && e.message === 'needs_link' && e.sent) { askCode(em, 'alerts', e.sent, al); return; } al.err = errText(e); renderSheet(); });
   }
   var SHARE_I = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A6CFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="the Share icon"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8.5 10H6.5a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg>';
   var ADD_I = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" aria-label="the Add icon"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
@@ -4600,8 +4717,8 @@
   }
   function claimBox() {
     if (!HI8.live || signedIn()) return '';
-    return '<div class="box pair"><h3>SIGNED IN ON ANOTHER PHONE?</h3><p class="hint">On that phone: ME › MAKE A CODE. Type it here.</p>' +
-      '<div class="pairin"><input id="pairCode" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" maxlength="7" placeholder="ABC-123" aria-label="The 6-letter code">' +
+    return '<div class="box pair"><h3>SIGNED IN ON ANOTHER PHONE?</h3><p class="hint">No email needed. On that phone: ME › MAKE A CODE. Type it here.</p>' +
+      '<div class="pairin"><input id="pairCode" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="7" placeholder="ABC-123" aria-label="The 6-letter code">' +
       '<button class="big start" data-act="pairclaim"' + (S.pairBusy ? ' disabled' : '') + '>' + (S.pairBusy ? '<span class="spin"></span>' : 'SIGN IN') + '</button></div>' +
       (S.pairErr ? '<p class="err" role="alert">' + esc(S.pairErr) + '</p>' : '') + '</div>';
   }
@@ -4982,11 +5099,11 @@
     else {
       var em = (($('#sqEmail') || {}).value || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { Q.err2 = "That email doesn't look right."; renderSheet(); return; }
-      p = HI8.rpc('hi8_join', { p_email: em, p_city: Q.data.city, p_source: 'squad-link', p_ref: Q.code }).then(keyOrLink(em)).then(function (out) { return HI8.withKey('hi8_squad_join', { p_code: Q.code }, { noQueue: true }); });
+      p = HI8.rpc('hi8_join', { p_email: em, p_city: Q.data.city, p_source: 'squad-link', p_ref: Q.code }).then(keyOrCode(em)).then(function (out) { return HI8.withKey('hi8_squad_join', { p_code: Q.code }, { noQueue: true }); });
     }
     Q.busy = true; Q.err2 = null; renderSheet();
     p.then(function (d) { Q.busy = false; Q.data = d; drawTop(); renderSheet(); loadSocial(); toast("You're in the crew. When one of them goes, you hear first."); },
-      function (e) { Q.busy = false; Q.err2 = errText(e); renderSheet(); });
+      function (e) { Q.busy = false; if (e && e.message === 'needs_link' && e.sent) { askCode(em, 'squad', e.sent); return; } Q.err2 = errText(e); renderSheet(); });
   }
   // the Me page: your card and your crews
   function cardBox() {
@@ -5105,25 +5222,12 @@
         var al = (HI8.mine && HI8.mine.alerts) || [];
         C.welcome = { plate: d.plate || null, offer: !al.some(function (a) { return a.sport === c.sport; }) }; renderSheet();
         var sb = document.querySelector('#sheet .sh-body'); if (sb) sb.scrollTop = 0;
-        HI8.store.del('joinIntent');
       } else toast('Saved.');
     }, function (e) {
-      f.busy = false; f.quick = false;
-      if (e && e.message === 'needs_link' && email) {   // HI8.rpc has already asked Supabase Auth for the link
-        HI8.store.set('joinIntent', { code: c.code, level: f.level, getting: f.getting, seats: f.seats, at: Date.now() });
-        C.pending = { email: email.trim(), next: Date.now() + 60000 }; S.jf = null; renderSheet(); pendingTick(C); return;
-      }
+      var was0 = f.quick; f.busy = false; f.quick = false;
+      if (e && e.message === 'needs_link' && e.sent) { S.jf = null; askCode(email, 'join', e.sent, { level: f.level, getting: f.getting, seats: f.seats, quick: was0 }); return; }
       f.err = errText(e); renderSheet();
     });
-  }
-  function pendingTick(C) {
-    clearInterval(S.pendT); S.pendT = setInterval(function () { if (S.crew !== C || !C.pending) return clearInterval(S.pendT); if (S.view === 'crew') renderSheet(); if (Date.now() >= C.pending.next) clearInterval(S.pendT); }, 1000);
-  }
-  function pendingBox(C) {
-    var p = C.pending; if (!p) return '';
-    return '<div class="box pend" role="status" aria-live="polite"><h3>✉ CHECK YOUR INBOX</h3><p style="margin:0 0 8px">We sent a sign-in link to <b>' + esc(p.email) + '</b>. Open it on this phone to finish joining: you\'ll come back here and confirm.</p>' +
-      '<p class="hint" style="margin:0 0 8px"><b>You\'re not in the crew yet.</b> No email after a few minutes? Check spam, or send it again.</p>' +
-      '<div class="row"><button class="opt" data-act="pendedit">USE ANOTHER EMAIL</button></div></div>';
   }
   function startPost() {
     var f = S.sf; if (f.busy) return;
@@ -5170,6 +5274,7 @@
       renderSheet();
     }, function (e) {
       f.busy = false;
+      if (e.message === 'needs_link' && e.sent) { f.touched = true; askCode(email, 'start', e.sent, f); return; }
       if (e.message === 'duplicate') f.dup = { code: e.details, hint: e.hint };
       else f.err = errText(e);
       renderSheet();
@@ -5450,10 +5555,13 @@
       case 'sfclashok': S.sf.clashOk = true; renderSheet(); break;
       case 'sfpost': if (d.v && S.sf) { S.sf.getting = d.v; autoMeet(); } startPost(); break;
       case 'jfopen': openJoin(); break;
-      case 'resend': { var Cr = S.crew; if (!Cr || !Cr.pending || Date.now() < Cr.pending.next) break;
-        Cr.pending.next = Date.now() + 60000; renderSheet(); pendingTick(Cr);
-        HI8.sendLink(Cr.pending.email).then(function () { toast('Sent again.'); }, function () { toast("We couldn't send it. Try again in a minute.", 5000); }); break; }
-      case 'pendedit': if (S.crew) { S.crew.pending = null; HI8.store.del('joinIntent'); openJoin(); } break;
+      case 'sicgo': sicGo(); break;
+      case 'sicagain': { var qa = S.sic; if (!qa || qa.state === 'sending' || Date.now() < qa.next) break; qa.err = null; qa.jwt = null; sicSent(qa, HI8.sendCode(qa.email)); sicShow(); break; }
+      case 'sicback': { var qb = S.sic; if (!qb) break; S.sic = null; clearInterval(sicT); HI8.store.del('signin');
+        if (qb.kind === 'join' && S.crew && S.crew.data) openJoin(); else renderSheet();
+        ['jfEmail', 'sfEmail', 'alEmail', 'lkEmail', 'sqEmail', 'siEmail'].forEach(function (id) { var i = document.getElementById(id); if (i) { i.focus(); i.select(); } });
+        ['jfName', 'sfName', 'sfNote'].forEach(function (id) { var i = document.getElementById(id); if (i && !i.value && qb.vals[id]) i.value = qb.vals[id]; }); break; }
+      case 'sihave': { var he = (($('#siEmail') || {}).value || '').trim(); if (!EMAIL_OK.test(he)) { S.siErr = 'Type the email the code went to.'; renderSheet(); break; } S.siErr = null; askCode(he, 'me', null); break; }
       case 'topay': { var pa = $('#payAnchor'); if (pa) pa.scrollIntoView({ block: 'start', behavior: 'smooth' }); break; }
       case 'keepon': { var ko = HI8.store.get('keepOn', []) || []; ko.push(d.code + '@' + d.at); HI8.store.set('keepOn', ko.slice(-30)); renderSheet(); drawNext(); toast('Kept on. The crew still sees the forecast.'); break; }
       case 'toplanb': { var pbx = $('#sheet.on .pb') || $('.pb'); if (pbx) pbx.scrollIntoView({ block: 'start', behavior: 'smooth' }); break; }
@@ -5631,6 +5739,10 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(wem)) { toast("That email doesn't look right."); return; }
       wiCall(wem); return;
     }
+    if (kind === 'signin') {
+      var sem = $('#siEmail').value.trim(); if (!EMAIL_OK.test(sem)) { S.siErr = "That email doesn't look right."; renderSheet(); return; }
+      S.siErr = null; askCode(sem, 'me', HI8.sendCode(sem)); return;
+    }
     if (kind === 'chat') {
       var inp = $('#chatIn'), body = inp.value.trim(); if (!body) return;
       inp.value = '';
@@ -5652,13 +5764,19 @@
     if (kind === 'alert') {
       var em = fm.querySelector('input[type=email]').value.trim(), sp = fm.getAttribute('data-sport') || S.sport;
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { toast("That email doesn't look right."); return; }
-      after(HI8.rpc('hi8_alert_signup', { p_email: em, p_city: S.city, p_sport: sp, p_source: src().source || 'alert', p_ref: src().ref || null }), function (out) {
+      HI8.rpc('hi8_alert_signup', { p_email: em, p_city: S.city, p_sport: sp, p_source: src().source || 'alert', p_ref: src().ref || null }).then(function (out) {
         HI8.saveMe(out); HI8.mine = Object.assign({}, HI8.mine || {}, { alerts: out.alerts }); drawTop(); drawCrews(); HI8.loadMine(true).catch(noop);
         toast('Done: founding plate #' + pad3(out.plate || 0) + '. You get an email when someone posts a ' + SPORT[sp].name + ' crew.', 6000);
         if (S.view) renderSheet();
-      }).catch(noop);
+      }, function (e) { if (e && e.message === 'needs_link' && e.sent) askCode(em, 'alert', e.sent, { sport: sp }); else toast(errText(e), 4500); });
     }
   });
+  document.addEventListener('input', function (e) {
+    var i = e.target; if (!i || i.id !== 'siCode') return;
+    var v = i.value.replace(/\D/g, '').slice(0, 10); if (v !== i.value) i.value = v;
+    if (v.length === CODE_LEN) sicGo();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'siCode') sicGo(); });
   window.addEventListener('hashchange', route);
   window.addEventListener('popstate', function () { setPg(pgFromUrl(), 'keep'); var c = new URLSearchParams(location.search).get('c'); if (!c && S.view === 'crew') closeSheet(); else route(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.view) closeSheet(); });
@@ -5733,6 +5851,7 @@
     setInterval(function () { if (!document.hidden) loadForecast(); }, 30 * 60e3);
     setInterval(function () { var h = S.nowH; refreshToday(); if (h !== S.nowH) drawTime(); }, 60000);
     deepLinks();
+    sicRestore();
     route();
   }
   // links in the app's own messages (0029): open the step that was prepared, the rider still confirms

@@ -125,7 +125,7 @@ In Me, a rider takes a selfie (or picks a photo), ticks the consent box and taps
 2. Resend → API Keys → create one ("Sending access").
 3. Supabase → SQL Editor: `select vault.create_secret('re_…your key…', 'resend_api_key');`
 4. Check: `select kind, to_email, subject, sent_at, error from public.outbox order by id desc limit 20;` Waiting emails from the last 2 days go out within a minute.
-5. For the "email me a link" sign-in: Supabase → Authentication → SMTP: host `smtp.resend.com`, port 465, user `resend`, password = the same key, sender `crews@hi8ctane.com`. Authentication → URL Configuration: Site URL `https://hi8ctane.com`, redirect `https://hi8ctane.com/**`. Then `emailLink: true` in `config.js`.
+5. The sign-in codes go out through Supabase Auth, not through this queue: do "Signing in" below too.
 
 ## Crews (2.7.2)
 
@@ -158,14 +158,23 @@ Without a URL and key in `config.js`, `live.js` does nothing and the site is the
 2. Project Settings → API Keys: copy the project URL and the **publishable** key into `config.js`. Never the secret key.
 3. Push to main. Sign up once on hi8ctane.com and look in Table Editor → `signups`.
 
-### Make "EMAIL ME A LINK" and "CONTINUE WITH GOOGLE" real
+### Signing in (2.48): a 6-digit code by email
 
-Until these are on, sign-ups are saved but no email is sent, and the Google button points people to the email field.
+A new email gets in straight away. An email we already know (a new phone, a cleared browser) gets a 6-digit code, typed on the same screen; then what the rider was doing finishes by itself. Supabase Auth makes, sends and checks the code. **Until steps 1 and 2 are done, only members of your own Supabase team get the email, so it looks fine to you and no rider can get back in.**
 
-- **Email link**: Authentication → Emails → SMTP settings: connect an email provider (Resend works well; verify hi8ctane.com there first). Authentication → URL Configuration: Site URL `https://hi8ctane.com`, redirect URL `https://hi8ctane.com/**`. Then `emailLink: true` in `config.js`.
+1. **Email that reaches riders**: Supabase → Authentication → Emails → SMTP settings: host `smtp.resend.com`, port `465`, user `resend`, password = a Resend API key, sender `crews@hi8ctane.com`, name `Hi8ctane` (verify hi8ctane.com in Resend first).
+2. **The code in the email**: Authentication → Emails → Templates: paste `supabase/templates/signin-code.html` in **Magic link or OTP** and in **Confirm sign up**, subject `{{ .Token }} is your Hi8ctane code`. Do this just before 2.48 goes live: older versions of the site expect a link.
+3. **Room for a launch night**: with your own SMTP Supabase starts at 30 emails an hour. Raise it in Authentication → Rate Limits before an event.
+4. **Check with an email that is not in your Supabase team** (a friend's): sign up on one phone, tap SIGN IN on another.
+5. When an email can't go out, the screen says so and it lands in `client_errors` ("sign-in email failed: ..."): `select at, message from public.client_errors where message like 'sign-in email%' order by at desc;`
+
+Signing in on a new phone signs out phones that only ever typed that email (0025); those now say why, with SIGN IN on the same screen.
+
+### Make "CONTINUE WITH GOOGLE" real
+
 - **Google**: create an OAuth client in Google Cloud, add it under Authentication → Sign In / Providers → Google, same URL settings. Then `google: true`.
 
-The link and Google sign-in land on onboarding, where `live.js` swaps the sign-in for this browser's key (`hi8_claim`) and marks the email as verified.
+Google sign-in lands on onboarding, where `live.js` swaps the sign-in for this browser's key (`hi8_claim`) and marks the email as verified.
 
 ### How it stays safe with a public key
 
@@ -209,6 +218,15 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - The write-up's first lines sit on a staff pick index card, signed "— the Hi8 team".
 - The channels are die-cut stickers in each sport's colour, with the app's line mark and the count on a yellow dot.
 - What's lined up shows as SOON ON TAPE: day and sport, titles sealed.
+## 2.48 · Signing in with a code
+
+- SIGN IN asks for your email and sends a 6-digit code. Before, there was no way to sign in with an email there.
+- Joining, starting a crew, alerts, "I'm up for a ride", a crew link and the Founding Night RSVP: a known email asks for the code on the same screen, then finishes by itself. The code screen survives the page reloading while you're in the Mail app.
+- Already in the crew? Signing in again never changes the seat or the car you had.
+- Fixed: an RSVP for the Founding Night with a known email said you're going and saved nothing.
+- Fixed: a sign-in email that couldn't go out was silent. It now says so and tells us.
+- No database change. Set-up: "Signing in" above. Tests: `test/live/signin_e2e.py`.
+
 ## 2.46 · Globe 7, the three-tap start, story invites and event mode
 
 - **Globe 7 (spot gusts)**: the front-page globe now carries the world's real wind this hour. The alert worker fetches a 12-degree grid from Open-Meteo (one call an hour, in the first run of each hour) and publishes `fx/world.json`. Pages only read that file and never ask Open-Meteo for it themselves. Near a spot the spot's own forecast wins; with no file there's no world wind (nothing made up). Pins whose spots blow 15 kt or more wear a slow pink ring. The globe already turns spot to spot.
