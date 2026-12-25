@@ -5,3 +5,4 @@ html.in-app .tb { height: calc(var(--top) + var(--sat)); padding-top: var(--sat)
 html.in-app .ctx { top: calc(var(--top) + var(--sat)); }
 html.in-app .sh-top { height: calc(var(--top) + var(--sat)); padding-top: var(--sat); }
 html.in-app .bcard-over { padding-top: calc(16px + var(--sat)); }
+html.in-app .iss { display: none; }   /* the magazine strip would sit under the camera */

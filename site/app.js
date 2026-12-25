@@ -242,7 +242,7 @@
   function bico(k, bg) { return '<span class="bico" style="background:' + bg + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BI[k] + '</svg></span>'; }
   function frame() {
     app.innerHTML =
-      (LINEUP ? issueStrip() : '') + '<header class="tb"><a class="logo" href="./" aria-label="Hi8ctane home">' + logo() + '</a>' + (LINEUP ? (WIND ? pageNav() + '<a class="tbtv" href="?p=tv" data-act="pg" data-p="tv" aria-label="Hi8 TV">' : issueNav() + '<a class="tbtv" href="tv/" aria-label="Hi8 TV">') + '<i aria-hidden="true">▶ </i>TV</a>' : '') +
+      (LINEUP ? issueStrip() : '') + '<header class="tb"><a class="logo" href="./" aria-label="Hi8ctane home">' + logo() + '</a>' + (LINEUP ? (WIND ? pageNav() + '<a class="tbtv" href="?p=tv" data-act="pg" data-p="tv" aria-label="Hi8 TV">' : issueNav() + '<a class="tbtv" href="tv/" aria-label="Hi8 TV">') + '<i aria-hidden="true">▶︎ </i>TV</a>' : '') +
       '<button class="tbcity" data-act="city" aria-label="Change city"><span id="cityName"></span><small id="cityTag"></small> ▾</button>' +
       '<button class="tbme" id="plate" data-act="me" aria-label="Me: your plate and crews"></button></header>' +
       '<section class="mapwrap" aria-label="Live map"><div id="map"></div>' +
@@ -250,7 +250,7 @@
       '<div class="mapbtns"><button class="mbtn" data-act="zoom" data-d="0.6" aria-label="Zoom in">+</button><button class="mbtn" data-act="zoom" data-d="-0.6" aria-label="Zoom out">−</button>' +
       '<button class="mbtn txt" id="layerBtn" data-act="layer" aria-pressed="false">RAIN</button></div>' +
       (MAP_LOOK === 'wind' ? '<div class="legend" aria-hidden="true">0 <i id="legendBar"></i> 40 KT</div>' : '<div class="legend lg2" aria-hidden="true"><b>➤</b> where the wind blows <i></i> riders going</div>') +
-      '<div class="timebar"><button class="play" id="play" data-act="play" aria-label="Play the next hours">▶</button>' +
+      '<div class="timebar"><button class="play" id="play" data-act="play" aria-label="Play the next hours">▶︎</button>' +
       '<div class="tl"><div class="hours" id="hours" role="group" aria-label="Hour on the map"></div></div>' +
       '<div class="when" id="when"></div></div><div class="mapcard" id="mapcard" hidden></div></section>' +
       '<main class="panel" id="panel">' +
@@ -917,7 +917,7 @@
     el.innerHTML = '<div class="w19 tv19g"><div><div class="k19 lt"><i></i>HI8 TV · VIDEO OF THE ' + v.every + '</div><h2 class="h19 lt">WATCH ONE.<br><span>THEN GO RIDE.</span></h2>' +
       (ex ? '<p class="p19 lt">' + esc(ex) + '</p>' : '') +
       '<div class="tv19b"><a class="b19 pk" href="' + href + '">WATCH IT</a><a class="b19" href="tv/">ALL VIDEOS · ' + v.n + '</a></div></div>' +
-      '<a class="tv19s" href="' + href + '"><span class="tv19p">' + (v.yt ? '<img src="https://i.ytimg.com/vi/' + esc(v.yt) + '/hqdefault.jpg" alt="" loading="lazy">' : '') + '<i aria-hidden="true">▶</i></span>' +
+      '<a class="tv19s" href="' + href + '"><span class="tv19p">' + (v.yt ? '<img src="https://i.ytimg.com/vi/' + esc(v.yt) + '/hqdefault.jpg" alt="" loading="lazy">' : '') + '<i aria-hidden="true">▶︎</i></span>' +
       '<b>' + esc(String(v.title || '').toUpperCase()) + '</b>' + (cr ? '<small>' + esc(cr) + '</small>' : '') + '</a></div>';
   }
   // 2.41 INDOORS: the plans that don't need the weather (bouldering, indoor snow, a wind tunnel), for the days it says no
@@ -6015,7 +6015,7 @@
     for (var h = day === S.today ? Math.max(6, S.nowH) : 6; h <= 21; h++) { var i = T.indexOf(day + 'T' + pad(h) + ':00'); if (i >= 0) H.push(i); }
     if (!H.length) return; var k = 0; $('#play').textContent = '❚❚';
     playT = setInterval(function () { S.hi = H[k++]; drawTime(); drawMapSpots(); if (k >= H.length) stopPlay(); }, 600); }
-  function stopPlay() { if (playT) { clearInterval(playT); playT = null; var b = $('#play'); if (b) b.textContent = '▶'; } }
+  function stopPlay() { if (playT) { clearInterval(playT); playT = null; var b = $('#play'); if (b) b.textContent = '▶︎'; } }
 
   // ---------------------------------------------------------------- data
   function loadForecast(force) {

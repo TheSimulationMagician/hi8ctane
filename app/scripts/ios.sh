@@ -32,4 +32,6 @@ X
 sed -i '' 's#INFOPLIST_FILE = App/Info.plist;#INFOPLIST_FILE = App/Info.plist; CODE_SIGN_ENTITLEMENTS = App/App.entitlements; TARGETED_DEVICE_FAMILY = 1;#g' ios/App/App.xcodeproj/project.pbxproj
 # app icon: the 1024 px icon, iOS makes the rest
 if [ -f native/ios/icon-1024.png ]; then cp native/ios/icon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png; fi
+# the start screen: our own 8 on black, not the default logo
+for f in ios/App/App/Assets.xcassets/Splash.imageset/*.png; do cp native/ios/splash.png "$f"; done
 echo "native settings applied"
