@@ -2834,3 +2834,9 @@ div.in19c:active { transform: none; box-shadow: 6px 6px 0 #111; }
 .lsask .inp { margin-top: 0; }
 .lsask .hint { margin: 12px 0 0; }
 .lsc + .f .big { width: 100%; }
+
+/* 2.51: delete my account, block and report */
+.who .rpt { display: block; margin-top: 2px; padding: 6px 0; border: 0; background: none; font: 400 10.5px/1.2 var(--mono); color: var(--mute); text-decoration: underline; cursor: pointer; }
+.opt.dng { margin-top: 12px; border-color: #B3123F; color: #B3123F; background: #fff; }
+.big.dng { border-color: #B3123F; color: #B3123F; }
+.sh-foot .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

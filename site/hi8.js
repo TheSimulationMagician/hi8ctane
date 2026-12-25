@@ -122,6 +122,11 @@
     return flushing;
   };
   // a call made with this browser's key; queued if Supabase can't be reached
+  // 2.51: a link other people can open. In the app the page lives on the phone itself (localhost), so links say hi8ctane.com
+  HI8.siteUrl = function () {
+    var C = window.Capacitor, app = (C && C.isNativePlatform && C.isNativePlatform()) || /^(capacitor|file):/.test(location.protocol);
+    return app ? 'https://hi8ctane.com/' : location.origin + location.pathname.replace(/[^/]*$/, '');
+  };
   HI8.withKey = function (fn, args, opts) {
     var k = HI8.me().key, queue = !(opts && opts.noQueue);
     if (!k) { if (queue) HI8.later(fn, Object.assign({ p_key: null }, args)); return Promise.reject(Object.assign(new Error('no_key'), { status: 401 })); }
@@ -425,7 +430,7 @@
   // resolves with how many seconds until another one can be asked for
   HI8.sendCode = function (email) {
     store.set('after', { city: (store.get('pick', null) || {}).city || null, next: location.pathname + location.search, at: Date.now() }); // if the email still holds a link
-    return auth('otp?redirect_to=' + encodeURIComponent(location.origin + '/'), { email: String(email).trim().toLowerCase(), create_user: true }).then(function () { return { wait: 60 }; }, function (e) {
+    return auth('otp?redirect_to=' + encodeURIComponent(HI8.siteUrl()), { email: String(email).trim().toLowerCase(), create_user: true }).then(function () { return { wait: 60 }; }, function (e) {
       var m = e.status === 429 && /after (\d+) second/i.exec(e.detail);
       if (m) return { wait: Number(m[1]) || 60, again: true }; // one went out less than a minute ago: that code still works
       if (e.status) HI8.report('sign-in email failed: ' + e.code); // so we hear about it (no email address in it)

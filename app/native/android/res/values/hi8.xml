@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hi8_pink">#FF2D78</color>
+    <color name="hi8_ink">#111111</color>
+    <string name="hi8_channel">crews</string>
+</resources>

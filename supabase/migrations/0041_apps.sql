@@ -145,7 +145,7 @@ alter table public.push_native drop constraint if exists push_native_token_check
 alter table public.push_native drop constraint if exists push_native_platform_check;
 alter table public.push_native add constraint push_native_platform_check check (platform in ('ios', 'android'));
 alter table public.push_native add constraint push_native_token_check
-  check (case platform when 'ios' then token ~ '^[0-9a-f]{32,200}$' else token ~ '^[A-Za-z0-9_:.%-]{32,4096}$' end);
+  check (case platform when 'ios' then token ~ '^[0-9a-f]{32,200}$' else token ~ '^[A-Za-z0-9_:.%-]+$' and char_length(token) between 32 and 4096 end);
 
 create or replace function public.hi8_push_native(p_key uuid, p_token text, p_platform text default 'ios', p_env text default 'production') returns json
 language plpgsql security definer set search_path = public as $$
@@ -153,7 +153,7 @@ declare em text := public.hi8_email(p_key); pf text := case when p_platform = 'a
         t text := case when p_platform = 'android' then trim(coalesce(p_token, '')) else lower(trim(coalesce(p_token, ''))) end;   -- Google's tokens tell capitals apart
 begin
   perform public.hi8_limit('pushsub', p_key::text, 20, interval '1 hour');
-  if (pf = 'ios' and t !~ '^[0-9a-f]{32,200}$') or (pf = 'android' and t !~ '^[A-Za-z0-9_:.%-]{32,4096}$') then raise exception 'bad_token' using errcode = '22023'; end if;
+  if (pf = 'ios' and t !~ '^[0-9a-f]{32,200}$') or (pf = 'android' and (t !~ '^[A-Za-z0-9_:.%-]+$' or char_length(t) not between 32 and 4096)) then raise exception 'bad_token' using errcode = '22023'; end if;
   insert into public.push_native (token, email, platform, env) values (t, em, pf, case when p_env = 'sandbox' then 'sandbox' else 'production' end)
   on conflict (token) do update set email = excluded.email, env = excluded.env, platform = excluded.platform, fails = 0;
   delete from public.push_native where email = em and platform = pf and token not in (select token from public.push_native where email = em and platform = pf order by created_at desc limit 3);

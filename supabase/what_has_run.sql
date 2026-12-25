@@ -1,8 +1,10 @@
--- Which database updates (migrations 0013 to 0040) has this Supabase project had?
+-- Which database updates (migrations 0013 to 0041) has this Supabase project had?
 -- Paste into Supabase > SQL Editor and press Run. It only reads; it changes nothing.
 -- Every "no" is a file to run, in number order, from supabase/migrations/.
 select m.file, case when m.done then 'yes' else 'NO: run it' end as has_run
 from (values
+  ('0041_apps.sql',            to_regclass('public.rider_blocks') is not null),
+  ('0031_iphone_push.sql',    to_regclass('public.push_native') is not null),
   ('0040_first_lesson.sql',   exists (select 1 from public.plans where slug = 'first-lesson-amsterdam')),
   ('0013_nl_days_out.sql',   exists (select 1 from public.plans where slug = 'schoorl-mtb-day')),
   ('0014_looking.sql',       to_regclass('public.looks') is not null),

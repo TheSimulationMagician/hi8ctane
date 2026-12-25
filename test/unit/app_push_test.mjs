@@ -5,9 +5,11 @@
 import crypto from 'node:crypto';
 import http2 from 'node:http2';
 import { execFileSync, spawn } from 'node:child_process';
+import { fcmConfig, fcmMessage, sendFcm } from '../../supabase/functions/_shared/fcm.js';
+import http from 'node:http';
 import { apnsJwt, apnsPayload, categoryFor, sendApns } from '../../supabase/functions/_shared/apns.js';
 
-const BASE = process.env.HI8_BASE || 'http://localhost:8803';
+const BASE = process.env.HI8_BASE || 'http://localhost:8801';
 let ok = 0;
 const check = (c, what) => { if (!c) { console.error('FAIL: ' + what); process.exit(1); } ok++; console.log('  ok ·', what); };
 const sql = (q) => execFileSync('psql', ['-h', '127.0.0.1', '-p', '5440', '-U', 'postgres', '-d', 'hi8', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
@@ -108,5 +110,31 @@ check((await rpc('hi8_push_answer', { p_key: '00000000-0000-0000-0000-0000000000
 await must('hi8_push_native_off', { p_key: K.ana });
 check(sql('select count(*) from push_native') === '0', 'notifications off in the app: her token is dropped');
 
-console.log(`ALL ${ok} IPHONE PUSH CHECKS PASSED`);
+console.log('Android phones (0041, fcm.js)');
+const rsa = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const SA = JSON.stringify({ project_id: 'hi8-test', client_email: 'push@hi8-test.iam.gserviceaccount.com', private_key: rsa.privateKey.export({ type: 'pkcs8', format: 'pem' }), token_uri: 'https://oauth2.googleapis.com/token' });
+check(fcmConfig({}) === null && fcmConfig({ FCM_SERVICE_ACCOUNT: 'not json' }) === null && fcmConfig({ FCM_SERVICE_ACCOUNT: SA }).project === 'hi8-test', 'no key, or a broken one: the Android part waits');
+const mm = fcmMessage('T', { title: 'A crew for Sunday', body: 'b', url: 'https://hi8ctane.com/?c=ABC', tag: 'ask:ABC' }).message;
+check(mm.android.notification.channel_id === 'crews' && mm.data.url.endsWith('?c=ABC') && mm.data.ref === 'ask:ABC' && mm.android.ttl === '21600s', 'the message: our channel, the crew link, gone after 6 hours');
+const gg = [], google = http.createServer((q, res) => { let b = ''; q.on('data', (c) => (b += c)); q.on('end', () => {
+  if (q.url === '/token') { const [h1, p1, s1] = new URLSearchParams(b).get('assertion').split('.'), c1 = JSON.parse(Buffer.from(p1, 'base64url'));
+    gg.push({ token: true, ok: crypto.verify('RSA-SHA256', Buffer.from(h1 + '.' + p1), rsa.publicKey, Buffer.from(s1, 'base64url')) && c1.scope.endsWith('firebase.messaging') && c1.iss.startsWith('push@') });
+    res.end(JSON.stringify({ access_token: 'ya29.test', expires_in: 3600 })); return; }
+  const m = JSON.parse(b).message; gg.push({ url: q.url, auth: q.headers.authorization, m });
+  if (m.token.endsWith('GONE')) { res.statusCode = 404; res.end('{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}'); } else res.end('{"name":"projects/hi8-test/messages/1"}'); }); });
+await new Promise((r) => google.listen(8445, r));
+const AT = 'cX9_ab:APA91b' + 'Zz9-_'.repeat(28), AG = 'dY8:APA91b' + 'Q'.repeat(130) + 'GONE';
+check((await rpc('hi8_push_native', { p_key: K.bo, p_token: 'short', p_platform: 'android' }))[0] !== 200, 'a token that is not one: refused');
+await must('hi8_push_native', { p_key: K.bo, p_token: AT, p_platform: 'android' }); await must('hi8_push_native', { p_key: K.bo, p_token: AG, p_platform: 'android' }); await must('hi8_push_native', { p_key: K.bo, p_token: TOK });
+check(sql("select string_agg(platform, ',' order by platform) from push_native where email = 'bo@example.com'") === 'android,android,ios' && sql("select count(*) from push_native where token = '" + AT + "'") === '1', "Bo's Android phones and his iPhone are saved, capitals kept");
+sql(`select public.hi8_push('bo@example.com', 'A crew for Sunday', '13–17 · 22 kt', 'https://hi8ctane.com/?c=IPH001', 'ask:t2', 'ask:IPH001')`);
+await run({ FCM_TEST_HOST: 'http://localhost:8445' });
+check(gg.length === 0 && sql('select count(*) from push_queue where sent_at is null') === '1', 'no key in the secrets yet: it waits');
+await run({ FCM_TEST_HOST: 'http://localhost:8445', FCM_SERVICE_ACCOUNT: SA });
+check(gg[0].token && gg[0].ok, 'Google gets our signed request, for notifications only (checked with the public half)');
+check(gg.slice(1).length === 2 && gg.slice(1).every((g) => g.url === '/v1/projects/hi8-test/messages:send' && g.auth === 'Bearer ya29.test') && gg.slice(1).some((g) => g.m.token === AT), 'both Android phones are sent to, with one Google token');
+check(sql('select count(*) from push_queue where sent_at is null') === '0' && sql("select count(*) from push_native where token = '" + AG + "'") === '0' && sql("select count(*) from push_native where email = 'bo@example.com'") === '2', 'delivered; the phone that removed the app is forgotten');
+google.close();
+
+console.log(`ALL ${ok} APP PUSH CHECKS PASSED`);
 process.exit(0);

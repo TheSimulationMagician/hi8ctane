@@ -1,0 +1,60 @@
+# The Android app: build it, sign it and hand over the file for Google Play (an .aab), or upload it there yourself.
+# Runs only when started by hand (Actions > "Android app" > Run workflow). Nothing here runs on the website's deploys.
+#
+# Secrets to add once (Settings > Secrets and variables > Actions), pasted by the founder, never through chat:
+#   GOOGLE_SERVICES_JSON     Firebase > Project settings > Your apps > Android (com.hi8ctane.app) > google-services.json, the whole text
+#   ANDROID_KEYSTORE_B64     the upload key, as base64 (app/README.md says how to make it)
+#   ANDROID_KEYSTORE_PASS    its password
+name: Android app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version shown on Google Play (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    env:
+      VERSION: ${{ inputs.version }}
+      BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: The keys
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          [ -n "$KS" ] || { echo "Add ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASS first (see the top of this file)."; exit 1; }
+          printf '%s' "$KS" | base64 -d > $RUNNER_TEMP/upload.jks
+          if [ -n "$GS" ]; then printf '%s' "$GS" > native/android/google-services.json; else echo "No GOOGLE_SERVICES_JSON yet: this build has no notifications."; fi
+      - name: Build
+        env:
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          npm install --no-audit --no-fund
+          sh scripts/web.sh android
+          npx cap add android
+          sh scripts/android.sh
+          cd android && ./gradlew --no-daemon bundleRelease \
+            -Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks -Pandroid.injected.signing.store.password="$KP" \
+            -Pandroid.injected.signing.key.alias=upload -Pandroid.injected.signing.key.password="$KP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hi8ctane-${{ inputs.version }}-aab
+          path: app/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

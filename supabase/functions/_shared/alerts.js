@@ -19,6 +19,7 @@
 //         testHour, dry, log, fetch }
 import { send, vapidKeys } from './webpush.js';
 import { sendApns } from './apns.js';
+import { sendFcm } from './fcm.js';
 
 export async function runAlerts(opts) {
   const { rpc, FX } = opts;
@@ -209,12 +210,12 @@ export async function runAlerts(opts) {
   }
   const Q = await rpc('hi8_push_pending', { p_limit: 300 });
   const done = [], ok = [], gone = [], failed = [], nOk = [], nGone = [], nFailed = [];
-  const APNS = opts.apns || null;
+  const APNS = opts.apns || null, FCM = opts.fcm || null;
   for (const q of Q || []) {
-    const nat = APNS ? (q.native || []) : [];
+    const nat = (q.native || []).filter((t) => (t.platform === 'android' ? FCM : APNS));   // a phone whose store key isn't set yet waits
     let any = false, allGone = q.subs.length + nat.length > 0;
     for (const t of nat) {
-      const st = DRY ? 'ok' : await sendApns(t, q, APNS, { post: opts.apnsPost, fetch: opts.fetch, debug: opts.debug });
+      const st = DRY ? 'ok' : t.platform === 'android' ? await sendFcm(t, q, FCM, { fetch: opts.fcmFetch || opts.fetch, debug: opts.debug }) : await sendApns(t, q, APNS, { post: opts.apnsPost, fetch: opts.fetch, debug: opts.debug });
       if (st === 'ok') { any = true; allGone = false; nOk.push(t.token); }
       else if (st === 'gone') nGone.push(t.token);
       else { allGone = false; nFailed.push(t.token); }

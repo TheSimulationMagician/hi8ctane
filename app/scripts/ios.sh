@@ -1,5 +1,5 @@
 #!/bin/sh
-# After "npx cap add ios": our iOS settings on the generated project. Run from ios-app/ on a Mac.
+# After "npx cap add ios": our iOS settings on the generated project. Run from app/ on a Mac.
 # VERSION (e.g. 1.0.0) and BUILD (a number that goes up with every upload) come from the workflow.
 set -e
 PL=ios/App/App/Info.plist

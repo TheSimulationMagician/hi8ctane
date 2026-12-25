@@ -1,31 +1,47 @@
-# The Hi8ctane iPhone app
+# The Hi8ctane apps: iPhone and Android
 
-The site (`../site`), bundled, in a native shell (Capacitor 7). The same code as hi8ctane.com, so a fix ships to both;
-the native parts are what makes it an app: notifications with buttons, the location check for spot reports, links that
-open the app, and (v1.1) the widget. The screens, one by one: the design canvas, board "Round 4 · the iPhone app".
+The site (`../site`), bundled, in a native shell (Capacitor 8). One code for hi8ctane.com and both apps, so a fix ships to
+all three; the native parts are what makes it an app: notifications, sharing, the location check for spot reports, links
+that open the app and, later, the widget.
 
-## Build
-A Mac in the cloud builds it: GitHub > Actions > "iPhone app" > Run workflow (version, e.g. 1.0.0). It sends the build to
-TestFlight. Needs four secrets, pasted by the founder (never through chat): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
-`ASC_KEY_P8`. See the top of `.github/workflows/ios.yml`.
+## Test builds: no keys, no store account
+GitHub > Actions > "Phone apps, test build". Runs by itself when `app/` changes on a pull request. It gives
+- `android-test-app`: a file (.apk) you can put on an Android phone,
+- `android-pictures` and `iphone-pictures`: both apps on a simulator, screen by screen.
+Test builds read the live crews but are not counted as visitors.
 
-On a Mac with Xcode: `npm install`, `npm run web`, `npx cap add ios`, `sh scripts/native.sh`, `npx cap open ios`.
+## iPhone: TestFlight and the App Store
+GitHub > Actions > "iPhone app" > Run workflow. Four secrets first, pasted by the founder (never through chat):
+`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. See the top of `.github/workflows/ios.yml`.
+
+## Android: Google Play
+GitHub > Actions > "Android app" > Run workflow. It makes the signed file (.aab) for Play Console. Secrets first:
+`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASS` and, for notifications, `GOOGLE_SERVICES_JSON`. The upload key, once, on your computer:
+
+    keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+    base64 -i upload.jks | tr -d '\n'      # paste this in ANDROID_KEYSTORE_B64
+
+Keep `upload.jks` and its password somewhere safe. Let Google hold the app's own key (Play App Signing): then a lost
+upload key can be replaced.
+
+## Notifications (0031 and 0041)
+Until the store's key is in Supabase > Edge Functions > Secrets, that phone's messages wait; nothing else changes.
+- iPhone: `APNS_KEY_P8`, `APNS_KEY_ID`, `APPLE_TEAM_ID`, `APNS_TOPIC` = `com.hi8ctane.app`. With buttons on the message.
+- Android: `FCM_SERVICE_ACCOUNT` (Firebase > Project settings > Service accounts, the whole JSON). A tap opens the crew; no buttons yet.
+- Test, with a local Apple and Google: `node test/unit/app_push_test.mjs` (38 checks).
+
+## What the stores ask for, and where it is
+- Delete your account in the app: Me > DELETE MY ACCOUNT, and hi8ctane.com/delete (0041).
+- Block and report riders: WHO'S GOING > BLOCK OR REPORT (0041); REPORT on spot messages (0033). Look at a report within 24 hours.
+- Apple: built with Xcode 26. Google: made for Android 16 (API 36).
+- Test: `python3 test/live/account_e2e.py` (23 checks).
 
 ## Files
-- `native/native.js`: the bridge (links, notifications, their buttons, location), loaded only in the app.
-- `native/ios/AppDelegate.swift`: the notification buttons (crew: I'M IN · A SEAT / MEETING THERE / NOT NOW; recheck: STILL IN / I'M OUT; spot: ON / MEH / OFF).
-- `scripts/web.sh`: the site, shrunk, into `www/`. `scripts/native.sh`: our iOS settings on the generated project.
+- `native/native.js`, `native/native.css`: the bridge and the space under the status bar, only in the app.
+- `native/ios/AppDelegate.swift`: the buttons on iPhone notifications. `native/android/res`: icon, splash, notification icon.
+- `scripts/web.sh ios|android`: the site, shrunk, into `www/`. `scripts/ios.sh`, `scripts/android.sh`: our settings on the generated projects.
 
-## Notifications (server side, migration 0031)
-- The app saves its phone's token with `hi8_push_native`; everything that goes out as web push also goes to the app.
-- The alert worker sends to Apple (`supabase/functions/_shared/apns.js`) once these Edge Function secrets are set
-  (Supabase > Edge Functions > Secrets, pasted by the founder): `APNS_KEY_P8` (the .p8 file's text), `APNS_KEY_ID`,
-  `APPLE_TEAM_ID`, `APNS_TOPIC` = `com.hi8ctane.app`. Until then the iPhone part waits; nothing else changes.
-- The buttons answer with `hi8_push_answer`: I'M IN · A SEAT / MEETING THERE / NOT NOW (a crew that fits), STILL IN /
-  I'M OUT (forecast dropped), ON / MEH / OFF (how was it). If it can't be done from the lock screen, the app opens the crew.
-- Tested end to end with a local HTTP/2 "Apple": `node test/unit/iphone_push_test.mjs` (30 checks).
-
-## Still to do before TestFlight
-- The links that open the app: `/.well-known/apple-app-site-association` on hi8ctane.com, with the Team ID.
-- The 1024 px app icon (`native/ios/icon-1024.png`).
-- The visual pass the founder asked for (27 Nov).
+## Still to do
+- Links that open the app: `/.well-known/apple-app-site-association` (Team ID) and `/.well-known/assetlinks.json` (Google's key fingerprint) on hi8ctane.com.
+- Store pages: screenshots, texts, the privacy questions, a review account for Apple.
+- Android notification buttons, and the widgets.

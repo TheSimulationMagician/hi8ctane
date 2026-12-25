@@ -248,6 +248,13 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - Fixed: a sign-in email that couldn't go out was silent. It now says so and tells us.
 - No database change. Set-up: "Signing in" above. Tests: `test/live/signin_e2e.py`.
 
+## 2.51 · Ready for the app stores
+
+- **Run `0031_iphone_push.sql`, then `0041_apps.sql`, once** (SQL Editor). Until then DELETE MY ACCOUNT offers an email and blocking says the site is being updated.
+- ME ends with DELETE MY ACCOUNT, right away and for good; hi8ctane.com/delete explains it.
+- Each rider under WHO'S GOING has BLOCK OR REPORT. Blocked riders don't see each other's messages and can't join each other's crews; a report also emails the team (`rider_reports`).
+- Invites made in the app point to hi8ctane.com (`HI8.siteUrl()`). The apps are in `app/`.
+
 ## 2.46 · Globe 7, the three-tap start, story invites and event mode
 
 - **Globe 7 (spot gusts)**: the front-page globe now carries the world's real wind this hour. The alert worker fetches a 12-degree grid from Open-Meteo (one call an hour, in the first run of each hour) and publishes `fx/world.json`. Pages only read that file and never ask Open-Meteo for it themselves. Near a spot the spot's own forecast wins; with no file there's no world wind (nothing made up). Pins whose spots blow 15 kt or more wear a slow pink ring. The globe already turns spot to spot.

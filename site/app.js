@@ -2559,7 +2559,7 @@
     return a;
   }
   function track(name, code, extra) {
-    if (!HI8.live || (S.settings && S.settings.metrics === false)) return;
+    if (!HI8.live || (S.settings && S.settings.metrics === false) || (window.HI8_BUILD && HI8_BUILD.test)) return;   // a test build of the app isn't a rider
     try { HI8.rpc('hi8_track', { p_name: name, p_anon: anonId(), p_crew: code || null, p_src: src().source || null, p_extra: extra || null }).catch(noop); } catch (e) { /* never in the way */ }
   }
   document.addEventListener('focusin', function (e) {
@@ -3140,6 +3140,7 @@
     }
     else if (h === 'me') { S.view = 'me'; if (signedIn()) { HI8.loadMine(true).then(renderSheet, noop); loadWallet(); loadAvatar(); loadSocial(); loadAlerts(); S.profP = null; loadProf(); loadMyAsks(); } }
     else if (h === 'city') { S.view = 'city'; }
+    else if (h === 'delete') { S.view = 'delete'; S.delErr = null; }
     else if (/^spot\//.test(h)) { var sq2 = h.split('/'); S.view = 'spot'; S.spotSlug = sq2[1]; S.spotDay = S.spotDay || 0;
       if (/^\d{4}-\d\d-\d\d$/.test(sq2[2] || '')) { refreshToday(); S.spotDay = Math.max(0, Math.min(6, Math.round((dDate(sq2[2]) - dDate(S.today)) / 864e5))); history.replaceState(null, '', '#spot/' + sq2[1]); } }
     else if (/^alerts/.test(h)) { var ap = h.split('/'), asp = LIVE_SPORTS.indexOf(ap[1]) >= 0 ? ap[1] : null; S.view = 'alerts';
@@ -3161,7 +3162,7 @@
   }
   function renderSheet() {
     if (!S.view) return;
-    var fn = { join: sheetJoin, start: sheetStart, crew: sheetCrew, spot: sheetSpot, me: sheetMe, city: sheetCity, soon: sheetSoon, plan: sheetPlan, from: sheetFrom, kg: sheetKg, level: sheetLevel, pass: sheetPass, squad: sheetSquad, swap: sheetSwap, alerts: sheetAlerts, push: sheetPush, card: sheetCard, looking: sheetLooking, report: sheetReport, lesson: sheetLesson }[S.view];
+    var fn = { join: sheetJoin, start: sheetStart, crew: sheetCrew, spot: sheetSpot, me: sheetMe, city: sheetCity, soon: sheetSoon, plan: sheetPlan, from: sheetFrom, kg: sheetKg, level: sheetLevel, pass: sheetPass, squad: sheetSquad, swap: sheetSwap, alerts: sheetAlerts, push: sheetPush, card: sheetCard, looking: sheetLooking, report: sheetReport, lesson: sheetLesson, 'delete': sheetDelete, block: sheetBlock }[S.view];
     if (!fn) return;
     var keep = sheet.querySelector('.sh-body'), top = keep ? keep.scrollTop : 0, focus = document.activeElement && document.activeElement.id;
     var vals = {}; sheet.querySelectorAll('input[id],textarea[id]').forEach(function (i) { vals[i.id] = i.value; });
@@ -3653,7 +3654,7 @@
       '<p class="postnote">Your transport, seat and money are never copied from last time: you pick, every time.</p></div>');
     return shell('START A CREW', body, '<button class="big start" data-act="sfpost"' + (f.busy ? ' disabled' : '') + '>' + (f.busy ? '<span class="spin"></span>' : 'POST THE CREW') + '</button>');
   }
-  function crewUrl(code) { return location.origin + location.pathname.replace(/[^/]*$/, '') + '?c=' + code; }
+  function crewUrl(code) { return HI8.siteUrl() + '?c=' + code; }
   function shareText(c) {
     var f = crewFx(c), hub = c.meet_hub ? (HI8.hubsOf(c.city).filter(function (h) { return h.slug === c.meet_hub; })[0] || {}).name : null;
     var L = [SPORT[c.sport].em + ' ' + SPORT[c.sport].name.toUpperCase() + ' CREW · ' + dayLong(c.day) + ' ' + hm(c.start) + (c.end ? '–' + hm(c.end) : ''), '📍 ' + c.spot_name];
@@ -3826,6 +3827,7 @@
       return '<div class="p"><span class="av' + (m.here ? ' here' : '') + (m.avatar ? ' img' : '') + '">' + (m.avatar ? '<img src="' + esc(HI8.avatarUrl(m.avatar)) + '" alt="" width="44" height="44" loading="lazy">' : esc(String(m.name).slice(0, 2).toUpperCase())) + '</span><span><b>' + esc(m.name) + '</b>' + (m.host ? ' · captain' : '') + (m.me ? ' · you' : '') + '<br><span style="color:var(--mute)">' + esc(LEVEL[m.level] || '') + (m.here ? ' · at the spot' : '') + '</span>' +
         (pf || tel || (pp && pp.insta) ? '<span class="pf">' + esc(pf) + (pp && pp.insta ? (pf ? ' · ' : '') + '<a target="_blank" rel="noopener" href="https://instagram.com/' + esc(pp.insta) + '">@' + esc(pp.insta) + '</a>' : '') + (tel ? (pf || (pp && pp.insta) ? ' · ' : '') + tel : '') + '</span>' : '') +
         (cap(c) && !m.me && started && pp ? '<button class="ns" data-act="noshow" data-member="' + esc(m.member_id) + '" data-on="' + !pp.no_show + '" aria-pressed="' + !!pp.no_show + '">' + (pp.no_show ? 'MARKED NO-SHOW · UNDO' : 'DIDN\'T SHOW?') + '</button>' : '') +
+        (m.me ? '' : '<button class="rpt" data-act="block" data-member="' + esc(m.member_id) + '" data-name="' + esc(m.name) + '" aria-label="Block or report ' + esc(m.name) + '">BLOCK OR REPORT</button>') +
         '</span><small>' + how + ((c.unsure_ids || []).indexOf(m.member_id) >= 0 ? ' · <b class="uns">UNSURE</b>' : '') + '</small></div>';
     }).join('') + '</div>';
     var carHtml = cars.map(function (d) {
@@ -4489,7 +4491,7 @@
     var months = lessonMonths();
     var ask = sent && !f.again
       ? '<div class="ok-box lsok"><b>YOU\'RE ON THE LIST</b><br>We look for a school with a place in ' + esc(lessonWhen(sent.when || [])) + ' and write to you.' + (sent.n > 1 ? ' ' + (sent.n - 1) + (sent.n === 2 ? ' other rider wants' : ' other riders want') + ' to learn here too.' : ' Learning with a friend is cheaper and more fun: ask one.') +
-        '<div class="row" style="margin-top:10px"><a class="opt" href="https://wa.me/?text=' + encodeURIComponent('I want to learn to kitesurf. Do it with me? Hi8ctane finds us a school on a good day: ' + location.origin + location.pathname + '#lesson') + '" target="_blank" rel="noopener">ASK A FRIEND</a><button class="opt" data-act="lsagain">CHANGE IT</button></div></div>'
+        '<div class="row" style="margin-top:10px"><a class="opt" href="https://wa.me/?text=' + encodeURIComponent('I want to learn to kitesurf. Do it with me? Hi8ctane finds us a school on a good day: ' + HI8.siteUrl() + '#lesson') + '" target="_blank" rel="noopener">ASK A FRIEND</a><button class="opt" data-act="lsagain">CHANGE IT</button></div></div>'
       : '<div class="box lsask"><h3>FIND ME A LESSON</h3><p class="lsp">We look for a school with a place and write to you. You decide, and you pay the school.</p>' +
         '<span class="lb">WHEN WOULD YOU LIKE TO LEARN?</span><div class="row">' + months.map(function (m) { return '<button class="opt sm" data-act="lswhen" data-v="' + m[0] + '" aria-pressed="' + (f.when.indexOf(m[0]) >= 0) + '">' + m[1] + '</button>'; }).join('') + '</div>' +
         '<span class="lb" style="margin-top:14px">HOW MANY OF YOU?</span><span class="step"><button data-act="lspeople" data-d="-1" aria-label="Fewer">−</button><b>' + f.people + '</b><button data-act="lspeople" data-d="1" aria-label="More">+</button></span>' +
@@ -4654,6 +4656,47 @@
   function afterHome() { if (S.sf && !S.sf.done) { S.sf.hub = null; autoMeet(); } if (S.save) S.save.hub = null; drawAll(); if (S.view) renderSheet(); }
 
   // ---- ME
+  // ---------------------------------------------------------------- 2.51 DELETE MY ACCOUNT, BLOCK AND REPORT (0041)
+  // The app stores ask for all three in an app where riders meet and chat; the site has them too.
+  function deleteMail() { return 'mailto:hello@hi8ctane.com?subject=' + encodeURIComponent('Delete my account') + '&body=' + encodeURIComponent('Hi Hi8ctane,\n\nPlease delete my account and everything you keep about me.\n'); }
+  function sheetDelete() {
+    if (!signedIn()) return shell('DELETE MY ACCOUNT', '<div class="sec"><h2>SIGN IN FIRST</h2><p class="lede">So we know the account is yours: sign in with the email you used, then come back here.</p><p class="hint">Can\'t get in? <a href="' + deleteMail() + '">Email us</a> from that address and we delete it for you, within 30 days.</p></div>',
+      '<button class="big join" data-act="join">SIGN IN</button>', true);
+    var up = ((HI8.mine || {}).crews || []).filter(function (c) { return c.day >= S.today && c.status === 'on'; }).length;
+    return shell('DELETE MY ACCOUNT', '<div class="sec"><h2>THIS CAN\'T BE UNDONE</h2><p class="lede">We delete your name, email, phone number, cartoon, rider card, crews, messages and alerts, right away.</p>' +
+      (up ? '<div class="err">You\'re in ' + up + ' crew' + (up > 1 ? 's' : '') + ' coming up. You leave ' + (up > 1 ? 'them' : 'it') + ', and a crew you captain is called off. The others are told.</div>' : '') +
+      '<p class="hint">What a payment needs for our books stays, without your name.</p>' + (S.delErr ? '<div class="err" role="alert">' + S.delErr + '</div>' : '') + '</div>',
+      '<div class="row2"><button class="big start" data-act="close">KEEP IT</button><button class="big ghost dng" data-act="delgo"' + (S.delBusy ? ' disabled' : '') + '>' + (S.delBusy ? '<span class="spin"></span>' : 'DELETE MY ACCOUNT') + '</button></div>', true);
+  }
+  function deleteGo() {
+    if (S.delBusy) return; S.delBusy = true; S.delErr = null; renderSheet();
+    HI8.withKey('hi8_delete_me', {}, { noQueue: true }).then(function () {
+      S.delBusy = false;
+      try { Object.keys(localStorage).forEach(function (k) { if (/^hi8/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+      HI8.mine = null; S.me = HI8.me(); S.avatar = null; S.card = null; closeSheet(); drawAll(); toast('Your account is deleted. Ride safe.', 6000);
+    }, function (e) {
+      S.delBusy = false;
+      S.delErr = e && e.status === 404 ? 'That can\'t be done from here yet. <a href="' + deleteMail() + '">Email us</a> and we delete it for you.' : errText(e); renderSheet();
+    });
+  }
+  function blockedBox() {
+    if (S.blocked === undefined) { S.blocked = null; HI8.withKey('hi8_blocked', {}, { noQueue: true }).then(function (r) { S.blocked = r || []; if (S.view === 'me' && S.blocked.length) renderSheet(); }, noop); }
+    return S.blocked && S.blocked.length ? '<div class="box" style="margin:12px 0"><h3>BLOCKED</h3>' + S.blocked.map(function (b) { return '<div class="row"><b style="flex:1;align-self:center">' + esc(b.name) + '</b><button class="opt sm" data-act="unblock" data-id="' + Number(b.id) + '">UNBLOCK</button></div>'; }).join('') + '</div>' : '';
+  }
+  function sheetBlock() {
+    var b = S.bl || {};
+    return shell('BLOCK OR REPORT', '<div class="sec"><h2>' + esc(b.name || 'THIS RIDER').toUpperCase() + '</h2><p class="lede">Block: you no longer see each other\'s messages, and you can\'t join each other\'s crews. We don\'t tell them.</p></div>' +
+      '<div class="sec"><h2>WANT US TO LOOK AT IT?</h2><p class="hint">Pick what happened and we get a message too. In danger right now? Call 112.</p><div class="row">' +
+      [['unsafe', 'UNSAFE ON THE WATER'], ['rude', 'RUDE OR HARASSING'], ['fake', 'NOT WHO THEY SAY'], ['other', 'SOMETHING ELSE']].map(function (w) { return '<button class="opt" data-act="blwhy" data-v="' + w[0] + '" aria-pressed="' + (b.why === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
+      (b.why ? '<label class="lb" for="blNote" style="display:block;margin-top:12px">WHAT HAPPENED? <small>IF YOU WANT</small></label><textarea class="inp" id="blNote" maxlength="500" rows="3"></textarea>' : '') + (b.err ? '<div class="err" role="alert">' + esc(b.err) + '</div>' : '') + '</div>',
+      '<button class="big join" data-act="blgo"' + (b.busy ? ' disabled' : '') + '>' + (b.busy ? '<span class="spin"></span>' : b.why ? 'REPORT AND BLOCK' : 'BLOCK') + '</button>', true);
+  }
+  function blockGo() {
+    var b = S.bl; if (!b || b.busy) return; var note = (($('#blNote') || {}).value || '').trim(); b.busy = true; b.err = null; renderSheet();
+    HI8.withKey('hi8_block', { p_code: b.code, p_member: b.id, p_why: b.why || null, p_note: note || null }, { noQueue: true }).then(function (r) {
+      S.bl = null; S.blocked = undefined; closeSheet(); toast(esc(r.name) + ' is blocked.' + (r.reported ? ' We look at your report within a day.' : ''), 5000); openCrew(b.code);
+    }, function (e) { b.busy = false; b.err = errText(e); renderSheet(); });
+  }
   function sheetMe() {
     var m = HI8.mine || {}, pl = myPlate();
     if (!signedIn()) {
@@ -4679,8 +4722,9 @@
       ((S.plans || []).some(function (p) { return p.mine; }) ? '<div class="box"><h3>MY PLANS</h3><div class="row">' + S.plans.filter(function (p) { return p.mine; }).map(function (p) { return '<button class="opt" data-act="plan" data-plan="' + esc(p.slug) + '">' + esc(p.title.toUpperCase()) + '<small>' + (p.mine.day ? esc(dayRel(p.mine.day)) : 'any day') + ' · ' + p.mine.people + ' of you</small></button>'; }).join('') + '</div></div>' : '') +
       '<div class="sec"><h2>MY CREWS <small>' + up.length + ' COMING UP</small></h2>' + (up.length ? '<div class="crews">' + up.map(crewCard).join('') + '</div>' : '<p class="lede">None coming up.</p>') +
       (past.length ? '<h2 style="margin-top:18px;font-size:20px">BEFORE</h2><div class="crews">' + past.slice(0, 8).map(crewCard).join('') + '</div>' : '') + '</div>' +
-      pairBox() + '<div class="f"><p class="hint">Switching phones? Make a code above, or sign in with the same email there: your plate comes with you. To delete everything, email <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a>.</p>' +
-      '<button class="opt" data-act="signout">' + (S.confirmOut ? 'TAP AGAIN: FORGET ME ON THIS PHONE' : 'NOT YOU? FORGET ME ON THIS PHONE') + '</button></div>';
+      pairBox() + '<div class="f"><p class="hint">Switching phones? Make a code above, or sign in with the same email there: your plate comes with you. Questions? <a href="mailto:hello@hi8ctane.com">hello@hi8ctane.com</a>.</p>' +
+      '<button class="opt" data-act="signout">' + (S.confirmOut ? 'TAP AGAIN: FORGET ME ON THIS PHONE' : 'NOT YOU? FORGET ME ON THIS PHONE') + '</button>' + blockedBox() +
+      '<button class="opt dng" data-act="todelete">DELETE MY ACCOUNT</button></div>';
     return shell('ME', body, '');
   }
   // ---------------------------------------------------------------- 2.23 ALERTS: your conditions, your spots, on your phone
@@ -4693,7 +4737,7 @@
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   // on | off | ios (add to home screen first) | inapp | denied | unsupported | nokey
   function vkey() { return CFG.vapidKey || (S.settings && S.settings.vapid_public) || ''; }
-  // the iPhone app (ios-app/native/native.js sets HI8_NATIVE): native notifications instead of web push
+  // the iPhone app (app/native/native.js sets HI8_NATIVE): native notifications instead of web push
   function inApp() { return !!((window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || (window.HI8_NATIVE && HI8_NATIVE.app)); }
   function pushState() {
     if (inApp()) return PUSH.nat === 'denied' ? 'denied' : PUSH.nat === 'granted' && !HI8.store.get('pushOff', false) ? 'on' : 'off';
@@ -4706,7 +4750,7 @@
   }
   function swReg() { return navigator.serviceWorker.register('sw.js', { scope: './' }); }
   // 2.32: the worker also keeps the site's files for a weak signal at the spot, so it's registered for everyone, once the page is up
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', function () { setTimeout(function () { swReg().catch(function () {}); }, 1500); });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !inApp()) window.addEventListener('load', function () { setTimeout(function () { swReg().catch(function () {}); }, 1500); });
   function pushCheck() {
     if (inApp()) return HI8_NATIVE.pushState().then(function (s) { PUSH.nat = s; PUSH.checked = true; return null; }, function () { PUSH.checked = true; return null; });
     if (!pushSupported()) { PUSH.checked = true; return Promise.resolve(null); }
@@ -4924,7 +4968,7 @@
     body = head + '<div class="box"><h3>ON THIS PHONE <span class="tag ' + state[0] + '">' + state[1] + '</span></h3>' + how + '</div>' +
       '<div class="box"><h3>FAIR QUESTIONS</h3><div class="faq"><b>How many?</b><span>At most one wind alert a day per sport. Crew messages only for crews you\'re in.</span>' +
       '<b>Battery, data?</b><span>Nothing runs on your phone. It arrives like a text.</span><b>Stop it?</b><span>Here, in your phone\'s settings, or with the stop link in any email.</span>' +
-      '<b>Who sees my phone?</b><span>Nobody. We keep ' + (inApp() ? 'a code your iPhone gives us for this app' : 'an address your browser gives us for this site') + ', nothing else.</span></div></div>' +
+      '<b>Who sees my phone?</b><span>Nobody. We keep ' + (inApp() ? 'a code your phone gives us for this app' : 'an address your browser gives us for this site') + ', nothing else.</span></div></div>' +
       '<div class="f"><button class="lnk" data-act="alerts">← MY ALERTS</button></div>';
     return shell('PUSH', body, foot, true);
   }
@@ -5126,7 +5170,7 @@
   // ---- SWAP CARDS (2.43, 0037): at an event, the riders you meet scan your QR with their camera and you're in each
   // other's RIDERS YOU MET: their card joins your deck, you see where they ride next, one tap tells them about your crew
   var SW = { code: null, event: HI8.store.get('swapev') || '', err: null, busy: false, met: null, peek: null, fresh: null, forget: null };
-  function swapUrl(c) { return (/^https?:/.test(location.origin) ? location.origin : 'https://hi8ctane.com') + '/?m=' + c; }
+  function swapUrl(c) { return HI8.siteUrl() + '?m=' + c; }
   function metWhen(iso) { var d = new Date(iso), x = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); return x === S.today ? 'today' : dayInLine(x); }
   function metLoad() {
     if (!HI8.live || !signedIn()) return Promise.resolve();
@@ -5236,7 +5280,7 @@
     renderSheet();
     HI8.rpc('hi8_squad', { p_code: code, p_key: HI8.me().key || null }).then(function (d) { S.sq.data = d; renderSheet(); }, function (e) { S.sq.err = errText(e); renderSheet(); });
   }
-  function squadUrl(q) { return location.origin + location.pathname + '?s=' + q.code; }
+  function squadUrl(q) { return HI8.siteUrl() + '?s=' + q.code; }
   function squadShare(q) { return 'Ride with us: ' + q.name + ' on Hi8ctane. When one of us goes, everyone hears. Join the crew: ' + squadUrl(q); }
   function riderChips(q) {
     return '<div class="sqr">' + (q.riders || []).map(function (r, i) { return '<span class="sqp" style="background:' + AVC[i % AVC.length] + '">' + (r.plate ? '<b>#' + pad3(r.plate) + '</b>' : '') + esc(r.name || 'Rider') + (r.me ? ' · YOU' : '') + '</span>'; }).join('') + '</div>';
@@ -5483,6 +5527,12 @@
       case 'lsall': S.lf = S.lf || { when: [], people: 1 }; S.lf.all = true; renderSheet(); break;
       case 'lsagain': { var lo = HI8.store.get('lesson.' + S.city, null) || {}; S.lf = { when: (lo.when || []).slice(), people: lo.people || 1, busy: false, err: null, again: true }; renderSheet(); break; }
       case 'lsgo': lessonGo(); break;
+      case 'todelete': go('#delete'); break;
+      case 'delgo': deleteGo(); break;
+      case 'block': S.bl = { code: S.crew.code, id: d.member, name: d.name, why: null }; stopChat(); S.view = 'block'; renderSheet(); break;
+      case 'blwhy': S.bl.why = S.bl.why === d.v ? null : d.v; renderSheet(); break;
+      case 'blgo': blockGo(); break;
+      case 'unblock': after(HI8.withKey('hi8_unblock', { p_id: Number(d.id) }, { noQueue: true }), function (r) { S.blocked = r || []; renderSheet(); toast('Unblocked.'); }).catch(noop); break;
       case 'ctdraw': if (CT.photo && CT.consent && CT.step !== 'busy') ctDraw(); break;
       case 'ctcancel': CT = { step: 'idle', photo: null, consent: false, err: '', left: CT.left }; renderSheet(); break;
       case 'ctremove':
@@ -5493,7 +5543,7 @@
       case 'lvset': HI8.store.set('lv.' + S.sport, d.v); drawAll(); renderSheet(); break;
       case 'passinfo': go('#pass'); break;
       case 'passin': passIn(null, d.src); break;
-      case 'close': if (S.view === 'kg' && S.kgBack) { var kb = S.kgBack; S.kgBack = null; closeSheet(); go(kb); } else if (S.view === 'from' && S.fromBack) { var back = S.fromBack; S.fromBack = null; closeSheet(); go(back); } else closeSheet(); break;
+      case 'close': if (S.view === 'kg' && S.kgBack) { var kb = S.kgBack; S.kgBack = null; closeSheet(); go(kb); } else if (S.view === 'from' && S.fromBack) { var back = S.fromBack; S.fromBack = null; closeSheet(); go(back); } else if (S.view === 'block' && S.bl) { var bc = S.bl.code; S.bl = null; closeSheet(); openCrew(bc); } else if (S.view === 'delete' && signedIn()) { closeSheet(); go('#me'); } else closeSheet(); break;
       case 'join': if (S.view === 'crew') closeSheet(); go('#join'); break;
       case 'fsport': S.first.sport = d.v; S.first.level = HI8.store.get('lv.' + d.v, S.first.level); renderSheet(); break;
       case 'flevel': S.first.level = d.v; renderSheet(); break;
@@ -5789,7 +5839,7 @@
       case 'plpeople': S.pf.people = Math.max(1, Math.min(12, S.pf.people + Number(d.d))); S.pf.touched = true; renderSheet(); break;
       case 'plgo': planGo(); break;
       case 'plleave': after(HI8.withKey('hi8_plan_leave', { p_plan: S.pf.slug }, { noQueue: true }), function (r) { var p = planBy(S.pf.slug); if (p) { p.mine = null; p.interested = r.interested; } S.pf.touched = false; drawPlans(); renderSheet(); toast('Done: you\'re out of this one.'); }).catch(noop); break;
-      case 'plshare': { var pp = planBy(S.pf.slug), tx = 'Who\'s in? ' + pp.title + ' at ' + pp.place + (S.pf.day ? ', ' + dayRel(S.pf.day).toLowerCase() : '') + '. ' + location.origin + location.pathname.replace(/[^/]*$/, '') + '#plan/' + pp.slug;
+      case 'plshare': { var pp = planBy(S.pf.slug), tx = 'Who\'s in? ' + pp.title + ' at ' + pp.place + (S.pf.day ? ', ' + dayRel(S.pf.day).toLowerCase() : '') + '. ' + HI8.siteUrl() + '#plan/' + pp.slug;
         if (navigator.share) navigator.share({ title: pp.title, text: tx }).catch(noop); else window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener'); break; }
       case 'from': S.fromBack = S.view === 'start' ? '#start' : null; go('#from'); break;
       case 'geo': geoHome(); break;

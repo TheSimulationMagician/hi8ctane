@@ -6,6 +6,7 @@
 // iPhone app (0031): APNS_KEY_P8, APNS_KEY_ID, APPLE_TEAM_ID, APNS_TOPIC.
 import { runAlerts } from '../_shared/alerts.js';
 import { apnsConfig } from '../_shared/apns.js';
+import { fcmConfig } from '../_shared/fcm.js';
 
 const env = Deno.env.toObject();
 const URL0 = (env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -35,7 +36,7 @@ Deno.serve(async (req: Request) => {
   running = true;
   const lines: string[] = [];
   try {
-    const out = await runAlerts({ rpc, FX: (globalThis as any).FX, site: env.SITE_URL || 'https://hi8ctane.com', upload, vapid: null, apns: apnsConfig(env), log: (...a: unknown[]) => lines.push(a.join(' ')) });
+    const out = await runAlerts({ rpc, FX: (globalThis as any).FX, site: env.SITE_URL || 'https://hi8ctane.com', upload, vapid: null, apns: apnsConfig(env), fcm: fcmConfig(env), log: (...a: unknown[]) => lines.push(a.join(' ')) });
     return new Response(JSON.stringify({ ok: true, ...out, log: lines }), { headers: { 'content-type': 'application/json' } });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, message: String((e as Error).message || e), log: lines }), { status: 500, headers: { 'content-type': 'application/json' } });

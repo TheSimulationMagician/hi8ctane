@@ -7,6 +7,7 @@
 //      APNS_KEY_P8 + APNS_KEY_ID + APPLE_TEAM_ID (+ APNS_TOPIC) for the iPhone app; APNS_TEST_HOST (tests: a local HTTP/2 Apple).
 import { runAlerts } from '../supabase/functions/_shared/alerts.js';
 import { apnsConfig } from '../supabase/functions/_shared/apns.js';
+import { fcmConfig } from '../supabase/functions/_shared/fcm.js';
 import http2 from 'node:http2';
 
 // Apple needs HTTP/2, which Node's fetch doesn't speak: one session per host, reused for the run
@@ -46,6 +47,6 @@ async function upload(name, json) {
 runAlerts({
   rpc, FX: globalThis.FX, site: env.SITE_URL, upload: env.NO_SHARED === '1' || !STORAGE ? null : upload,
   vapid: env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY ? { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY } : null,
-  apns: apnsConfig(env), apnsPost: env.APNS_TEST_HOST ? (url, h, b) => apnsPost(url.replace(/^https:\/\/api(\.sandbox)?\.push\.apple\.com/, env.APNS_TEST_HOST), h, b) : apnsPost,
+  fcm: fcmConfig(env), fcmFetch: env.FCM_TEST_HOST ? (u, o) => fetch(u.replace(/^https:\/\/(fcm|oauth2)\.googleapis\.com/, env.FCM_TEST_HOST), o) : undefined, apns: apnsConfig(env), apnsPost: env.APNS_TEST_HOST ? (url, h, b) => apnsPost(url.replace(/^https:\/\/api(\.sandbox)?\.push\.apple\.com/, env.APNS_TEST_HOST), h, b) : apnsPost,
   testHour: env.TEST_HOUR, dry: env.DRY_RUN === '1', log: (...a) => console.log(...a), debug: env.PUSH_DEBUG ? (m) => console.error(m) : null
 }).then(() => { for (const k in h2) h2[k].close(); }, (e) => { console.error(e); process.exit(1); });   // close Apple's connections so the run ends

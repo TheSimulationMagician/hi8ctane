@@ -2,12 +2,11 @@
   "appId": "com.hi8ctane.app",
   "appName": "Hi8ctane",
   "webDir": "www",
-  "ios": {
-    "contentInset": "always",
-    "backgroundColor": "#111111",
-    "limitsNavigationsToAppBoundDomains": false
-  },
+  "backgroundColor": "#111111",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false },
   "plugins": {
+    "SystemBars": { "style": "DARK", "insetsHandling": "native", "initialViewportFitValueHint": "cover" },
     "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#111111", "showSpinner": false },
     "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
   }

@@ -1,0 +1,7 @@
+/* Only in the app: the page runs under the status bar (iPhone and Android 15+), so the top gets the phone's own space. */
+html.in-app { --sat: env(safe-area-inset-top, 0px); -webkit-tap-highlight-color: transparent; }
+html.in-app body { -webkit-touch-callout: none; overscroll-behavior-y: none; }
+html.in-app .tb { height: calc(var(--top) + var(--sat)); padding-top: var(--sat); }
+html.in-app .ctx { top: calc(var(--top) + var(--sat)); }
+html.in-app .sh-top { height: calc(var(--top) + var(--sat)); padding-top: var(--sat); }
+html.in-app .bcard-over { padding-top: calc(16px + var(--sat)); }
