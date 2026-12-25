@@ -1,8 +1,11 @@
--- Which database updates (migrations 0013 to 0038) has this Supabase project had?
+-- Which database updates (migrations 0013 to 0041) has this Supabase project had?
 -- Paste into Supabase > SQL Editor and press Run. It only reads; it changes nothing.
 -- Every "no" is a file to run, in number order, from supabase/migrations/.
 select m.file, case when m.done then 'yes' else 'NO: run it' end as has_run
 from (values
+  ('0041_apps.sql',            to_regclass('public.rider_blocks') is not null),
+  ('0031_iphone_push.sql',    to_regclass('public.push_native') is not null),
+  ('0040_first_lesson.sql',   exists (select 1 from public.plans where slug = 'first-lesson-amsterdam')),
   ('0013_nl_days_out.sql',   exists (select 1 from public.plans where slug = 'schoorl-mtb-day')),
   ('0014_looking.sql',       to_regclass('public.looks') is not null),
   ('0015_my_crew.sql',       to_regclass('public.squads') is not null),
@@ -27,6 +30,7 @@ from (values
   ('0035_ride_game.sql',      to_regprocedure('public.hi8_rider_game(text)') is not null),
   ('0036_ride_game_rules.sql', to_regclass('public.crew_leaves') is not null),
   ('0037_card_swap.sql',      to_regclass('public.riders_met') is not null),
-  ('0038_boulder_gyms.sql',   exists (select 1 from public.plans where slug = 'beta-boulders'))
+  ('0038_boulder_gyms.sql',   exists (select 1 from public.plans where slug = 'beta-boulders')),
+  ('0039_partner_dates.sql',  to_regclass('public.partner_dates') is not null)
 ) as m(file, done)
 order by m.file;

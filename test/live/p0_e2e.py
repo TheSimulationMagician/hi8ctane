@@ -1,4 +1,4 @@
-# TEST ONLY. The readiness P0 (2.31) in a browser: a known email gets a sign-in link (no key, nothing joined); the
+# TEST ONLY. The readiness P0 (2.31) in a browser: a known email gets a sign-in code (no key, nothing joined); the
 # readiness line and one next action; one-tap directions to the exact pin (Apple Maps on iPhone, copy coordinates);
 # the calendar entry in UTC across daylight saving; RUN IT AGAIN; no overbooking under 12 simultaneous joins; the
 # anonymous counts.
@@ -64,8 +64,8 @@ with sync_playwright() as p:
     X.fill('#jfEmail', 'ana@example.com'); X.fill('#jfName', 'Not Ana')
     X.locator('[data-act=jfget][data-v=own]').click(); X.wait_for_timeout(2500)   # card-first: the way you get there is the I'M IN
     auth = json.loads(urllib.request.urlopen(BASE + '/__auth').read())[n_auth:]
-    check(any(a['path'] == '/auth/v1/otp' and 'ana@example.com' in a['body'] for a in auth), 'joining with an email we know: the site asks Supabase to email Ana a sign-in link')
-    check('SIGN-IN LINK' in X.locator('#sheet').inner_text().upper() and X.evaluate("JSON.parse(localStorage.getItem('hi8.me') || '{}').key || null") is None, '...says so, and this browser gets no key')
+    check(any(a['path'] == '/auth/v1/otp' and 'ana@example.com' in a['body'] for a in auth), 'joining with an email we know: the site asks Supabase to email Ana a sign-in code')
+    check(X.locator('#siCode').count() == 1 and '6-DIGIT' in X.locator('#sheet').inner_text().upper() and X.evaluate("JSON.parse(localStorage.getItem('hi8.me') || '{}').key || null") is None, '...says so, and this browser gets no key')
 
     print('readiness and the next action')
     B = phone(K['bo'])

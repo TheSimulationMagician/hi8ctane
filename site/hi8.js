@@ -65,8 +65,8 @@
           if (!r.ok) {
             var err = new Error((b && b.message) || ('HTTP ' + r.status));
             err.status = r.status; err.hint = b && b.hint; err.code = b && b.code; err.details = b && b.details;
-            // 2.31: an email we already know: send the sign-in link here, once, whichever form it came from
-            if (err.message === 'needs_link' && args && args.p_email && HI8.sendLink) HI8.sendLink(args.p_email).catch(noop);
+            // an email we already know: send the sign-in code here, once, whichever form it came from (the screen reads err.sent)
+            if (err.message === 'needs_link' && args && args.p_email && HI8.sendCode) { err.sent = HI8.sendCode(args.p_email); err.sent.catch(noop); }
             throw err;
           }
           return b;
@@ -122,12 +122,17 @@
     return flushing;
   };
   // a call made with this browser's key; queued if Supabase can't be reached
+  // 2.51: a link other people can open. In the app the page lives on the phone itself (localhost), so links say hi8ctane.com
+  HI8.siteUrl = function () {
+    var C = window.Capacitor, app = (C && C.isNativePlatform && C.isNativePlatform()) || /^(capacitor|file):/.test(location.protocol);
+    return app ? 'https://hi8ctane.com/' : location.origin + location.pathname.replace(/[^/]*$/, '');
+  };
   HI8.withKey = function (fn, args, opts) {
     var k = HI8.me().key, queue = !(opts && opts.noQueue);
     if (!k) { if (queue) HI8.later(fn, Object.assign({ p_key: null }, args)); return Promise.reject(Object.assign(new Error('no_key'), { status: 401 })); }
     return HI8.rpc(fn, Object.assign({ p_key: k }, args)).catch(function (e) {
       if (queue && HI8.unreachable(e)) HI8.later(fn, Object.assign({ p_key: null }, args));
-      if (e.message === 'unknown_key') store.del('me'); // the list was reset: sign up again
+      if (e.message === 'unknown_key') { store.del('me'); store.set('outed', Date.now()); } // signed in on another phone, or not used for 180 days: sign in again
       throw e;
     });
   };
@@ -405,14 +410,45 @@
     if (src || ref) store.set('src', { source: src ? [src, camp].filter(Boolean).join('/').slice(0, 80) : null, ref: ref ? ref.slice(0, 40) : null });
   })();
 
-  // 2.31: a rider we already know signs in with an emailed link (typing an email no longer gives their key).
-  // The link comes back to this site; claim() below swaps it for this browser's key and returns to next.
-  HI8.sendLink = function (email, next) {
-    if (!API || !KEY) return Promise.reject(new Error('not_set_up'));
-    store.set('after', { city: (store.get('pick', null) || {}).city || null, next: next || (location.pathname + location.search), at: Date.now() });
-    return fetch(API + '/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + '/'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: JSON.stringify({ email: String(email).trim(), create_user: true })
-    }).then(function (r) { if (!r.ok) throw new Error('link_failed'); return true; });
+  // 2.48: a rider we already know signs in with a 6-digit code from their email, typed on the screen they're on. (An
+  // emailed link opened in another tab, or in Safari instead of the home-screen app, and what they were doing was lost.)
+  // Supabase Auth makes, emails and checks the code; hi8_claim swaps the sign-in for this browser's key.
+  function auth(path, body) {
+    if (!API || !KEY) return Promise.reject(Object.assign(new Error('not_set_up'), { status: 500, code: 'not_set_up' }));
+    return fetch(API + '/auth/v1/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var b = null; try { b = t ? JSON.parse(t) : null; } catch (e) { b = null; }
+          if (r.ok) return b;
+          var e = new Error('auth_failed'); e.status = r.status;
+          e.code = (b && (b.error_code || (typeof b.code === 'string' && b.code))) || 'http_' + r.status;
+          e.detail = String((b && (b.msg || b.message || b.error_description)) || '');
+          throw e;
+        });
+      });
+  }
+  // resolves with how many seconds until another one can be asked for
+  HI8.sendCode = function (email) {
+    store.set('after', { city: (store.get('pick', null) || {}).city || null, next: location.pathname + location.search, at: Date.now() }); // if the email still holds a link
+    return auth('otp?redirect_to=' + encodeURIComponent(HI8.siteUrl()), { email: String(email).trim().toLowerCase(), create_user: true }).then(function () { return { wait: 60 }; }, function (e) {
+      var m = e.status === 429 && /after (\d+) second/i.exec(e.detail);
+      if (m) return { wait: Number(m[1]) || 60, again: true }; // one went out less than a minute ago: that code still works
+      if (e.status) HI8.report('sign-in email failed: ' + e.code); // so we hear about it (no email address in it)
+      throw e;
+    });
+  };
+  // the code from the email -> a short sign-in from Supabase Auth
+  HI8.checkCode = function (email, code) {
+    return auth('verify', { type: 'email', email: String(email).trim().toLowerCase(), token: String(code) }).then(function (b) {
+      if (!b || !b.access_token) throw Object.assign(new Error('auth_failed'), { status: 500, code: 'no_session' });
+      return b.access_token;
+    });
+  };
+  // ...swapped for this browser's key
+  HI8.claimKey = function (jwt, city) {
+    return HI8.rpc('hi8_claim', { p_city: city || 'amsterdam' }, jwt).then(function (out) {
+      HI8.saveMe(Object.assign({ existing: true }, out)); store.del('after'); store.del('outed'); return out;
+    });
   };
 
   // back from the email link or Google: swap the sign-in for this browser's key
@@ -424,9 +460,7 @@
     history.replaceState(null, '', location.pathname + location.search);
     if (!at || !HI8.live) return;
     var after = store.get('after', null) || {};
-    HI8.claiming = HI8.rpc('hi8_claim', { p_city: after.city || (store.get('pick', null) || {}).city || 'amsterdam' }, at).then(function (out) {
-      HI8.saveMe(Object.assign({ existing: true }, out));
-      store.del('after');
+    HI8.claiming = HI8.claimKey(at, after.city || (store.get('pick', null) || {}).city).then(function (out) {
       var next = after.next && after.next.indexOf('B27-Onboard') !== 0 ? after.next : (out.onboarded ? 'B27-Home.dc.html' : null);
       if (next && next.split('?')[0] !== HI8.screen + '.dc.html') location.replace(next);
     }, function (e) { if (window.console) console.warn('[hi8] sign-in link:', e.message); });
