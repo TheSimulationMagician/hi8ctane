@@ -35,6 +35,11 @@ if 'android.hardware.location.gps' not in s: s = s.replace('</manifest>', '    <
 # riders' keys stay on this phone: not in Google's backup
 s = s.replace('android:allowBackup="true"', 'android:allowBackup="false"')
 open(p, 'w').write(s)
+# behind the status bar and the buttons at the bottom: our black, not white
+p = a + '/src/main/res/values/styles.xml'; t = open(p).read()
+if 'windowBackground' not in t: t = re.sub(r'(<style name="AppTheme.NoActionBar"[^>]*>)', r'\1\n        <item name="android:windowBackground">@color/hi8_ink</item>', t, count=1)
+assert 'windowBackground' in t, 'styles.xml changed shape'
+open(p, 'w').write(t)
 p = a + '/build.gradle'; g = open(p).read()
 g = re.sub(r'versionCode \d+', 'versionCode ' + build, g); g = re.sub(r'versionName "[^"]*"', 'versionName "' + version + '"', g)
 open(p, 'w').write(g)

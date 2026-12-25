@@ -25,13 +25,13 @@ A=com.hi8ctane.app
 $adb shell dumpsys package com.google.android.webview | grep -m1 versionName || true
 $adb logcat -c
 $adb shell am start -W -n $A/.MainActivity | tail -3
-sleep 25; $adb exec-out screencap -p > "$OUT/1-home.png"
+sleep 45; $adb exec-out screencap -p > "$OUT/1-home.png"
 n=2
 for u in 'https://hi8ctane.com/#lesson' 'https://hi8ctane.com/?p=spots' 'https://hi8ctane.com/#me' 'https://hi8ctane.com/delete/'; do
   $adb shell "am start -W -a android.intent.action.VIEW -d '$u' -n $A/.MainActivity" >/dev/null
-  sleep 9; k=$(echo "$u" | sed 's#https://hi8ctane.com/##; s#[^a-z]##g'); $adb exec-out screencap -p > "$OUT/$n-$k.png"; n=$((n+1))
+  sleep 25; k=$(echo "$u" | sed 's#https://hi8ctane.com/##; s#[^a-z]##g'); $adb exec-out screencap -p > "$OUT/$n-$k.png"; n=$((n+1))
 done
-$adb shell input keyevent 4; sleep 2; $adb exec-out screencap -p > "$OUT/$n-after-back.png"
+$adb shell input keyevent 4; sleep 12; $adb exec-out screencap -p > "$OUT/$n-after-back.png"
 $adb logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime" | tail -60 > "$OUT/log.txt" || true
 $adb shell pidof $A && echo "still running"
 if grep -q "FATAL EXCEPTION" "$OUT/log.txt"; then cat "$OUT/log.txt"; exit 1; fi
