@@ -1490,6 +1490,19 @@ details.every[open] { padding: 0 12px 12px; } details.every[open] > summary { ma
 .pair .pairin input { flex: 1; min-width: 0; height: 52px; padding: 0 12px; border: 3px solid var(--ink); font: 700 22px/1 var(--mono, monospace); letter-spacing: 4px; text-transform: uppercase; }
 .pair .pairin .big { width: auto; padding: 0 18px; }
 
+/* 2.48: signing in with the 6-digit code from the email */
+.code6 p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.code6 b { overflow-wrap: anywhere; }
+.code6 .inp { margin: 0 0 10px; }
+.code6 .big { width: 100%; }
+.code6 .lnk { display: block; min-height: 44px; margin: 4px auto 0; }
+.code6 #siCode { display: block; width: 100%; height: 76px; margin: 0 0 12px; padding: 0 0 0 10px; border: 3px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: 700 38px/1 var(--mono, monospace); letter-spacing: 10px; text-align: center; font-variant-numeric: tabular-nums; }
+.code6 #siCode::placeholder { color: #c9c4b4; }
+.code6 #siCode:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
+.code6 .err { margin: 0 0 12px; }
+.code6 .nw { white-space: nowrap; }
+.pair .hint { margin-bottom: 10px; }
+
 /* empty spots: "I'm in if it goes" on a good window with no crew yet */
 .ad-if { display: block; width: calc(100% - 24px); margin: 0 12px 10px; min-height: 40px; border: 2.5px dashed var(--ink); background: transparent; font: 700 11px/1 var(--mono); letter-spacing: .4px; color: var(--ink); cursor: pointer; }
 .ad-if[aria-pressed="true"] { border-style: solid; background: var(--lime); }

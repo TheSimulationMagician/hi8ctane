@@ -12,9 +12,10 @@ window.HI8_CONFIG = {
   // e.g. "sb_publishable_…" (an older project's "anon public" key works too)
   publishableKey: "sb_publishable_mlHRnI1k_geaB4XQrUxrQg_2oh9drv6",
 
-  // Switch on once Supabase Auth can send email (Authentication > SMTP, e.g. with Resend):
-  // "EMAIL ME A LINK" then really emails a one-tap sign-in link.
-  emailLink: false,
+  // Signing in is a 6-digit code by email. It needs Supabase Auth to send email (Authentication > SMTP, e.g. with
+  // Resend) and the two email texts in supabase/templates: see "Signing in" in README.md. If Supabase is set to longer
+  // codes (Authentication > Email > OTP length), say how long here.
+  codeLength: 6,
   // Switch on once Google is set up in Authentication > Sign In / Providers:
   // "CONTINUE WITH GOOGLE" then signs in with Google.
   google: false,

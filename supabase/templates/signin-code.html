@@ -1,0 +1,14 @@
+<!-- Supabase > Authentication > Emails. Paste this same text in TWO templates: "Magic link or OTP" and "Confirm sign up".
+     Subject for both:  {{ .Token }} is your Hi8ctane code
+     Only the code, no link: some mail apps open links by themselves to check them, and that uses the code up. -->
+<div style="margin:0;padding:24px 12px;background:#F3EEE1;font-family:'Courier New',Courier,monospace;color:#111111">
+  <div style="max-width:440px;margin:0 auto;background:#FFFFFF;border:3px solid #111111">
+    <div style="padding:14px 20px;background:#111111;color:#C6FF3D;font:900 18px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.5px">HI8CTANE</div>
+    <div style="padding:22px 20px 24px">
+      <p style="margin:0 0 14px;font-size:16px;line-height:1.5">Your sign-in code:</p>
+      <p style="margin:0 0 16px;padding:14px 0;background:#C6FF3D;border:3px solid #111111;text-align:center;font:700 38px/1 'Courier New',Courier,monospace;letter-spacing:8px">{{ .Token }}</p>
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.6">Type it on the Hi8ctane page you left open. It works once, for one hour.</p>
+      <p style="margin:0;font-size:12px;line-height:1.6;color:#55503F">Didn't ask for this? Ignore it: nobody gets in without the code. Never give it to anyone. Questions: hi@hi8ctane.com</p>
+    </div>
+  </div>
+</div>
