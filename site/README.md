@@ -127,6 +127,27 @@ In Me, a rider takes a selfie (or picks a photo), ticks the consent box and taps
 4. Check: `select kind, to_email, subject, sent_at, error from public.outbox order by id desc limit 20;` Waiting emails from the last 2 days go out within a minute.
 5. The sign-in codes go out through Supabase Auth, not through this queue: do "Signing in" below too.
 
+## The first lesson and the fixes of 2.50
+
+**`#lesson`** is for people who have never kited or are still learning: the good days to learn this week, "find me a lesson", and the schools near them. Ways in: the tile on RIDE, the top of TRIPS, YOUR LEVEL, the first-time set-up, "I'm up for a ride", a crew for independent riders and the footer. Before, learners were sent to `schools/`, the page where schools sign up.
+
+- **Run `0040_first_lesson.sql` once** (SQL Editor). Until then the page works and the button writes an email to hello@hi8ctane.com.
+- **Requests**: each one is an email to the team and a row: `select created_at, plan, email, people, note from public.plan_leads where plan like 'first-lesson-%' order by created_at desc;` The rider is told a school sees their email only after they say yes: keep it that way.
+- **The schools** are typed in by hand in `LSCH` (app.js), with what their own sites say. Read the site again before changing a price and move `LSCH_AT` along. Barcelona is empty until someone checks a school there.
+- **Good days to learn** use the learner caps plus `LEARN` (11 to 20 kt, gusts to 25). Placeholders, like the caps: an instructor signs them off.
+
+The same version:
+
+- One best ride on the first screen: the strip, the first card and the big button all use `bestPick()`. Today only counts while you can still get there and ride for 90 minutes (`canMake()`).
+- A start link with a day and hours (`?spot=…&d=2026-12-28&f=11&t=14#start`, the iPhone widget) opens that ride, ready to post.
+- "I'm up for a ride" answers on the screen: a crew that fits, or the day enough riders want, or "you're on the list".
+- No I'M IN for a crew you're already in. Signed in, the reasons to join are gone and the home is shorter.
+- The globe starts after the first screen; the live map and its wind grid only on SPOTS.
+- Readable labels on the dark start card, the day and spot on the big button at 10.5 px (was 8), long spot names in one piece on the pass.
+- `schools/`: no portal promised for January. Requests come by email first, from March 2027.
+
+Tests: `test/live/fixes_e2e.py`.
+
 ## Crews (2.7.2)
 
 - **Captains** start crews. Francisco approves them: Supabase, SQL Editor, `select public.approve_captain('their@email.com', 'amsterdam');` (or tick `captain_approved` on their row in `signups`). Riders ask from the start-a-crew page or Me.

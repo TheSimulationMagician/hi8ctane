@@ -25,7 +25,7 @@ with sync_playwright() as p:
     c = b.new_context(**p.devices['iPhone 13'], timezone_id='Europe/Amsterdam'); pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     cdp = c.new_cdp_session(pg)
-    pg.goto(BASE + '/'); pg.wait_for_timeout(4500)
+    pg.goto(BASE + '/?p=spots'); pg.wait_for_timeout(4500)
     top = pg.evaluate("document.querySelector('.mapsec').getBoundingClientRect().top + scrollY")
     pg.evaluate("y => scrollTo(0, y - 60)", top); pg.wait_for_timeout(800)
     r = pg.evaluate("(() => { const r = document.querySelector('#map').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()")
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     check(not errs, 'no script errors: ' + '; '.join(errs)[:300])
 
     print('a computer')
-    d = b.new_context(viewport={'width': 1280, 'height': 800}).new_page(); d.goto(BASE + '/'); d.wait_for_timeout(4000)
+    d = b.new_context(viewport={'width': 1280, 'height': 800}).new_page(); d.goto(BASE + '/?p=spots'); d.wait_for_timeout(4000)
     m = d.locator('#map').bounding_box()
     vd = lambda: d.evaluate("(() => { const m = document.querySelector('#map')._map, s = HI8.spot('zandvoort'); return m.at(s.lat, s.lon).map(Math.round) })()")
     a0 = vd(); d.mouse.move(m['x'] + 300, m['y'] + 300); d.mouse.down(); d.mouse.move(m['x'] + 380, m['y'] + 340, steps=8); d.mouse.up(); d.wait_for_timeout(600)
