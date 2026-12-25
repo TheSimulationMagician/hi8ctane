@@ -45,6 +45,12 @@ jobs:
       - name: Pictures on an Android phone (emulator)
         timeout-minutes: 18
         run: bash app/scripts/shots-android.sh hi8ctane-test.apk shots
+      - name: Small copies in the log
+        if: always()
+        run: |
+          python3 -m pip install -q --user --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 app/scripts/shots-log.py shots
+          cat shots/log*.txt | cut -c1-240 | tail -60
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: android-pictures, path: shots, if-no-files-found: warn }
@@ -70,6 +76,12 @@ jobs:
       - name: Pictures on an iPhone (simulator)
         timeout-minutes: 20
         run: bash app/scripts/shots-ios.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" shots
+      - name: Small copies in the log
+        if: always()
+        run: |
+          python3 -m pip install -q --user --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 app/scripts/shots-log.py shots
+          cat shots/log*.txt | cut -c1-240 | tail -60
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: iphone-pictures, path: shots, if-no-files-found: warn }
