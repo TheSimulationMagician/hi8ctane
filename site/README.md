@@ -233,6 +233,12 @@ Tests: `test/live/` (see its README): 55 app checks in a browser, 57 pilot API c
 - **The 2.5 marks and colours, app-wide:** the white logo straight on the sport's colour. MX is rust #B5532B, MTB #1A4FA0 and wing #6B3FA0, and surf (#2BA3B5) and SUP (#2E9B82) have their own colours.
 - Trips, lessons and rentals can reuse the Adventure Card later; the Session Pass and the Crew & Rider Card are the other two components.
 
+## 2.49 · Low-season dates from partners
+
+- `/schools/` now speaks to camps and stays too, with a new section, YOUR QUIET MONTHS, OUR CREWS. A school, kite house, camp or shop sends up to 8 windows at once: what they have (beds, lessons, gear, a full camp), from and to, places, an optional price (per night, day, person, week or package), a booking link and notes.
+- Stored privately in `partner_dates` (migration 0039) through `hi8_partner_dates`, rate-limited. Nothing shows on the site until Frankie has spoken to them and sets `approved`. Before 0039 runs, the form offers to send the same by email.
+- The crew trips (Tarifa, Tatajuba, a third hub) are built from these windows.
+
 ## 2.47 · Hi8 TV as a zine
 
 - The pick is a cut-out: a torn, taped-down screen with a light halftone over the thumbnail, and the title in ransom letters (each word cut from a different page).

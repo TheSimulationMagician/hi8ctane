@@ -35,6 +35,8 @@ with expected_public_functions(name) as (values
   ('hi8_crew_locals'),
   -- 0037: swap rider cards with a QR (each checks the rider's key; the peek shows only a first name and cartoon)
   ('hi8_swap_make'), ('hi8_swap_peek'), ('hi8_swap'), ('hi8_met'), ('hi8_met_forget'), ('hi8_met_call'),
+  -- 0039: low-season dates from schools, camps and stays
+  ('hi8_partner_dates'),
   -- 0041: delete my account, block and report a rider (each checks the rider's key)
   ('hi8_delete_me'), ('hi8_block'), ('hi8_blocked'), ('hi8_unblock')
 ), problems(problem, object) as (

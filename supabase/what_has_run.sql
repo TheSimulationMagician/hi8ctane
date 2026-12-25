@@ -30,6 +30,7 @@ from (values
   ('0035_ride_game.sql',      to_regprocedure('public.hi8_rider_game(text)') is not null),
   ('0036_ride_game_rules.sql', to_regclass('public.crew_leaves') is not null),
   ('0037_card_swap.sql',      to_regclass('public.riders_met') is not null),
-  ('0038_boulder_gyms.sql',   exists (select 1 from public.plans where slug = 'beta-boulders'))
+  ('0038_boulder_gyms.sql',   exists (select 1 from public.plans where slug = 'beta-boulders')),
+  ('0039_partner_dates.sql',  to_regclass('public.partner_dates') is not null)
 ) as m(file, done)
 order by m.file;
