@@ -285,7 +285,7 @@
         '<section class="blk more" id="moreRide">' + '<details class="mo" id="moSafe"><summary><b>SAFETY AND THE SPLIT</b><span>The buddy rule, new faces, the fuel split</span></summary><section class="blk" id="buddy">' + buddyHtml() + '</section><section class="blk" id="save"></section><section class="blk" id="trust">' + trustHtml() + '</section></details>' + '</section>' : '') +
       (LINEUP ? issueEnd() : '') + '</div>' +
       '<div class="credits">Forecast: Open-Meteo (CC BY 4.0): a local model for the first days (KNMI HARMONIE in the Netherlands, Météo-France AROME in Catalonia, ECMWF’s 9 km run in Tarifa), then ECMWF, ICON and GFS, compared hour by hour for the "models agree" line. Waves and water temperature: Open-Meteo Marine. Coastlines: Natural Earth. A model forecast, not a beach sensor: every session is your own call. 18+.<br>' +
-      '<a href="tv/">Hi8 TV</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="schools/">Schools + rental shops</a> · <a href="B27-City.dc.html">Other cities</a> · <a href="world/">The world</a> · hi8ctane.com</div>' +
+      '<a href="#lesson">Your first lesson</a> · <a href="tv/">Hi8 TV</a> · <a href="terms/">Terms</a> · <a href="privacy/">Privacy</a> · <a href="schools/">Schools + rental shops</a> · <a href="B27-City.dc.html">Other cities</a> · <a href="world/">The world</a> · hi8ctane.com</div>' +
       '</main>' +
       (WIND ? pageBar() : '<div class="dock one"><button class="big join" data-act="goingbest" id="dockGo">I\'M GOING</button></div>') +
       '<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>';
@@ -515,7 +515,7 @@
   // channels, the week, the live map), CREW (rider cards, the ride game), TRIPS (crew trips, days out, indoors) and TV.
   // Nothing is removed: what was further down the old page is one tap away, in the header or the bar at the bottom.
   var PGS = ['ride', 'spots', 'crew', 'trips', 'tv'], PGN = { ride: 'RIDE', spots: 'SPOTS', crew: 'CREW', trips: 'TRIPS', tv: 'TV' };
-  var PGMAP = { wiCov: 'ride', luTick: 'ride', next: 'ride', ctx: 'ride spots', sessions: 'ride', moreRide: 'ride', 'end-sec': 'ride',
+  var PGMAP = { wiLesson: 'trips', wiCov: 'ride', luTick: 'ride', next: 'ride', ctx: 'ride spots', sessions: 'ride', moreRide: 'ride', 'end-sec': 'ride',
     mqSpots: 'spots', luChan: 'spots', moreSpots: 'spots', mapsec: 'spots', luCards: 'crew', mqCrew: 'crew', wiQuest: 'crew',
     wiTrips: 'trips', luIn: 'trips', wiBoulder: 'trips', more: 'trips', wiTkB: 'tv', luTV: 'tv' };
   var PGI = { ride: '<path d="M2 15c3 0 3-2.2 5-2.2s2 2.2 5 2.2 3-2.2 5-2.2 2 2.2 5 2.2"/><path d="M2 9.5c3 0 3-2.2 5-2.2s2 2.2 5 2.2 3-2.2 5-2.2 2 2.2 5 2.2"/>',
@@ -545,7 +545,7 @@
       if (how !== 'keep') window.scrollTo(0, 0);
       if (!S.view) document.title = 'Hi8ctane · ' + { ride: 'ride together', spots: 'Spots', crew: 'Crew', trips: 'Trips', tv: 'TV' }[p];
       // what was drawn while it was hidden gets its size again: the map, the deck of cards, the TV
-      setTimeout(function () { window.dispatchEvent(new Event('resize')); if (p === 'spots') fitMap(); if (p === 'crew') { drawCardsW(); wiDeckPos(); } }, 40);
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); if (p === 'spots') { if (map) fitMap(); else { initMap(); loadGrid(); drawTime(); drawMapSpots(); } } if (p === 'crew') { drawCardsW(); wiDeckPos(); } }, 40);
       track('page', null, p);   // which pages riders use (0036 counts 'page'; anonymous, like every count)
     }
   }
@@ -577,7 +577,7 @@
       '<div id="mqSpots">' + marquee19(['THE BEACH KNOWS FIRST', 'LIVE FROM THE SPOT', 'REAL GUSTS, NOT GUESSES', 'ASK BEFORE YOU DRIVE']) + '</div>' + chan +
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
       '<div id="wiTkB"></div><section class="wtv" id="luTV" aria-label="Hi8 TV" hidden></section>' +
-      '<div id="wiTrips" hidden></div><section class="in19" id="luIn" aria-label="Indoors" hidden></section><section class="in19 bld" id="wiBoulder" aria-label="Bouldering" hidden></section>';
+      '<section class="in19 lswt" id="wiLesson" aria-label="Your first lesson"></section><div id="wiTrips" hidden></div><section class="in19" id="luIn" aria-label="Indoors" hidden></section><section class="in19 bld" id="wiBoulder" aria-label="Bouldering" hidden></section>';
     return marquee19(['THE BEACH KNOWS FIRST', 'LIVE FROM THE SPOT', 'REAL GUSTS, NOT GUESSES', 'ASK BEFORE YOU DRIVE']) + chan +
       '<div class="chk19" aria-hidden="true"></div>' +
       '<section class="st19" id="luStart" aria-label="Start a crew"></section>' +
@@ -1028,7 +1028,11 @@
       var ks = []; HI8.spotsOf(c.slug).forEach(function (s) { if (s.lat != null) wiLive(s).forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); });
       if (!ks.length) return;
       var k0 = ks.indexOf(S.sport) >= 0 ? S.sport : LIVE_SPORTS.filter(function (k) { return ks.indexOf(k) >= 0; })[0], b = best(c.slug, k0); if (!b) return;
+      // 2.50: at home the globe opens on the best ride too: its spot, its day, its wind
+      var pk = c.slug === S.city && k0 === S.sport ? bestPick() : null; if (pk && !(pk.fx && pk.fx.label && pk.spot.lat != null)) pk = null;
+      if (pk) b = { s: pk.spot, x: wiRate(c.slug, pk.spot, k0, t), sc: 0 };
       add(c.slug, b, k0);
+      if (pk && out.length) { var pn = out[out.length - 1], pf = pk.fx; pn.pk = pk; pn.verdict = pf.label + (pf.score != null ? ' ' + Math.round(pf.score) + '/10' : ''); pn.tone = FX.tone(pf.score); if (windy(k0) && pf.w != null) { pn.val = pf.w + ' KT'; pn.cond = pf.w + ' KT ' + FX.compass(pf.dir) + (pf.g != null ? ' · G' + pf.g : ''); } }
       if (c.slug === S.city) {
         var k1 = LIVE_SPORTS.filter(function (k) { return k !== k0 && ks.indexOf(k) >= 0; })[0], skip = {}; skip[b.s.slug] = 1;
         var b1 = k1 && best(c.slug, k1, skip); if (b1) add(c.slug, b1, k1);
@@ -1046,7 +1050,7 @@
   function wiBtn(act, attrs, label, k) { return '<button type="button" class="jn wicbtn" data-act="' + act + '"' + attrs + '>' + esc(label) + (k ? xpTag(k) : '') + '</button>'; }
   // the card beside the pin (under the globe on a phone): the 2.18 cover's card, with what's real at that spot
   function wiCard(p, i, n) {
-    var k = p.sport, t = wiHour(), day = t.slice(0, 10), here = p.city === S.city && !p.soon;
+    var k = p.sport, t = wiHour(), day = p.pk ? p.pk.date : t.slice(0, 10), here = p.city === S.city && !p.soon;
     var vcls = p.soon || p.tone === 'none' || p.tone === 'no' ? 'w' : p.tone === 'epic' ? 'p' : 'l';
     var top = '<div class="wich mono"><span>SPOT ' + pad(i + 1) + ' / ' + pad(n) + ' · ' + esc(regionName(p.city).toUpperCase()) + '</span><span class="' + (p.soon ? 'soon' : 'live') + '"><i></i>' + (p.soon ? 'SOON' : 'LIVE') + '</span></div>';
     var head = '<div class="wicn"><span class="wicbg" style="background:' + (WI_COL[k] || SCOL[k] || '#2A6F86') + '">' + wiIco(k, 26) + '</span><b>' + esc(p.name.toUpperCase()) + '</b></div>' +
@@ -1060,7 +1064,7 @@
       var L = spotFeed(p.id), m = L && L.length ? (L.filter(function (x) { return !CHECK_RE.test(x.body); }).slice(-1)[0] || L[L.length - 1]) : null;
       if (m) chat = '<div class="wicm"><span class="cf sm ini" style="background:' + (m.mine ? '#C8FF3D' : '#FFE14D') + '">' + esc(m.mine ? 'YOU' : (m.who || 'R')) + '</span><span class="bub"><b class="mono">' + (m.mine ? 'YOU' : 'RIDER ' + esc(m.who || 'R')) + ' · SPOT CHAT' + (m.here ? ' · ✓ AT THE SPOT' : '') + '</b>' + esc(m.body) + '</span></div>';
       var fs = fxSpot(p.id), ws = fs ? FX.windows(fs, day, k, p.spot, fxo(k)).filter(function (w) { return day !== S.today || w.to > S.nowH + 1; }) : [], w = ws[0];
-      foot = c ? going + ' GOING · ' + (c.day === S.today ? 'TODAY' : FX.dayShort(c.day)) + ' ' + hm(c.start) : w ? 'BEST ' + pad(w.from) + '–' + pad(w.to) + (windy(k) ? ' · ' + w.w + ' KT' : '') : 'NOBODY GOING YET';
+      foot = c ? going + ' GOING · ' + (c.day === S.today ? 'TODAY' : FX.dayShort(c.day)) + ' ' + hm(c.start) : w ? 'BEST ' + (p.pk ? shortDay(day) + ' ' : '') + pad(w.from) + '–' + pad(w.to) + (windy(k) && !p.pk ? ' · ' + w.w + ' KT' : '') : 'NOBODY GOING YET';
       btn = c && isMine ? wiBtn('crew', ' data-code="' + esc(c.code) + '"', 'OPEN MY CREW')
         : c && (c.max - going) > 0 && suitRank(c) < 2 ? wiBtn('going', ' data-code="' + esc(c.code) + '"', 'I\'M IN', k)
         : c ? wiBtn('crew', ' data-code="' + esc(c.code) + '"', 'SEE THE CREW')
@@ -1081,18 +1085,21 @@
   // the TODAY strip: the best window today for your sport (or tomorrow's, once today's is over) and who's going
   function wiToday() {
     var el = $('#wiToday'); if (!el) return;
-    var d = S.today, w = stBest(S.sport, d), lab = 'TODAY';
-    if (!w || w.to <= S.nowH) { d = FX.addDays(S.today, 1); w = stBest(S.sport, d); lab = 'TMRW'; }
-    if (!w) { el.hidden = true; el.innerHTML = ''; WI.cd = null; return; }
-    var c = upcoming(S.sport, 3).filter(function (x) { return x.day === d && x.spot === w.spot.slug; }).sort(byFit)[0], mine = c && mineCodes().indexOf(c.code) >= 0, g = c ? c.going || 0 : 0;
+    // 2.50: the same ride as the button at the bottom and the first card. It used to be today's best even when you could no
+    // longer get there in time, so one screen said two things
+    var pk = bestPick(), w = pk && pk.fx && pk.fx.score != null ? pk.fx : null, d = pk && pk.date;
+    if (!pk || !w) { el.hidden = true; el.innerHTML = ''; WI.cd = null; return; }
+    w = { spot: pk.spot, from: pk.from, to: pk.to, score: w.score };
+    var near = d === S.today || d === FX.addDays(S.today, 1), lab = d === S.today ? 'TODAY' : near ? 'TMRW' : FX.dayShort(d);
+    var c = pk.crews[0] || null, mine = false, g = c ? c.going || 0 : 0;
     var on = FX.tone(w.score) === 'epic' ? 'IS EPIC' : 'IS ON', started = d === S.today && w.from <= S.nowH;
-    WI.cd = started ? null : { d: d, h: w.from };
+    WI.cd = started || !near ? null : { d: d, h: w.from };
     var sub = c ? g + (g === 1 ? ' RIDER' : ' RIDERS') + ' GOING · ' + (mine ? 'YOU\'RE IN' : 'YOU\'D BE #' + (g + 1)) + (c.seats_free > 0 ? ' · ' + c.seats_free + (c.seats_free === 1 ? ' SEAT' : ' SEATS') + ' LEFT' : '')
       : 'NOBODY GOING YET · YOU\'D BE #1';
     var btn = c && mine ? '<button class="jn" data-act="crew" data-code="' + esc(c.code) + '">MY CREW</button>'
       : c ? '<button class="jn" data-act="going" data-code="' + esc(c.code) + '">I\'M IN' + xpTag(S.sport) + '</button>'
       : '<button class="jn" data-act="startwin" data-spot="' + esc(w.spot.slug) + '" data-date="' + d + '" data-from="' + w.from + '" data-to="' + w.to + '">START IT' + xpTag(S.sport) + '</button>';
-    var html = '<span class="witl">' + lab + '</span><span class="witm"><b>' + esc(w.spot.name.toUpperCase()) + ' ' + on + ' · <span id="wiCd">' + (started ? 'ON NOW, UNTIL ' + pad(w.to) + ':00' : 'STARTS IN ' + wiCdText()) + '</span></b><span class="mono">' + esc(sub) + '</span></span>' + btn;
+    var html = '<span class="witl">' + lab + '</span><span class="witm"><b>' + esc(w.spot.name.toUpperCase()) + ' ' + on + ' · <span id="wiCd">' + (started ? 'ON NOW, UNTIL ' + pad(w.to) + ':00' : near ? 'STARTS IN ' + wiCdText() : pad(w.from) + '–' + pad(w.to)) + '</span></b><span class="mono">' + esc(sub) + '</span></span>' + btn;
     el.hidden = false;
     if (el.innerHTML !== html) el.innerHTML = html;
   }
@@ -1112,7 +1119,9 @@
   // 2.43: the one best ride, the same everywhere (the cover, the bar at the bottom, NO PLANNING): a crew going in the
   // next few sessions beats an empty window, and the forecast is never against it
   function bestPick(L) {
-    L = L || sessions();
+    // 2.50: not a crew you're already in, nor another ride on a day you already have one
+    var my = ((HI8.mine && HI8.mine.crews) || []).filter(function (c) { return c.status === 'on' && !c.past; }), code = my.map(function (c) { return c.code; }), days = my.map(function (c) { return c.day; });
+    L = (L || sessions()).filter(function (x) { return days.indexOf(x.date) < 0 && !x.crews.some(function (c) { return code.indexOf(c.code) >= 0; }); });
     var ok = function (x) { return !x.crews.length ? FX.tone(x.fx && x.fx.score) !== 'no' : suitRank(x.crews[0]) < 2; };
     return (WIND ? L.slice(0, 4).filter(function (x) { return x.crews.length && suitRank(x.crews[0]) < 2; })[0] : null) || L.filter(ok)[0] || null;
   }
@@ -1124,7 +1133,7 @@
     if (!nx || (!me && !c)) { if (b.getAttribute('data-act') !== 'join') { b.textContent = 'JOIN THE CREW, FREE'; b.setAttribute('data-act', 'join'); ['data-code', 'data-spot', 'data-date', 'data-from', 'data-to', 'data-sport'].forEach(function (k) { b.removeAttribute(k); }); n.textContent = '20 seconds to sign up. Your first ride: +' + XPR.ride + ' XP. No feed, no spam.'; } return; }
     var t = (c ? "I'M IN · " : 'START IT · ') + nx.spot.name.toUpperCase() + ' · ' + dayRel(nx.date) + ' ' + pad(nx.from) + '–' + pad(nx.to);
     var m = !me ? c.going + ' going and you\'d be #' + (c.going + 1) + '. Free: your name and email, 20 seconds. Your first ride: +' + XPR.ride + ' XP.'
-      : c ? 'Your best ride this week: ' + c.going + ' going. Ride it: +' + XPR.ride + ' XP.' : 'Your best window this week, and nobody has started it yet. Start it: +' + (XPR.ride + XPR.start) + ' XP.';
+      : c ? (nextCrew() ? 'One more this week: ' : 'Your best ride this week: ') + c.going + ' going. Ride it: +' + XPR.ride + ' XP.' : '' + (nextCrew() ? 'Your next good window' : 'Your best window this week') + ', and nobody has started it yet. Start it: +' + (XPR.ride + XPR.start) + ' XP.';
     if (b.textContent !== t) {
       b.textContent = t; ['data-code', 'data-spot', 'data-date', 'data-from', 'data-to', 'data-sport'].forEach(function (k) { b.removeAttribute(k); });
       if (c) { b.setAttribute('data-act', 'going'); b.setAttribute('data-code', c.code); }
@@ -1169,6 +1178,8 @@
   }
   function wiPick(id, user) { WI.sel = id; if (user && WI.api) WI.api.pick(); windDraw(); }
   // the globe's code and the coastlines load after the page is up
+  // the first screen and its buttons come first; the globe follows a moment later (it kept slower phones busy)
+  function whenIdle(fn) { var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 250); }; requestAnimationFrame(function () { setTimeout(go, 0); }); }
   function windLoad() {
     if (!WIND) return;
     var host = $('#wiGlobe'); if (!host || !window.HI8_WIND) return;
@@ -1604,6 +1615,7 @@
   }
   function drawEndW() {
     var j = $('#wiJoin'); if (!j) return;
+    var es = $('#end-sec'); if (es) { es.classList.toggle('in', signedIn()); es.hidden = signedIn() && !!myAlert(S.sport); }
     var k = WI.sp && LIVE_SPORTS.indexOf(WI.sp) >= 0 ? WI.sp : S.sport, cities = (HI8.placesNow().cities || []).filter(function (c) { return c.status === 'open'; }), city = WI.city || S.city;
     var chip = function (act, v, label, on) { return '<button type="button" class="wchip' + (on ? ' on' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + on + '">' + esc(label) + '</button>'; };
     var me = HI8.me(), state = [signedIn(), k, city].join('|');
@@ -1757,7 +1769,7 @@
     if (mc) {
       var hub = hubOf(mc), sp = HI8.spot(mc.spot) || {};
       b.setAttribute('data-act', 'crew'); b.setAttribute('data-code', mc.code);
-      b.innerHTML = 'OPEN MY CREW<small>' + esc(dayRel(mc.day)) + ' · ' + (hub && mc.meet_time ? 'PICK-UP ' + esc(hm(mc.meet_time)) + ' ' + esc(hub.name.toUpperCase()) : esc((sp.name || mc.spot_name || '').toUpperCase()) + ' ' + esc(hm(mc.start))) + '</small>';
+      b.innerHTML = 'OPEN MY CREW<small>' + esc(shortDay(mc.day)) + ' · ' + (hub && mc.meet_time ? 'PICK-UP ' + esc(hm(mc.meet_time)) : esc((sp.name || mc.spot_name || '').toUpperCase()) + ' ' + esc(hm(mc.start))) + '</small>';
       return;
     }
     ['squad', 'spot', 'date', 'from', 'to'].forEach(function (k) { b.removeAttribute('data-' + k); });
@@ -1770,7 +1782,7 @@
     }
     b.setAttribute('data-act', 'goingbest'); b.removeAttribute('data-code');
     var pk = bestPick(L);   // the same ride as the cover's button
-    b.innerHTML = (pk && !pk.crews.length ? 'START A CREW' : 'I\'M IN') + '<small>' + (pk ? esc(dayRel(pk.date)) + ' ' + pad(pk.from) + '–' + pad(pk.to) + ' · ' + esc(pk.spot.name.toUpperCase()) : 'PICK A DAY AND A SPOT') + '</small>';
+    b.innerHTML = (pk && !pk.crews.length ? 'START A CREW' : 'I\'M IN') + '<small>' + (pk ? esc(shortDay(pk.date)) + ' ' + pad(pk.from) + '–' + pad(pk.to) + ' · ' + esc(pk.spot.name.toUpperCase()) : 'PICK A DAY AND A SPOT') + '</small>';
   }
 
   // ---------------------------------------------------------------- the map
@@ -1779,6 +1791,7 @@
   var MAP_LOOK = P.get('map') === 'wind' ? 'wind' : 'classic';
   var MAP_REGION = { amsterdam: 'Noord-Holland', tarifa: 'Tarifa', barcelona: 'Catalunya' };
   function initMap() {
+    if (WIND && S.pg !== 'spots') { if (map) { map.destroy(); map = null; } return; }   // 2.50: only drawn on SPOTS, the page it's on (setPg)
     var geo = (window.HI8_GEO || {})[S.city], icons = {};
     LIVE_SPORTS.concat(SOON).forEach(function (k) { if (SPORT[k]) icons[k] = mapTile(k); });
     if (map) { map.destroy(); map = null; }
@@ -2046,7 +2059,25 @@
     S.lk = { sport: sport, days: mine.map(function (x) { return x.day; }), seat: a ? a.seat : g === 'seat', hub: a && a.hub ? a.hub : near,
       level: a ? a.level : HI8.store.get('lv.' + sport, 'regular'), open: a ? !!a.open : false, had: mine.length > 0, busy: false, err: null };
   }
+  // 2.50: the answer comes on the screen, right away: a crew that fits is already there, or enough riders want the same day
+  // to start one. Before, it only said "you're on the list" and the match came by push or email up to 10 minutes later.
+  function lookDone() {
+    var q = S.lkDone, when = q.days.map(function (d) { return title(dayRel(d)); }), days = when.length > 5 ? 'this week' : when.length > 1 ? when.slice(0, -1).join(', ') + ' and ' + when[when.length - 1] : when[0];
+    var fits = upcoming(q.sport, 14).filter(function (c) { return q.days.indexOf(c.day) >= 0 && mineCodes().indexOf(c.code) < 0 && crewLvls(c).indexOf(q.level) >= 0 && c.going < c.max && suitRank(c) < 2; }).sort(byFit).slice(0, 3);
+    var W = fits.length || q.level === 'rookie' || !FX.data[S.city] ? [] : FX.bestDays(S.city, spotsFor(S.city, q.sport), q.sport, fxo(q.sport), 7).filter(function (w) { var L = lookingOn(w.date, q.sport); return !w.none && w.score >= 6 && q.days.indexOf(w.date) >= 0 && canMake(w.date, w.to, w.spot) && L && L.n >= 1; })
+      .sort(function (a, b) { return lookingOn(b.date, q.sport).n - lookingOn(a.date, q.sport).n; }), w = W[0], n = w ? lookingOn(w.date, q.sport).n : 0;
+    var body = fits.length ? '<div class="sec"><h2>' + (fits.length === 1 ? 'ONE IS ALREADY GOING' : fits.length + ' ARE ALREADY GOING') + '</h2><p class="lede">' + (fits.length === 1 ? 'This crew fits' : 'These crews fit') + ' your day and your level, with room for you.</p><div class="crews">' + fits.map(crewCard).join('') + '</div></div>'
+      : w ? '<div class="sec"><h2>' + (n + 1) + ' OF YOU WANT ' + esc(dayRel(w.date)) + '</h2><p class="lede">' + n + ' other rider' + (n === 1 ? ' is' : 's are') + ' up for a ride that day and nobody has started it. Start it and they hear about it.</p></div>' : '';
+    body += '<div class="' + (body ? 'box' : 'ok-box') + ' lkok"><b>You\'re on the list for ' + esc(days) + '.</b><br>When a new crew fits, you hear it once, by push' + (pushState() === 'on' ? '' : ' (<a href="#push">turn it on</a>)') + ' or email.</div>';
+    var c0 = fits[0], foot = c0 ? '<button class="big join" data-act="going" data-code="' + esc(c0.code) + '">I\'M IN<small>' + esc(shortDay(c0.day) + ' ' + hm(c0.start) + ' · ' + String(c0.spot_name).toUpperCase()) + '</small></button><button class="big ghost" data-act="close" style="flex:0 0 34%">NOT NOW</button>'
+      : w ? '<button class="big start" data-act="startwin" data-sport="' + esc(q.sport) + '" data-spot="' + esc(w.spot.slug) + '" data-date="' + w.date + '" data-from="' + w.from + '" data-to="' + w.to + '">START IT<small>' + esc(shortDay(w.date)) + ' ' + pad(w.from) + '–' + pad(w.to) + ' · ' + esc(w.spot.name.toUpperCase()) + '</small></button><button class="big ghost" data-act="close" style="flex:0 0 34%">NOT NOW</button>'
+      : '<button class="big join" data-act="close">DONE</button>';
+    return shell("I'M UP FOR A RIDE", body, foot, true);
+  }
+  // SAT, TODAY, TMRW: for the small line on a button, where a long date would be cut
+  function shortDay(d) { return d === S.today ? 'TODAY' : d === FX.addDays(S.today, 1) ? 'TMRW' : FX.dayShort(d) + (d > FX.addDays(S.today, 6) ? ' ' + Number(d.slice(8)) : ''); }
   function sheetLooking() {
+    if (S.lkDone) return lookDone();
     var f = S.lk; if (!f) { newLook(); f = S.lk; }
     var D = FX.data[S.city] ? FX.bestDays(S.city, spotsFor(S.city, f.sport), f.sport, fxo(f.sport), 7) : [];
     var days = []; for (var i = 0; i < 7; i++) days.push(FX.addDays(S.today, i));
@@ -2063,7 +2094,7 @@
       '<button class="opt" data-act="lkseat" data-v="0" aria-pressed="' + !f.seat + '">MY OWN WAY<small>I meet them there</small></button></div>' +
       (f.seat ? '<span class="lb" style="margin-top:12px">PICK ME UP AT</span><div class="row">' + hubs.map(function (h) { return '<button class="opt" data-act="lkhub" data-v="' + esc(h.slug) + '" aria-pressed="' + (f.hub === h.slug) + '">' + esc(String(h.name).toUpperCase()) + '</button>'; }).join('') + '</div>' : '') +
       '<p class="hint">Driving? Then start a crew: riders who are looking that day hear about it.</p></div>';
-    var pLevel = '<div class="f"><span class="lb">YOUR LEVEL</span><div class="row">' + ['rookie', 'regular', 'ripper'].map(function (l) { return '<button class="opt" data-act="lklevel" data-v="' + l + '" aria-pressed="' + (f.level === l) + '">' + LEVEL[l] + '<small>' + LEVEL_SUB[l] + '</small></button>'; }).join('') + '</div></div>';
+    var pLevel = '<div class="f"><span class="lb">YOUR LEVEL</span><div class="row">' + ['rookie', 'regular', 'ripper'].map(function (l) { return '<button class="opt" data-act="lklevel" data-v="' + l + '" aria-pressed="' + (f.level === l) + '">' + LEVEL[l] + '<small>' + LEVEL_SUB[l] + '</small></button>'; }).join('') + '</div>' + (f.level === 'rookie' && f.sport === 'kite' ? lessonHint('Crews with learners need an approved captain, so there are fewer of them. No lesson yet?') : '') + '</div>';
     var pYou = signedIn() ? '' : '<div class="f"><span class="lb">YOU <small>to tell you when a crew fits</small></span><label class="sr" for="lkEmail">Email</label><input class="inp" id="lkEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email (only the app sees it)"></div>';
     var pHow2 = '<p class="hint" style="margin:12px 16px 0">When a crew that fits goes up (your level, room, a seat from your pick-up if you need one) you hear it once, by push' + (PUSH.sub ? '' : ' (<a href="#push">turn it on</a>)') + ' or email. Captains see how many riders are looking that day, never who.</p>';
     var err = f.err ? '<div class="err" role="alert">' + esc(f.err) + '</div>' : '';
@@ -2091,6 +2122,7 @@
     HI8.store.set('lv.' + f.sport, f.level); if (f.seat) HI8.store.set('getting', 'seat');
     p.then(function (r) {
       S.myAsks = r || []; var n = f.days.length; S.lk = null; loadAsks(f.sport); loadMates(); if (n) track('looking');
+      if (n) { S.lkDone = { days: f.days.slice().sort(), sport: f.sport, level: f.level }; drawSessions(); renderSheet(); var sb = sheet.querySelector('.sh-body'); if (sb) sb.scrollTop = 0; return; }
       closeSheet(); drawSessions();
       toast(n ? "You're on the list for " + f.days.map(function (d) { return title(dayRel(d)); }).join(', ') + '. When a crew fits, you hear it.' : 'Not looking any more.', 4000);
     }, function (e) { f.busy = false; f.err = (e && (e.hint || e.message)) || 'That didn\'t save. Try again.'; renderSheet(); });
@@ -2258,6 +2290,8 @@
   // ---- SESSION PASS: the outing as a ticket, built only from what the app already knows (stage(), readiness(),
   // firstStop(), the rider's own row). No new state: when the crew data changes, the pass changes.
   function memberName(c, id) { var m = (c.members || []).filter(function (x) { return x.member_id === id; })[0]; return m ? firstName(m.name) : ''; }
+  // a long name gets smaller type instead of breaking in two (MUIDERBE / RG); it still wraps between words
+  function fitName(n) { var L = Math.max.apply(null, String(n || '').split(/[\s-]+/).map(function (w) { return w.length; })); return ' style="--fit:' + Math.min(1, 8.2 / L).toFixed(2) + ';--fitc:' + Math.min(1, 11 / L).toFixed(2) + '"'; }
   function passLegs(c) {
     var me = c.me || {}, hub = hubOf(c), spot = HI8.spot(c.spot) || {}, inCar = me.getting !== 'own' && hub && c.meet_time;
     var to = { k: c.meet_lat != null ? 'EXACT PIN' : 'THE SPOT · APPROXIMATE', n: c.spot_name || spot.name || c.spot, t: hm(c.start) + (c.end ? '–' + hm(c.end) : '') };
@@ -2399,9 +2433,9 @@
       (o.compact ? '<a class="jn wh" href="?c=' + esc(c.code) + '">THE CREW ↗</a>' : '<button class="jn wh" data-act="tofx">CONDITIONS ↓</button><button class="jn wh" data-act="tochat">CHAT ↓</button>');
     return '<section class="pass' + (o.compact ? ' compact' : '') + (o.joined ? ' just-in' : '') + '" aria-label="Your session pass">' +
       '<div class="pass-top"><span class="pass-sp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[c.sport] || ICON.other) + '</svg>SESSION PASS · ' + esc(SPORT[c.sport].name.toUpperCase()) + '</span><span class="pass-stg s-' + g.k + '">' + esc(g.t) + '</span></div>' +
-      '<div class="pass-hero art a-' + esc(c.sport) + '"><div class="pass-route"><div class="leg"><small>' + esc(L.from.k) + '</small><b>' + esc(String(L.from.n).toUpperCase()) + '</b><em>' + esc(L.from.t || ' ') + '</em></div>' +
+      '<div class="pass-hero art a-' + esc(c.sport) + '"><div class="pass-route"><div class="leg"><small>' + esc(L.from.k) + '</small><b' + fitName(L.from.n) + '>' + esc(String(L.from.n).toUpperCase()) + '</b><em>' + esc(L.from.t || ' ') + '</em></div>' +
         '<div class="pass-arrow" aria-hidden="true"><i></i>' + (L.mins && L.from.t ? '<small>' + L.mins + ' MIN</small>' : '') + '</div>' +
-        '<div class="leg to"><small>' + esc(L.to.k) + '</small><b>' + esc(String(L.to.n).toUpperCase()) + '</b><em>' + esc(L.to.t) + '</em></div></div>' +
+        '<div class="leg to"><small>' + esc(L.to.k) + '</small><b' + fitName(L.to.n) + '>' + esc(String(L.to.n).toUpperCase()) + '</b><em>' + esc(L.to.t) + '</em></div></div>' +
       '<dl class="pass-grid"><div><dt>DATE</dt><dd>' + esc(dayRel(c.day)) + '</dd></div><div><dt>' + (L.from.t ? 'LEAVE' : 'START') + '</dt><dd>' + esc(L.from.t || hm(c.start)) + '</dd></div>' +
         '<div' + (L.seatOk ? '' : ' class="bad"') + '><dt>SEAT</dt><dd>' + esc(L.seat) + '</dd></div><div><dt>CREW</dt><dd>' + c.going + '/' + c.max + '</dd></div><div><dt>HI8</dt><dd>' + esc(c.code) + '</dd></div></dl></div>' +
       '<div class="pass-now' + (n.warn ? ' warn' : '') + '" role="status">' + (o.joined ? '<span class="pass-stamp in" aria-hidden="true">YOU\'RE IN</span>' : set ? '<span class="pass-stamp ok" aria-hidden="true">ALL SET</span>' : '') +
@@ -2904,6 +2938,11 @@
   }
   function homeCrews() {
     var all = adventures(), list = all.filter(function (a) { return a.sport === S.sport && (!S.homeDay || a.date === S.homeDay); });  // the home follows the sport and the day picked at the top
+    // 2.50: the first card (after your own crews) is the same ride as the strip above and the button below
+    var pk = S.homeDay ? null : bestPick(), pi = -1;
+    if (pk) list.some(function (a, i) { if (a.mine) return false; var hit = a.c ? pk.crews.some(function (c) { return c.code === a.c.code; }) : !pk.crews.length && a.date === pk.date && a.w.spot.slug === pk.spot.slug; if (hit) pi = i; return hit; });
+    if (pk && pi < 0 && !pk.crews.length) { list = [{ w: Object.assign({}, pk.fx, { spot: pk.spot, date: pk.date, from: pk.from, to: pk.to }), sport: S.sport, date: pk.date, rank: 0 }].concat(list.filter(function (a) { return a.c || a.date !== pk.date; })); pi = 0; }
+    if (pi > 0) { var pa = list.splice(pi, 1)[0], at = list.filter(function (a) { return a.mine; }).length; list.splice(at, 0, pa); }
     var quiet = list.length && list.every(function (a) { return a.quiet; });
     // nothing at all for this sport: say so, and point at the sports that do have a go this week
     var others = LIVE_SPORTS.filter(function (k) { return k !== S.sport && all.some(function (a) { return a.sport === k && !a.quiet && a.rank < 2; }); });
@@ -2912,7 +2951,7 @@
       'Say when you\'re free and you hear it first.</div>';
     if (LINEUP) return '<div class="hbest s19"><div class="s19h"><div><div class="k19"><i></i>LIVE &amp; NEW SESSIONS · TAP I\'M IN</div><h2 class="h19">' +
       (quiet ? 'NO GO ' + (S.homeDay ? esc(dayRel(S.homeDay)) : 'THIS WEEK') + '.<br><span>THE CLOSEST IT GETS.</span>' : 'THE BEST WAYS<br><span>TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)) : 'THIS WEEK') + '.</span>') + '</h2></div>' +
-      '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button></div>' + homeLive() + homeDays() +
+      (pk && !pk.crews.length ? '' : '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button>') + '</div>' + homeLive() + homeDays() +
       (list.length ? adRail(list.slice(0, 9), 'going', 'homerail') : none) + '</div>';
     return '<div class="hbest"><div class="hb-h"><b>' + (quiet ? 'NO GO ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK') + ' · THE CLOSEST IT GETS' : 'THE BEST WAYS TO RIDE ' + (S.homeDay ? esc(dayRel(S.homeDay)).toUpperCase() : 'THIS WEEK')) + '</b><span>' + (home() ? 'FROM ' + esc(home().name.toUpperCase()) + ' · ' : '') + 'BEST FIRST</span>' + homeLive() + '<button class="hbown" data-act="start">START YOUR OWN CREW<small>THE BEST WINDOW IS FILLED IN</small></button></div>' + homeDays() +
       (list.length ? adRail(list.slice(0, 8), 'going', 'homerail') : none) + '</div>';
@@ -2926,7 +2965,7 @@
     if (!FX.data[S.city]) { el.innerHTML = head + (FX.error ? '<div class="nocrew">No forecast right now: Open-Meteo can\'t be reached. You can still start or join a crew.</div>' : '<div class="skel" style="height:220px"></div>') + (L.length ? '<div class="sess">' + L.slice(0, 3).map(sessCard).join('') + '</div>' : '') + foot; return; }
     // 2.43 (pages): the crews, then four actions in one row; the week for every spot is on SPOTS
     if (WIND) {
-      el.innerHTML = homeCrews() + '<div class="wsx"><button class="hbtn" data-act="join">ALL CREWS</button><button class="hbtn" data-act="start">START A CREW</button>' +
+      el.innerHTML = homeCrews() + '<div class="wsx"><button class="hbtn" data-act="join">ALL CREWS</button>' + (S.sport === 'kite' && (lvSet('kite') || 'rookie') === 'rookie' ? '<button class="hbtn" data-act="lesson">YOUR FIRST LESSON</button>' : '<button class="hbtn" data-act="pg" data-p="trips">DAYS OUT</button>') +
         '<button class="hbtn" data-act="looking">' + (myAsks().length ? 'YOU\'RE UP FOR A RIDE' : 'I\'M UP FOR A RIDE') + '</button><button class="hbtn" data-act="alerts">' + (signedIn() && myAlert(S.sport) ? 'ALERT ON' : 'TELL ME WHEN IT\'S ON') + '</button></div>';
       drawTick(); return;
     }
@@ -2980,7 +3019,9 @@
       if (!S.sf) { // from a link: ?spot=…&sport=…#start
         var q = new URLSearchParams(location.search), sp = q.get('sport') || q.get('sp');
         if (sp && LIVE_SPORTS.indexOf(sp) >= 0 && sp !== S.sport) setSport(sp);
-        newStart({ spot: q.get('spot') || null, sport: sp && LIVE_SPORTS.indexOf(sp) >= 0 ? sp : null });
+        var ld = q.get('d'), lh = function (k) { var v = q.get(k); return /^\d{1,2}$/.test(v || '') && +v <= 24 ? +v : null; }, lf = lh('f'), lt = lh('t');
+        var lok = /^\d{4}-\d\d-\d\d$/.test(ld || '') && ld >= S.today && ld <= FX.addDays(S.today, 13) && lf != null && lt != null && lt > lf && !!q.get('spot');
+        newStart({ spot: q.get('spot') || null, sport: sp && LIVE_SPORTS.indexOf(sp) >= 0 ? sp : null, date: lok ? ld : null, from: lok ? lf : null, to: lok ? lt : null, quick: lok });
       }
     }
     else if (h === 'me') { S.view = 'me'; if (signedIn()) { HI8.loadMine(true).then(renderSheet, noop); loadWallet(); loadAvatar(); loadSocial(); loadAlerts(); S.profP = null; loadProf(); loadMyAsks(); } }
@@ -2991,13 +3032,14 @@
       if (!S.al || (asp && S.al.sport !== asp) || ap[2]) newAlert(asp || (S.al && S.al.sport) || S.sport, ap[2] || null); if (signedIn() && !S.walerts) loadAlerts(); }
     else if (h === 'push') { S.view = 'push'; if (!PUSH.checked) pushCheck().then(renderSheet); }
     else if (/^report\//.test(h)) { S.view = 'report'; if (!S.rf || S.rf.slug !== h.slice(7)) newReport(h.slice(7)); }
-    else if (h === 'looking') { S.view = 'looking'; if (!S.lk) newLook(); loadAsks(S.lk.sport); }
+    else if (h === 'looking') { S.view = 'looking'; S.lkDone = null; if (!S.lk) newLook(); loadAsks(S.lk.sport); }
     else if (h === 'card') { S.view = 'card'; S.cf = null; loadProf(); if (signedIn()) loadAvatar().then(function () { if (S.view === 'card') renderSheet(); }); }
     else if (/^soon\//.test(h)) { S.view = 'soon'; S.soonSport = h.slice(5); }
     else if (h === 'from') { S.view = 'from'; }
     else if (h === 'kg') { S.view = 'kg'; }
     else if (h === 'swap') { S.view = 'swap'; if (!SW.peek) swapLoad(); }
     else if (h === 'level') { S.view = 'level'; }
+    else if (h === 'lesson' || /^plan\/first-lesson-/.test(h)) { S.view = 'lesson'; if (!S.allPlans) loadPlans(); }
     else if (h === 'pass') { S.view = 'pass'; }
     else if (/^plan\//.test(h)) { S.view = 'plan'; if (!S.pf || S.pf.slug !== h.slice(5)) S.pf = { slug: h.slice(5), day: null, people: 1, busy: false, err: null }; }
     else { if (S.view) closeSheet(); return; }
@@ -3005,7 +3047,7 @@
   }
   function renderSheet() {
     if (!S.view) return;
-    var fn = { join: sheetJoin, start: sheetStart, crew: sheetCrew, spot: sheetSpot, me: sheetMe, city: sheetCity, soon: sheetSoon, plan: sheetPlan, from: sheetFrom, kg: sheetKg, level: sheetLevel, pass: sheetPass, squad: sheetSquad, swap: sheetSwap, alerts: sheetAlerts, push: sheetPush, card: sheetCard, looking: sheetLooking, report: sheetReport }[S.view];
+    var fn = { join: sheetJoin, start: sheetStart, crew: sheetCrew, spot: sheetSpot, me: sheetMe, city: sheetCity, soon: sheetSoon, plan: sheetPlan, from: sheetFrom, kg: sheetKg, level: sheetLevel, pass: sheetPass, squad: sheetSquad, swap: sheetSwap, alerts: sheetAlerts, push: sheetPush, card: sheetCard, looking: sheetLooking, report: sheetReport, lesson: sheetLesson }[S.view];
     if (!fn) return;
     var keep = sheet.querySelector('.sh-body'), top = keep ? keep.scrollTop : 0, focus = document.activeElement && document.activeElement.id;
     var vals = {}; sheet.querySelectorAll('input[id],textarea[id]').forEach(function (i) { vals[i.id] = i.value; });
@@ -3029,16 +3071,18 @@
 
   // ---- WHAT'S ON (2.33): one Adventure Card per thing worth doing; the card is the interface, its button the next move
   // an adventure: a crew going (yours first), or the best window of a sport with no crew on it yet
+  // today only counts while you can still get there and ride for 90 minutes (sessions() has always used this rule)
+  function canMake(date, to, spot) { return date !== S.today || S.nowH * 60 + S.nowM + (driveFromMe(spot) || 0) <= to * 60 - 90; }
   function adventures() {
     var mine = mineCodes(), out = [];
     var crews = [].concat.apply([], LIVE_SPORTS.map(function (k) { return upcoming(k, 14); }));
     crews.forEach(function (c) { out.push({ c: c, sport: c.sport, date: c.day, mine: mine.indexOf(c.code) >= 0, rank: suitRank(c) }); });
     if (FX.data[S.city]) LIVE_SPORTS.forEach(function (k) {
-      FX.bestDays(S.city, spotsFor(S.city, k), k, fxo(k), 7).filter(function (d) { return !d.none && d.score >= 6 && !clash(k, d.spot.slug, d.date, d.from) && !(d.date === S.today && (S.nowH + 1.5) > d.to); }).slice(0, 5)
+      FX.bestDays(S.city, spotsFor(S.city, k), k, fxo(k), 7).filter(function (d) { return !d.none && d.score >= 6 && !clash(k, d.spot.slug, d.date, d.from) && canMake(d.date, d.to, d.spot); }).slice(0, 5)
         .forEach(function (w) { out.push({ w: w, sport: k, date: w.date, rank: 0 }); });
       // a quiet week (no window good enough): the closest it gets, up to 3, shown as not a go, so the riders see why
       if (!out.some(function (a) { return a.sport === k && a.w; }))
-        FX.bestDays(S.city, spotsFor(S.city, k), k, fxo(k), 7).filter(function (d) { return !d.none && !clash(k, d.spot.slug, d.date, d.from) && !(d.date === S.today && (S.nowH + 1.5) > d.to); })
+        FX.bestDays(S.city, spotsFor(S.city, k), k, fxo(k), 7).filter(function (d) { return !d.none && !clash(k, d.spot.slug, d.date, d.from) && canMake(d.date, d.to, d.spot); })
           .sort(function (x, y) { return y.score - x.score; }).slice(0, 3).forEach(function (w) { out.push({ w: w, sport: k, date: w.date, rank: 2, quiet: true }); });
     });
     return out.sort(function (a, b) {
@@ -3358,6 +3402,7 @@
     var body = '<div class="won"><h2>THREE TAPS, THEN RIDE</h2><span>SO HI8 SHOWS YOU THE RIGHT CREWS</span></div>' +
       '<div class="f"><span class="lb">1 · YOUR SPORT</span><div class="fstrow">' + LIVE_SPORTS.map(function (k) { return chip('fsport', k, '<span class="fsti">' + icon19(k, 22, 'currentColor') + '</span>' + esc(SPORT[k].name.toUpperCase()), o.sport === k); }).join('') + '</div></div>' +
       '<div class="f"><span class="lb">2 · YOUR LEVEL</span><div class="fstrow">' + ['rookie', 'regular', 'ripper'].map(function (k) { return chip('flevel', k, LEVEL[k], o.level === k, LEVEL_SUB[k]); }).join('') + '</div></div>' +
+      (o.level === 'rookie' && o.sport === 'kite' ? '<div class="f">' + lessonHint('Never done it, or still learning?') + '</div>' : '') +
       (hubs.length ? '<div class="f"><span class="lb">3 · WHERE YOU START FROM <i style="font-style:normal;color:var(--mute)">(optional)</i></span><div class="fstrow">' + hubs.map(function (h) { return chip('fhub', h.slug, esc(String(h.name).toUpperCase()), o.hub === h.slug); }).join('') + '</div></div>' : '');
     return shell('HI8CTANE · ' + esc(regionName()), body,
       '<button class="big join" data-act="fgo"' + (ready ? '' : ' disabled') + '>' + (ready ? 'SHOW ME WHAT\'S ON' : 'PICK A SPORT AND A LEVEL') + '</button><button class="lnk" data-act="fskip">Skip for now</button>');
@@ -3382,7 +3427,7 @@
     var f = { init: o, touched: false, sport: sport, date: o.date || null, from: o.from != null ? Number(o.from) : null, to: o.to != null ? Number(o.to) : null, custom: false, spot: o.spot || null,
       getting: o.quick ? null : 'drive', quick: !!o.quick, noteOpen: false, seats: 3, hub: null, meet: null, meetAuto: true, levels: 'regular', note: '', level: HI8.store.get('lv.' + sport, 'regular'), max: 8, force: false, err: null, dup: null, done: null, busy: false };
     if (!f.date) {
-      var best = FX.data[S.city] ? FX.bestDays(S.city, spots, sport, fxo(sport)).filter(function (d) { return !d.none && d.score >= 6; })[0] : null;
+      var best = FX.data[S.city] ? FX.bestDays(S.city, spots, sport, fxo(sport), 7).filter(function (d) { return !d.none && d.score >= 6 && canMake(d.date, d.to, d.spot); })[0] : null;
       if (best) { f.date = best.date; f.from = best.from; f.to = best.to; if (!f.spot) f.spot = best.spot.slug; }
       else { f.custom = true; f.date = S.nowH >= 15 ? FX.addDays(S.today, 1) : S.today; f.from = sport === 'kite' ? 13 : 10; f.to = f.from + 3; if (f.date === S.today && f.from <= S.nowH) { f.date = FX.addDays(S.today, 1); } }
     }
@@ -3406,7 +3451,7 @@
   }
   function whenChips(f) {
     var spots = spotsFor(S.city, f.sport), days = FX.data[S.city] ? FX.bestDays(S.city, spots, f.sport, fxo(f.sport), 7) : [];
-    var chips = days.filter(function (d, i) { return !d.none && (i < 3 || d.score >= 6 || (f.date === d.date && f.from === d.from)); }).slice(0, 5).map(function (d) {
+    var chips = days.filter(function (d, i) { return !d.none && ((canMake(d.date, d.to, d.spot) && (i < 3 || d.score >= 6)) || (f.date === d.date && f.from === d.from)); }).slice(0, 5).map(function (d) {
       var on = !f.custom && f.date === d.date && f.from === d.from && f.to === d.to;
       return '<button class="opt" data-act="sfwin" data-date="' + d.date + '" data-from="' + d.from + '" data-to="' + d.to + '" aria-pressed="' + on + '">' + esc(dayRel(d.date)) + ' ' + pad(d.from) + '–' + pad(d.to) +
         '<small>' + (f.sport === 'kite' ? d.w + ' kt ' + FX.compass(d.dir) + ' · ' : esc(d.ground || '') + ' · ') + esc(d.label) + ' at ' + esc(d.spot.name) + '</small></button>';
@@ -3726,7 +3771,7 @@
       (f.getting === 'seat' && !c.seats_free ? '<p class="hint"><b>This isn\'t a seat yet.</b> You\'re on the list, and the first driver with room takes you.</p>' : '') +
       (c.me && !f.getting ? '<p class="hint">Pick one: it tells the drivers who needs a seat.</p>' : '');
     var lvl = '<span class="lb" style="margin-top:12px">YOUR LEVEL</span><div class="row">' + lvls.map(function (l) { return '<button class="opt" data-act="jflevel" data-v="' + l + '" aria-pressed="' + (f.level === l) + '">' + LEVEL[l] + '<small>' + LEVEL_SUB[l] + '</small></button>'; }).join('') + '</div>' +
-      (c.levels === 'regular' ? '<p class="hint">This crew is for independent riders: you launch, ride upwind and get back in on your own.</p>' : '');
+      (c.levels === 'regular' ? (c.sport === 'kite' ? lessonHint('This crew is for independent riders: you launch, ride upwind and get back in on your own. Still learning?') : '<p class="hint">This crew is for independent riders: you ride and get back in on your own.</p>') : '');
     var you = me || c.me ? '' : '<span class="lb">YOU</span><div style="display:grid;gap:8px"><label class="sr" for="jfEmail">Email</label><input class="inp" id="jfEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email (only the app sees it)">' +
       '<label class="sr" for="jfName">Rider name</label><input class="inp" id="jfName" autocomplete="nickname" maxlength="40" placeholder="Rider name (what the crew sees)"></div><span class="lb" style="margin-top:12px"></span>';
     return '<div class="box" id="joinForm"><h3>' + (c.me ? 'CHANGE HOW YOU\'RE IN' : 'JOIN THIS CREW') + '</h3>' + (f.back ? '<p class="hint" style="margin:0 0 10px"><b>You\'re signed in.</b> Pick how you get there: that\'s your I\'M IN.</p>' : '') + you + (c.me ? how + lvl : lvl + '<span class="lb" style="margin-top:12px"></span>' + how) +
@@ -4271,6 +4316,116 @@
       : '<button class="big start" data-act="startspot" data-spot="' + esc(spot.slug) + '" data-sport="' + esc(sport) + '">START A CREW HERE</button>', true);
   }
 
+  // ---------------------------------------------------------------- 2.50 THE FIRST LESSON (#lesson)
+  // Learners used to be sent to schools/, the page where schools sign up. Now: is there a good day to learn this week,
+  // "find me a lesson" (a row in plan_leads and an email to the team, 0040; an email to us until 0040 has run), and the
+  // schools near you with what their own sites say. LSCH is typed in by hand: read each school's site before changing a
+  // price, and move LSCH_AT along. Nobody here is a partner yet and we earn nothing from these links: the page says so.
+  var LSCH_AT = '25 December 2026';
+  var LSCH = {
+    amsterdam: [
+      { n: 'Kitezone', w: 'IJmuiden', at: ['ijmuiden'], p: '€125', d: 'First lesson · 3 hours · 2 people at most', i: 'Kite, board and wetsuit included.', u: 'https://kitezone.nl/kitesurfschool/kitesurfles-ijmuiden/' },
+      { n: 'Kiwi Kite', w: 'Goes where the wind is', at: ['zandvoort', 'ijmuiden', 'wijk-aan-zee', 'schellinkhout', 'muiderberg'], p: '€109', d: 'Lesson for two · 2 hours', i: 'Kite gear included, coach in your ear by radio.', u: 'https://www.kiwikite.nl/' },
+      { n: 'Leerkitesurfen', w: 'Goes where the wind is', at: ['zandvoort', 'schellinkhout'], p: '€140', d: 'One lesson · 3 hours · 2 people at most', i: 'Gear included. Opens 1 April 2027; winter lessons if you ask.', u: 'https://leerkitesurfen.eu/kitesurfles-zandvoort/' },
+      { n: 'Kiteboardschool.nl', w: 'Kijkduin, The Hague', ll: [52.069, 4.222], p: 'from €89', d: 'Introduction · about 4.5 hours, lunch included', i: '€89 on weekdays, €109 at the weekend. Wetsuit extra.', u: 'https://kiteboardschool.nl/en/kitesurfing-introduction/' },
+      { n: 'Blow', w: 'Kijkduin, The Hague', ll: [52.063, 4.213], p: 'see site', d: '2 people at most per instructor', i: 'Teaches from early April to the end of October.', u: 'https://blow.surf/kitesurfschool/' },
+      { n: 'Loops & Barrels', w: 'Hoek van Holland', ll: [51.982, 4.103], p: '€135', d: 'First lesson · about 3 hours · 3 people at most', i: 'Gear included.', u: 'https://loopsandbarrels.nl/en/' },
+      { n: 'KBC Hindeloopen', w: 'Hindeloopen, on the IJsselmeer', ll: [52.944, 5.405], p: '€299', d: 'Beginner course · 10 hours over 2 days · 2 to 6 people', i: 'A weekend rather than an afternoon.', u: 'https://www.kiteboarding-club.com/en/hindeloopen/inhalte/pricelist-of-the-kiteschool-kbc-hindeloopen' }
+    ],
+    tarifa: [
+      { n: 'KTS Tarifa', w: 'Tarifa', at: ['los-lances'], p: 'US$290', d: 'Beginner course · 9 hours over 3 days · in pairs', i: 'Open all year. Price as listed by the IKO.', u: 'https://www.ikointl.com/es/school/spain/tarifa/kts-tarifa' },
+      { n: 'Alex Pastor Kite Club', w: 'Tarifa', at: ['los-lances'], p: 'from €180', d: 'Beginner course · 6 hours over 3 days · groups of 4', i: 'Gear included. No wind, you pay nothing.', u: 'https://alexpastorkiteclub.com/kitesurf-lessons-tarifa/' },
+      { n: 'KBC Tarifa', w: 'Tarifa', at: ['los-lances'], p: 'from €75', d: 'Group lesson · 3 hours · for a group of 4', i: '', u: 'https://www.kiteboarding-club.com/en/tarifa/lighbox-content-tarifa/pricelist-of-the-kitesurf-school-kbc-tarifa' }
+    ],
+    barcelona: []
+  };
+  // PLACEHOLDER VALUES, like FX.CAPS: an instructor signs these off. The caps already refuse gusty, onshore, offshore and cold
+  var LEARN = { min: 11, max: 20, gust: 25 };
+  function isLesson(p) { return /^first-lesson-/.test(p && p.slug || ''); }
+  function lessonPlan() { return (S.lessons || []).filter(function (p) { return p.slug === 'first-lesson-' + S.city; })[0] || null; }
+  function learnDays() {
+    if (!FX.data[S.city]) return null;
+    var out = [];
+    for (var i = 0; i < 7; i++) {
+      var date = FX.addDays(S.today, i), fit = [];
+      spotsFor(S.city, 'kite').forEach(function (s) {
+        var sp = fxSpot(s.slug); if (!sp) return;
+        FX.windows(sp, date, 'kite', s, { kg: kg(), level: 'rookie' }).forEach(function (w) {
+          if (w.score >= 4 && w.w >= LEARN.min && w.w <= LEARN.max && (w.g == null || w.g <= LEARN.gust) && (date !== S.today || S.nowH < w.to - 2)) fit.push(Object.assign({ spot: s, date: date }, w));
+        });
+      });
+      fit.sort(function (a, b) { return b.hours - a.hours || a.w - b.w; }); if (fit[0]) out.push(Object.assign(fit[0], { date: date }));
+    }
+    return out;
+  }
+  function seaTemp() {
+    var t = spotsFor(S.city, 'kite').map(function (s) { var i = FX.dayInfo(fxSpot(s.slug), S.today); return i && i.sst; }).filter(function (x) { return x != null; });
+    return t.length ? Math.round(t.reduce(function (a, b) { return a + b; }, 0) / t.length) : null;
+  }
+  function schoolMin(x) {
+    var h = home() || HI8.hubsOf(S.city)[0]; if (!h) return null;
+    var pts = x.ll ? [{ lat: x.ll[0], lon: x.ll[1] }] : (x.at || []).map(HI8.spot).filter(Boolean);
+    return pts.length ? Math.min.apply(null, pts.map(function (q) { return HI8.driveMin(h, q); })) : null;
+  }
+  function lessonMonths() { var out = [], d = dDate(S.today), k = d.getUTCDate() > 20 ? 1 : 0; for (var i = k; i < k + 6; i++) { var m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + i, 1)); out.push([m.getUTCFullYear() + '-' + pad(m.getUTCMonth() + 1), ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'][m.getUTCMonth()]]); } return out; }
+  function lessonWhen(list) { var M = lessonMonths(), t = M.filter(function (m) { return list.indexOf(m[0]) >= 0; }).map(function (m) { return title(m[1]); }); return t.length ? t.length > 1 ? t.slice(0, -1).join(', ') + ' or ' + t[t.length - 1] : t[0] : 'any month'; }
+  function sheetLesson() {
+    var f = S.lf || (S.lf = { when: [], people: 1, busy: false, err: null }), me = signedIn(), pl = lessonPlan(), sent = HI8.store.get('lesson.' + S.city, null);
+    var L = learnDays(), sst = L ? seaTemp() : null, cold = sst != null && sst < 12, hub = home() || HI8.hubsOf(S.city)[0];
+    var days = !L ? '<p class="lede"><span class="spin"></span> Reading the forecast…</p>'
+      : L.length ? '<div class="lsd">' + L.slice(0, 4).map(function (d) { return '<button class="opt" data-act="spotat" data-spot="' + esc(d.spot.slug) + '" data-date="' + d.date + '">' + esc(dayRel(d.date)) + ' ' + pad(d.from) + '–' + pad(d.to) + '<small>' + esc(d.spot.name) + ' · ' + d.w + ' kt, steady</small></button>'; }).join('') + '</div><p class="hint">Steady wind, not too strong, along the beach. The school decides on the day.</p>'
+      : '<p class="lede">' + (cold ? '<b>Not this week: the sea is ' + sst + ' degrees.</b> First lessons get good when the water warms up, from around April. Ask now and you have a place when it does.' : '<b>No gentle, steady day in the next seven.</b> Ask for a lesson below: the school picks the day with you.') + '</p>';
+    var months = lessonMonths();
+    var ask = sent && !f.again
+      ? '<div class="ok-box lsok"><b>YOU\'RE ON THE LIST</b><br>We look for a school with a place in ' + esc(lessonWhen(sent.when || [])) + ' and write to you.' + (sent.n > 1 ? ' ' + (sent.n - 1) + (sent.n === 2 ? ' other rider wants' : ' other riders want') + ' to learn here too.' : ' Learning with a friend is cheaper and more fun: ask one.') +
+        '<div class="row" style="margin-top:10px"><a class="opt" href="https://wa.me/?text=' + encodeURIComponent('I want to learn to kitesurf. Do it with me? Hi8ctane finds us a school on a good day: ' + location.origin + location.pathname + '#lesson') + '" target="_blank" rel="noopener">ASK A FRIEND</a><button class="opt" data-act="lsagain">CHANGE IT</button></div></div>'
+      : '<div class="box lsask"><h3>FIND ME A LESSON</h3><p class="lsp">We look for a school with a place and write to you. You decide, and you pay the school.</p>' +
+        '<span class="lb">WHEN WOULD YOU LIKE TO LEARN?</span><div class="row">' + months.map(function (m) { return '<button class="opt sm" data-act="lswhen" data-v="' + m[0] + '" aria-pressed="' + (f.when.indexOf(m[0]) >= 0) + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+        '<span class="lb" style="margin-top:14px">HOW MANY OF YOU?</span><span class="step"><button data-act="lspeople" data-d="-1" aria-label="Fewer">−</button><b>' + f.people + '</b><button data-act="lspeople" data-d="1" aria-label="More">+</button></span>' +
+        (pl ? '<label class="lb" for="lsKg" style="margin-top:14px">YOUR WEIGHT IN KILOS <small>optional, for the right kite</small></label><input class="inp" id="lsKg" type="text" inputmode="numeric" maxlength="3" placeholder="75" value="' + (kgSet() ? kg() : '') + '">' +
+          (me ? '' : '<label class="lb" for="lsEmail" style="margin-top:14px">YOUR EMAIL</label><input class="inp" id="lsEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com">') : '') +
+        (f.err ? '<p class="err" role="alert">' + f.err + '</p>' : '') +
+        '<p class="hint">A school sees your email only after you say yes to it.</p></div>';
+    var S0 = (LSCH[S.city] || []).map(function (x) { return { x: x, m: schoolMin(x) }; }).sort(function (a, b) { return (a.m || 0) - (b.m || 0); }), show = f.all ? S0 : S0.slice(0, 4);
+    var sch = '<div class="sec"><h2>SCHOOLS ' + (S.city === 'tarifa' ? 'IN TARIFA' : 'NEAR YOU') + (hub && S0.length && S.city !== 'tarifa' ? ' <small>FROM ' + esc(hub.name) + '</small>' : '') + '</h2>' + (S0.length ? '<p class="lede">Prices from their own sites, read on ' + LSCH_AT + '. Check with the school. They aren\'t our partners and we earn nothing from these links.</p>' : '<p class="lede">We haven\'t checked the schools here yet. Ask for a lesson above and we find you one.</p>') + '</div>' +
+      show.map(function (o) { var x = o.x; return '<a class="lsc" href="' + esc(x.u) + '" target="_blank" rel="noopener"><span class="lsc-h"><b>' + esc(x.n) + '</b><em>' + esc(x.p) + '</em></span><span class="lsc-w">' + esc(x.w) + (o.m != null && S.city !== 'tarifa' ? ' · ' + o.m + ' min drive' : '') + '</span><span class="lsc-d">' + esc(x.d) + (x.i ? '<br>' + esc(x.i) : '') + '</span><span class="lsc-u">THEIR SITE →</span></a>'; }).join('') +
+      (S0.length > show.length ? '<div class="f"><button class="big ghost" data-act="lsall">SHOW ALL ' + S0.length + ' SCHOOLS</button></div>' : '') +
+      '<div class="f"><p class="hint">Run a school that\'s missing or wrong here? <a href="schools/">Tell us</a>.</p></div>';
+    var body = '<div class="hero art a-kite"><div class="k">' + tile('kite', 22) + ' NEVER KITED, OR STILL LEARNING</div><h2>YOUR FIRST LESSON</h2><div class="when2">Learn with a school. Then your first crew is waiting.</div></div>' +
+      '<div class="sec"><h2>GOOD DAYS TO LEARN <small>THIS WEEK</small></h2>' + days + '</div>' + ask + sch +
+      '<div class="sec"><h2>AND THEN?</h2><p class="lede">You can launch, ride upwind and get back in on your own? Set your level to RIDER and join a crew: they have a seat in the car and someone who looks out for you.</p></div>';
+    var mail = 'mailto:hello@hi8ctane.com?subject=' + encodeURIComponent('My first kite lesson') + '&body=' + encodeURIComponent('Hi Hi8ctane,\n\nI want to learn to kitesurf.\nWhen: ' + lessonWhen(f.when) + '\nHow many of us: ' + f.people + '\nWhere: ' + regionName() + '\nMy weight (for the right kite):\n');
+    var foot = sent && !f.again ? '<button class="big start" data-act="close">DONE</button>' : pl ? '<button class="big join" data-act="lsgo"' + (f.busy ? ' disabled' : '') + '>' + (f.busy ? '<span class="spin"></span>' : 'FIND ME A LESSON') + '</button>' : '<a class="big join" href="' + mail + '">ASK US BY EMAIL</a>';
+    return shell('FIRST LESSON', body, foot, true);
+  }
+  function lessonGo() {
+    var f = S.lf, pl = lessonPlan(); if (!f || !pl || f.busy) return;
+    var em = (($('#lsEmail') || {}).value || '').trim(), w = Number((($('#lsKg') || {}).value || '').replace(/\D/g, '')) || null;
+    f.err = null;
+    if (!f.when.length) f.err = 'Pick one or more months.';
+    else if (w && (w < 30 || w > 160)) f.err = 'Your weight in kilos, between 30 and 160. Or leave it empty.';
+    else if (!signedIn() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) f.err = 'Your email, so we can write to you.';
+    if (f.err) { renderSheet(); return; }
+    if (w) HI8.store.set('kg', w);
+    var h = home(), note = 'First lesson · when: ' + lessonWhen(f.when) + (w ? ' · ' + w + ' kg' : '') + (h ? ' · from ' + title(h.name) : '');
+    var args = { p_plan: pl.slug, p_day: null, p_people: f.people, p_note: note.slice(0, 280), p_source: src().source || 'first-lesson', p_ref: src().ref || null };
+    if (signedIn()) args.p_key = HI8.me().key; else args.p_email = em;
+    f.busy = true; renderSheet();
+    HI8.rpc('hi8_plan_interest', args).then(function (out) {
+      if (out.key) { HI8.saveMe(out); S.me = HI8.me(); drawTop(); }
+      HI8.store.set('lesson.' + S.city, { when: f.when, people: f.people, n: out.interested || 1, at: Date.now() }); if (!lvSet('kite')) HI8.store.set('lv.kite', 'rookie');
+      S.lf = null; drawLessonW(); renderSheet(); var b = sheet.querySelector('.lsok'); if (b) b.scrollIntoView({ block: 'center' });
+    }, function (e) { f.busy = false; f.err = errText(e); renderSheet(); });
+  }
+  // the way in from TRIPS
+  function drawLessonW() {
+    var el = $('#wiLesson'); if (!el) return;
+    var sent = HI8.store.get('lesson.' + S.city, null);
+    el.innerHTML = '<div class="w19"><div class="k19"><i></i>NEVER KITED?</div><h2 class="h19">YOUR FIRST<br><span>LESSON.</span></h2><p class="p19">' + (sent ? 'You\'re on the list. We write to you when a school has a place.' : 'Schools near you, what they cost, and the good days to learn. Tell us when, and we look for a place.') + '</p>' +
+      '<button class="b19" data-act="lesson">' + (sent ? 'SEE MY REQUEST' : 'FIND ME A LESSON') + '</button></div>';
+  }
+  function lessonHint(txt) { return '<p class="hint lshint">' + txt + ' <button class="lnk" data-act="lesson">Your first lesson →</button></p>'; }
+
   // ---- A PLAN: a day out, "I'm in", with the others going
   function planBy(slug) { return (S.plans || []).concat(S.trips || [], S.allPlans || []).filter(function (p) { return p.slug === slug; })[0] || null; }
   function sheetPlan() {
@@ -4320,8 +4475,8 @@
   }
   function loadPlans() {
     if (!HI8.live) return Promise.resolve();
-    HI8.rpc('hi8_plans', { p_city: null, p_key: HI8.me().key || null }).then(function (P) { S.allPlans = P || []; S.trips = S.allPlans.filter(function (p) { return p.trip; }); drawWhere(); if (WIND) { drawTripsW(); drawBoulder(); } }, noop);
-    return HI8.rpc('hi8_plans', { p_city: S.city, p_key: HI8.me().key || null }).then(function (P) { S.plans = P || []; drawPlans(); if (S.view === 'plan' || S.view === 'me') renderSheet(); }, function () { S.plans = S.plans || []; });
+    HI8.rpc('hi8_plans', { p_city: null, p_key: HI8.me().key || null }).then(function (P) { S.lessons = (P || []).filter(isLesson); S.allPlans = (P || []).filter(function (p) { return !isLesson(p); }); drawLessonW(); if (S.view === 'lesson') renderSheet(); S.trips = S.allPlans.filter(function (p) { return p.trip; }); drawWhere(); if (WIND) { drawTripsW(); drawBoulder(); } }, noop);
+    return HI8.rpc('hi8_plans', { p_city: S.city, p_key: HI8.me().key || null }).then(function (P) { S.plans = (P || []).filter(function (p) { return !isLesson(p); }); drawPlans(); if (S.view === 'plan' || S.view === 'me') renderSheet(); }, function () { S.plans = S.plans || []; });
   }
 
   // ---- THE WALLET and THE HI8 PASS (Stripe; switched on with payments_live)
@@ -4797,7 +4952,7 @@
       ['regular', 'INDEPENDENT', k === 'kite' ? 'I launch, ride upwind and get back in on my own' : 'I ride on my own'], ['ripper', 'RIPPER', 'advanced: strong wind, waves, jumps']];
     return shell('YOUR LEVEL · ' + esc(SPORT[k].name.toUpperCase()), '<div class="sec"><p class="lede">Every EPIC, GOOD, OK and NO GO on the page is for your level. Gusty, onshore or uncertain sessions are capped harder for learners. Stays on this phone.</p>' +
       '<div class="row" style="margin:12px 0">' + opts.map(function (o) { return '<button class="opt wide" data-act="lvset" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '"><span>' + o[1] + '<small>' + esc(o[2]) + '</small></span></button>'; }).join('') + '</div>' +
-      (cur === 'rookie' ? '<p class="hint">Learners ride in crews run by an approved captain. Ask a school in the meantime: <a href="schools/">schools near you</a>.</p>' : '') + '</div>' + (k === 'kite' ? kgBox() : ''),
+      (cur === 'rookie' ? (k === 'kite' ? lessonHint('Learn with a school first, then ride in crews run by an approved captain.') : '<p class="hint">Learners ride in crews run by an approved captain.</p>') : '') + '</div>' + (k === 'kite' ? kgBox() : ''),
       '<button class="big join" data-act="close">DONE</button>', true);
   }
   // ---- THE HI8 PASS: shown where it pays; while it isn't on sale, "count me in"
@@ -5200,6 +5355,12 @@
       case 'kg': S.kgBack = S.view ? location.hash : null; go('#kg'); break;
       case 'kgset': HI8.store.set('kg', Number(d.v)); drawAll(); renderSheet(); break;
       case 'level': go('#level'); break;
+      case 'lesson': go('#lesson'); break;
+      case 'lswhen': { var lw = S.lf.when, li = lw.indexOf(d.v); if (li >= 0) lw.splice(li, 1); else lw.push(d.v); S.lf.err = null; renderSheet(); break; }
+      case 'lspeople': S.lf.people = Math.max(1, Math.min(6, S.lf.people + Number(d.d))); renderSheet(); break;
+      case 'lsall': S.lf = S.lf || { when: [], people: 1 }; S.lf.all = true; renderSheet(); break;
+      case 'lsagain': { var lo = HI8.store.get('lesson.' + S.city, null) || {}; S.lf = { when: (lo.when || []).slice(), people: lo.people || 1, busy: false, err: null, again: true }; renderSheet(); break; }
+      case 'lsgo': lessonGo(); break;
       case 'ctdraw': if (CT.photo && CT.consent && CT.step !== 'busy') ctDraw(); break;
       case 'ctcancel': CT = { step: 'idle', photo: null, consent: false, err: '', left: CT.left }; renderSheet(); break;
       case 'ctremove':
@@ -5681,6 +5842,10 @@
       if (S.view === 'start' && S.sf && !S.sf.touched && !S.sf.done) newStart(S.sf.init || {});
       drawAll();
     }, function () { drawAll(); });
+    loadGrid(force);
+  }
+  function loadGrid(force) {   // the wind between the spots: only the live map needs it
+    var city = S.city; if (WIND && S.pg !== 'spots') return;
     FX.grid(city, force).then(function () { if (city === S.city) { drawTime(); drawMapSpots(); } }, noop);
   }
   function loadLive() {
@@ -5703,7 +5868,7 @@
     }, noop);
   }
   function boot() {
-    frame(); sheet = $('#sheet'); if (WIND) { pgTag(); setPg(pgFromUrl(), 'keep'); } globeLoad(); windLoad();
+    frame(); sheet = $('#sheet'); if (WIND) { pgTag(); setPg(pgFromUrl(), 'keep'); } globeLoad(); whenIdle(windLoad);
     var paid = P.get('paid');
     if (paid) { // back from Stripe: the webhook credits the wallet within seconds
       var q2 = new URLSearchParams(location.search); q2.delete('paid'); history.replaceState(null, '', location.pathname + (q2.toString() ? '?' + q2 : '') + location.hash);
